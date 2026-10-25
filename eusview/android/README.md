@@ -29,6 +29,16 @@ make sync-wbqp        # iOS 版の wbqp.{h,cpp}（全身 QP）をコピーし直
 `make` を使わないときは `export JAVA_HOME=$(ls -d ~/Library/Java/jdk-17*)/Contents/Home` と
 `local.properties`（`sdk.dir=/Users/<名前>/Library/Android/sdk`）を用意して `./gradlew assembleDebug`。
 
+### Ubuntu 20.04 で（コマンドライン）
+
+作業環境は `eusview/ubuntu/`（詳しくは `../ubuntu/README.md`）。SDK は `eusview/ubuntu/android-sdk` に入れる（git に入れない）。
+```
+cd eusview
+ubuntu/setup-android-sdk.sh --udev   # 初回だけ: JDK 17, Android SDK・NDK・CMake, USB の権限, 試しにビルド
+ubuntu/flash-android.sh              # ビルド → USB の端末に書き込み → 起動（Mac で入れたものがあるときは --uninstall）
+```
+この Makefile も Ubuntu で使える（`uname` で切り替え, Linux では `../ubuntu/android-sdk` と `/usr/lib/jvm/java-17-openjdk-*`）。`make sdk` = `../ubuntu/setup-android-sdk.sh`。
+
 - 初めて `adb install` すると端末に Google Play プロテクトの確認（「セキュリティ診断のためにアプリを送信しますか？」）が出て、
   答えるまでインストールが止まる。
 - ロボットの JSON（`eusview/robots/<グループ>/*.json`, 約 80 MB）は git に重ねて入れず、ビルドのたびに

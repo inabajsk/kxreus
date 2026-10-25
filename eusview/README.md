@@ -276,10 +276,11 @@ open eusview/ios/build/Build/Products/Release-maccatalyst/EusView.app
 ## Android 版（android/, 2026-10-05）
 
 iPhone 版と同じ機能の Android アプリ（Kotlin + Jetpack Compose + OpenGL ES 3.0 + ODE 0.16.5, Pixel 7 / 7a 向け）。
-Mac のコマンドラインでビルドして USB の端末に入れる（詳しくは `android/README.md`）。
+Mac または Ubuntu 20.04 のコマンドラインでビルドして USB の端末に入れる（詳しくは `android/README.md`, Ubuntu は `ubuntu/README.md`）。
 ```
 cd eusview/android
 make run            # ./gradlew assembleDebug → adb install -r → 起動
+# Ubuntu: eusview/ubuntu/setup-android-sdk.sh --udev（初回だけ）→ eusview/ubuntu/flash-android.sh
 ```
 - ロボットの JSON はビルドのときに `robots/` から APK にコピーする（git では重ねない）。
 - 物理は iOS 版の `odesim.{h,cpp}` をそのまま使い（`make sync-odesim`）, `PhysicsSim.swift` を Kotlin に移した。

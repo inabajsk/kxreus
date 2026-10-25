@@ -11,7 +11,7 @@
 ```
 cd eusview/docs
 npm install                       # pptxgenjs, jszip（node_modules は git に入れない）
-SKILL_DIR=<pptx スキルのディレクトリ> node build_eusview.js     # → eusview.pptx（出力先を引数で変えられる）
+NODE_PATH=$PWD/node_modules SKILL_DIR=<pptx スキルのディレクトリ> node build_eusview.js     # → eusview.pptx（出力先を引数で変えられる）
 ```
 
 - `SKILL_DIR` の `scripts/apply_theme.js`（Claude の pptx スキル）でテーマを当てる。

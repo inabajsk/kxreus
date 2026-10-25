@@ -299,7 +299,7 @@ section("1. 全体像");
 section("2. 開発環境とインストール");
 {
   const s = slide("SECTION", "4 つの環境の開発環境とインストール");
-  s.addText("iPhone・Mac はこの Mac の Xcode、Android は Android SDK、Ubuntu は kxreus の Makefile", { placeholder: "body" });
+  s.addText("iPhone・Mac はこの Mac の Xcode、Android は Android SDK（Mac・Ubuntu 20.04）、Ubuntu は kxreus の Makefile", { placeholder: "body" });
   tile(s, 0.9, 2.75, "2", C.accent2, 1.2);
 }
 {
@@ -398,6 +398,27 @@ section("2. 開発環境とインストール");
     "third_party/build-ode-android.sh",
   ].join("\n"), 6.8, 1.35, 5.95, 3.0, 12);
   video(s, "android_list", 6.8, 4.55, 5.95, 2.35, { noCaption: true });
+}
+{
+  const s = slide("CONTENT", "Android — Ubuntu 20.04 でビルドして USB で書き込む", "Mac と同じ android/ のソースを Ubuntu のコマンドラインで。開発環境は eusview/ubuntu/ に（SDK は ubuntu/android-sdk, git に入れない）。");
+  head(s, 0.6, 1.35, 6.4, "A", "開発環境（setup-android-sdk.sh）", C.accent4);
+  bullets(s, [
+    "JDK 17（apt の openjdk-17-jdk）",
+    "Android のコマンドラインツール → sdkmanager で platform-tools, platforms;android-35, build-tools;35.0.0, NDK 27.2, CMake 3.22（約 2.5 GB）",
+    "--udev で USB の権限（51-android.rules, plugdev）",
+    "Gradle 8.10.2 と依存ライブラリを取ってきて試しにビルド",
+  ], 0.6, 1.9, 6.4, 2.4, 12.5);
+  head(s, 0.6, 4.4, 6.4, "B", "書き込み（ubuntu/flash-android.sh）", C.accent4);
+  code(s, [
+    "cd ~/kxreus/eusview",
+    "ubuntu/setup-android-sdk.sh --udev   # 初回だけ",
+    "ubuntu/flash-android.sh              # ビルド → adb install -r → 起動",
+    "ubuntu/flash-android.sh --release    # リリース版",
+    "ubuntu/flash-android.sh -- --es open khr20h2",
+    "# android/Makefile も同じ: make -C android sdk / run",
+  ].join("\n"), 0.6, 4.95, 6.4, 1.95, 11.5);
+  shot(s, "and_ubuntu_pick", 7.3, 1.3, 2.7, 5.6, { caption: "Ubuntu で書き込んだ Pixel 7a: 一覧" });
+  shot(s, "and_ubuntu_robot", 10.1, 1.3, 2.7, 5.6, { caption: "ロボットの画面（kxrl2l6a6h2, 関節）" });
 }
 {
   const s = slide("CONTENT", "ロボットの書き出し（Mac の irteusgl）", "~/jskeus（inabajsk/jskeus + inabajsk/EusLisp の glu-tess-collector をビルド）と最新の kxreus を使う。起動直後にまれに落ちるので run-eus.sh がやり直す。");

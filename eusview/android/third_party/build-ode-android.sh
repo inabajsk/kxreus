@@ -6,7 +6,7 @@
 #   必要: ANDROID_HOME (ndk;27.2.12479018, cmake;3.22.1)
 set -e
 D="$(cd "$(dirname "$0")" && pwd)"; W=$(mktemp -d)
-ANDROID_HOME=${ANDROID_HOME:-$HOME/Library/Android/sdk}
+if [ -z "$ANDROID_HOME" ]; then [ "$(uname -s)" = Darwin ] && ANDROID_HOME=$HOME/Library/Android/sdk || ANDROID_HOME=$D/../../ubuntu/android-sdk; fi
 NDK=${ANDROID_NDK:-$ANDROID_HOME/ndk/27.2.12479018}
 CMAKE_DIR=$ANDROID_HOME/cmake/3.22.1/bin
 export PATH=$CMAKE_DIR:$PATH

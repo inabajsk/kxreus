@@ -9,8 +9,14 @@
 #   make test-retarget / make test-json   JVM の単体テスト (BVH の移し替え / 共通の JSON の読み手)
 #   make test-qp   GMR + QP (と QP + バランス・物理で倒れるまでの時間) の JVM の単体テスト (デスクトップ版の JNI ライブラリ ../desktop/build/native/<os>-<arch> を使う. 先に make -C ../desktop native)
 #   共通のコード (デスクトップ版と同じ) は ../shared/kotlin
+#   make sdk   (Ubuntu) Android SDK を ../ubuntu/android-sdk に入れる (../ubuntu/setup-android-sdk.sh. 詳しくは ../ubuntu/README.md)
+ifeq ($(shell uname -s),Darwin)
 JAVA_HOME ?= $(firstword $(wildcard $(HOME)/Library/Java/jdk-17*/Contents/Home))
 ANDROID_HOME ?= $(HOME)/Library/Android/sdk
+else
+JAVA_HOME ?= $(firstword $(wildcard /usr/lib/jvm/java-17-openjdk-*))
+ANDROID_HOME ?= $(abspath ../ubuntu/android-sdk)
+endif
 ADB ?= $(ANDROID_HOME)/platform-tools/adb
 export JAVA_HOME ANDROID_HOME
 APK = app/build/outputs/apk/debug/app-debug.apk
@@ -44,6 +50,8 @@ test-qp: local.properties
 	./gradlew testDebugUnitTest --tests jp.jsk.eusview.QpTest --rerun-tasks -q
 test-json: local.properties
 	./gradlew testDebugUnitTest --tests jp.jsk.eusview.JsonReaderTest --rerun-tasks -q
+sdk:
+	../ubuntu/setup-android-sdk.sh
 clean:
 	./gradlew clean
-.PHONY: test-retarget test-json test-qp build release install install-release run log shot sync-odesim sync-wbqp sync ode clean
+.PHONY: sdk test-retarget test-json test-qp build release install install-release run log shot sync-odesim sync-wbqp sync ode clean

@@ -187,5 +187,19 @@
   "caption_ja": "Pixel 7a（release 版）, lafan1 walk1 × khr20h2, 物理 24.4 秒。GMR+QP 6.8 秒, GMR+MPC 8.9 秒, QP+バランス 20.5 秒で倒れ, 起き上がりの動作をしてから続きを再生。計算は GMR+QP 12.6 秒・QP+バランス 18.7 秒（7840 コマ）",
   "platform": "Android (Pixel 7a)",
   "what": "adb shell am start -n jp.jsk.eusview/.MainActivity --es bvh lafan1/walk1_subject1 --es robot khr20h2 --es method mpc --es bvhphysics 1"
+ },
+ {
+  "name": "and_ubuntu_pick",
+  "title_ja": "Android: Ubuntu 20.04 でビルドして書き込んだもの（一覧）",
+  "caption_ja": "Ubuntu で書き込んだ Pixel 7a: 一覧",
+  "platform": "android",
+  "what": "eusview/ubuntu/flash-android.sh --uninstall（起動直後, KXR）"
+ },
+ {
+  "name": "and_ubuntu_robot",
+  "title_ja": "Android: Ubuntu 20.04 でビルドして書き込んだもの（ロボット）",
+  "caption_ja": "ロボットの画面（kxrl2l6a6h2, 関節）",
+  "platform": "android",
+  "what": "adb shell am start -n jp.jsk.eusview/.MainActivity --es open kxrl2l6a6h2"
  }
 ]
