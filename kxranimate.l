@@ -76,7 +76,7 @@
 (setq *ros-distro-null* (or (null *ros-distro*) (equal *ros-distro* "")))
 (defun make-robot (name) (funcall (read-from-string name)))
 (defvar *kxr-sample-robots*)
-(defun kxr-sample-robots (&key (model (if *ros-distro-null* nil 0))
+(defun kxr-sample-robots (&key (model 0) ;; 0: ROS不要のネイティブ生成でmodels/に作る(:model nilはファイルを作らない)
 			       generate
 			       (sample 1.0) &aux r)
   (setq *kxr-sample-robot-names* (n-sample *kxr-all-robot-names* sample))
