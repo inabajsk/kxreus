@@ -129,7 +129,11 @@
     (setq name (string-downcase (string r)))
     (unless (probe-file (format nil "~A/models/~A.l" *rcb4eus-dir* name))
       ;;(format t ";; (create-robot-models) generate ~A~%" name)
-      (eus2collada-robot name)
+      ;; ROS(export-collada/collada2eus)が無ければネイティブ生成を使う
+      (if *ros-distro-null*
+	  (progn (require :eus2native-collada)
+		 (native-robot-to-collada-file name))
+	(eus2collada-robot name))
       )
     (unless (probe-file (format nil "~A/mjcfs/~A" *rcb4eus-dir* name))
       (setq rr (load-robot name))
