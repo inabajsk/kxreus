@@ -1678,7 +1678,17 @@ nil
      (:body :l4t :type :l4 :arm :j2 :leg :j2 :head :h1
 	    :project-file "kxrl4t"
 	    )
-     (1 :head-neck-y -1)
+     (1 :head-neck-y -1)      (15 :head-neck-p 1)
+     (2 :rarm-shoulder-y -1)  (3 :Larm-shoulder-y -1)
+     (4 :rarm-shoulder-r -1)  (5 :larm-shoulder-r 1)
+     (6 :rleg-crotch-y -1)    (7 :lleg-crotch-y -1)
+     (8 :rleg-crotch-r -1)    (9 :lleg-crotch-r 1)
+     )
+    (("kxrl4t")		;; 9
+     (:body :l4t :type :l4 :arm :j2 :leg :j2 :head :h1
+	    :project-file "kxrl4t"
+	    )
+     (1 :head-neck-y -1)      (31 :head-neck-p 1)
      (2 :rarm-shoulder-y -1)  (3 :Larm-shoulder-y -1)
      (4 :rarm-shoulder-r -1)  (5 :larm-shoulder-r 1)
      (6 :rleg-crotch-y -1)    (7 :lleg-crotch-y -1)
@@ -1762,6 +1772,81 @@ nil
      (40 rarm-gripper-r-KJS-01) ;; sensor-board 20
      ;;(38 ("larm-wrist" "gripper-" "KJS")) ;; sensor-board 19
      ;;(40 ("rarm-wrist" "gripper-" "KJS")) ;; sensor-board 20
+     )
+    (("kxrmw4m") 		;; 28
+     (
+      ;; (progn (load "additional-settings.l") (kxrl2l2a6h2))
+      ;; :com-init-method (:com-init :devname "ttyAML1")
+      :body :l4mw :type :l4 :leg :j2m 
+      ;; :head :d405echos :3eye-front t :head-length 20
+      :head :m5 :head-length 20
+      :project-file "kxra6g"
+      ;;:project-file "kxrl2l6a6h2"
+      :wheel-battery-stand t :wheel-base-a nil :wheel-base-wide t
+      :wheel-servo-stand t :radius 60 :lidar t 
+      :shoulder :pry-cross :shoulder-front t :shoulder-low t
+      :elbow :angle :wrist :cross-pr :upper-arm-length 38 
+      ;; :shoulder-p-sensor :horn-mag-
+      ;; :elbow-p-sensor :mag-7 :wrist-sensor :mag-7
+      ;; :crotch-r-sensor :mag-7 :crotch-y-sensor :rev-a
+      :crotch-p t :crotch-low t :crotch-front t :flat-crotch t
+      :leg :j2-pr :sole t 
+      :gripper t :gripper-straight t :gripper-axis :y
+      )
+     (2 :rarm-shoulder-p 1)     (3 :larm-shoulder-p -1)
+     (4 :rarm-shoulder-r 1)     (5 :larm-shoulder-r 1)
+     ;;(6 :rarm-elbow-p 1 -90)     (7 :larm-elbow-p 1 -90)
+     (6 :rarm-elbow-p 1)     (7 :larm-elbow-p 1)
+
+     (0 :rleg-crotch-w 1)      (1 :lleg-crotch-w -1)
+     (20 :rleg-knee-w 1)       (21 :lleg-knee-w -1)
+     
+     (18 :rarm-gripper-r 1/2)    (19 :larm-gripper-r 1/2)
+     (18 :rarm-gripper2-r 1/2)   (19 :larm-gripper2-r 1/2)
+
+     (22 :rarm-shoulder-y 1)    (23 :larm-shoulder-y 1)
+     (26 :rarm-wrist-p 1)       (27 :larm-wrist-p -1)
+     (28 :rarm-wrist-r -1)       (29 :larm-wrist-r -1)
+     
+     (32 :head-neck-y -1)       (34 :head-neck-p -1)
+     
+     )
+    (("kxrmw4d") 		;; 28
+     (
+      ;; (progn (load "additional-settings.l") (kxrl2l2a6h2))
+      ;; :com-init-method (:com-init :devname "ttyAML1")
+      :body :l4mw :type :l4 :leg :j2m 
+      :head :d405echos :3eye-front t :head-length 20
+      :project-file "kxra6g"
+      ;;:project-file "kxrl2l6a6h2"
+      :wheel-battery-stand t :wheel-base-a nil :wheel-base-wide t
+      :wheel-servo-stand t :radius 60 :lidar t 
+      :shoulder :pry-cross :shoulder-front t :shoulder-low t
+      :elbow :angle :wrist :cross-pr :upper-arm-length 38 
+      ;; :shoulder-p-sensor :horn-mag-
+      ;; :elbow-p-sensor :mag-7 :wrist-sensor :mag-7
+      ;; :crotch-r-sensor :mag-7 :crotch-y-sensor :rev-a
+      :crotch-p t :crotch-low t :crotch-front t :flat-crotch t
+      :leg :j2-pr :sole t 
+      :gripper t :gripper-straight t :gripper-axis :y
+      )
+     (2 :rarm-shoulder-p 1)     (3 :larm-shoulder-p -1)
+     (4 :rarm-shoulder-r 1)     (5 :larm-shoulder-r 1)
+     ;;(6 :rarm-elbow-p 1 -90)     (7 :larm-elbow-p 1 -90)
+     (6 :rarm-elbow-p 1)     (7 :larm-elbow-p 1)
+
+     (0 :rleg-crotch-w 1)      (1 :lleg-crotch-w -1)
+     (20 :rleg-knee-w 1)       (21 :lleg-knee-w -1)
+     
+     (18 :rarm-gripper-r 1/2)    (19 :larm-gripper-r 1/2)
+     (18 :rarm-gripper2-r 1/2)   (19 :larm-gripper2-r 1/2)
+
+     (22 :rarm-shoulder-y 1)    (23 :larm-shoulder-y 1)
+     (26 :rarm-wrist-p 1)       (27 :larm-wrist-p -1)
+     (28 :rarm-wrist-r -1)       (29 :larm-wrist-r -1)
+     
+     (32 :head-neck-y -1)       (34 :head-neck-p -1)
+     
      )
     (("kuromitsu")
      (
@@ -5181,7 +5266,45 @@ nil
      (28 :rarm-wrist-r -1)      (29 :larm-wrist-r -1)
      (32 :head-neck-y -1)       (33 :head-neck-p -1)
      )
-    (("kxrl2l6a6inaba4") ;; compact 355mm height, normal body: 409mm
+    (("kxrl2s") ;; compact 355mm height, normal body: 409mm
+     (
+      :body :l2l6s :type :l2
+      ;;:head :m3deye :3eye-rev 9 :3eye-front t :3eye-cover t
+      :head :m5
+      :backpack :m5atoms3
+      :head-length 20 :m5stickv nil
+      :shoulder :pry-cross
+      :elbow :angle :wrist :cross-pr :upper-arm-length 38 
+      :gripper t :gripper-straight t :gripper-axis :y
+      :gripper-sensor (:finger1 :rev-a) ;; :finger1 outside(drive :gripper-r), :finger2 inside(:gripper2-r)
+      :sole t
+      :board :armh7
+      :reset-pose-alist ((:larm-shoulder-p 0) (:rarm-shoulder-p 0)
+			 (:larm-shoulder-r 0) (:rarm-shoulder-r 0)
+			 (:lleg-crotch-r 0) (:rleg-crotch-r 0)
+			 (:larm-elbow-p 0) (:rarm-elbow-p 0)
+			 (:larm-wrist-p 0) (:rarm-wrist-p 0)
+			 (:larm-wrist-y 0) (:rarm-wrist-y  0)
+			 )
+      ) ;; 28
+     (2 :rarm-shoulder-p 1)     (3 :larm-shoulder-p -1)
+     (4 :rarm-shoulder-r 1)     (5 :larm-shoulder-r -1)
+     (6 :rarm-elbow-p 1)        (7 :larm-elbow-p 1)
+     (8 :rleg-crotch-r 1)       (9 :lleg-crotch-r 1)
+     (10 :rleg-crotch-p -1)     (11 :lleg-crotch-p -1)
+     (12 :rleg-knee-p 1)        (13 :lleg-knee-p 1)
+     (14 :rleg-ankle-p -1)      (15 :lleg-ankle-p -1)
+     (16 :rleg-ankle-r -1)      (17 :lleg-ankle-r -1)
+
+     (18 :rarm-gripper-r -1/2)    (19 :larm-gripper-r -1/2)
+     (18 :rarm-gripper2-r -1/2)   (19 :larm-gripper2-r -1/2)
+     (22 :rarm-shoulder-y -1)   (23 :larm-shoulder-y -1)
+     (24 :rleg-crotch-y 1)      (25 :lleg-crotch-y 1)
+     (26 :rarm-wrist-p -1)      (27 :larm-wrist-p -1)
+     (28 :rarm-wrist-r -1)      (29 :larm-wrist-r -1)
+     (32 :head-neck-y -1)       (33 :head-neck-p -1)
+     )
+    ("kxrl2l6a6inaba4" ;; compact 355mm height, normal body: 409mm
      (
       :body :l2l6s :type :l2
       ;;:head :m3deye :3eye-rev 9 :3eye-front t :3eye-cover t
