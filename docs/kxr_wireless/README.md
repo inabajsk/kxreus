@@ -20,7 +20,7 @@ NODE_PATH=~/kxreus/eusview/docs/node_modules SKILL_DIR=<pptx スキルのディ�
 | スマホ画面 `kxrms_*.png`, `gen1_kxrl4t.png` | `mock_robot.py <web_page.h> <policy.cpp> <robot> <port>` でファームウェアの HTML（`kWebPage` など）をそのまま配り、`/info`・`/c`・`/candidates` に模擬データで答える。`shoot2.py <url> <out.png> stick|robotview|none` で 390x844 のスマホ画面として撮る（playwright 1.44 + chromium。Ubuntu 20.04 では新しい playwright の chromium が入らない） |
 | irtviewer 動画 `<robot>_irt.mp4` | `run_irt.sh <robot> <eusview の robots/kxr/<robot>.json> "4x2,8x2,20" out.mp4`。json のモーション（RCB-4 エミュレータで 50 fps にしたもの、eusview/export-motions.l）を EusLisp モデルに入れてオフスクリーンの irtviewer で撮る |
 | MuJoCo 動画 `<robot>_motion.mp4` | `mj_motion.py <robot> out.mp4 "4x3,8x3,20,23"`（walking-kxr-rl の venv の python・MUJOCO_GL=egl）。walking-kxr-rl/robot/mjcf の MJCF に床と位置サーボ（kp 25・kd 1・最大 0.656 N·m）を足してモーションを目標角として流す。`NxK` はモーション N を K 回 |
-| MuJoCo 方策動画 `<robot>_omni.mp4` | walking-kxr-rl/tools/omni_eval.py（KXR_OMNI_RANGE=0.3）。pro1 の omni-flat チェックポイントを ina-24 の GPU0 で再生 |
+| MuJoCo 方策動画 `<robot>_omni*.mp4` | walking-kxr-rl/tools/omni_eval.py（KXR_OMNI_RANGE=0.3）を ina-24 の GPU0 で。スライドに入れているのは M5 に配布済みの .bin を `tools/bin2pt.py` で .pt に戻して再生したもの（`kxrl4d_omni_v2`・`kxrl4t_omni_v1`・`kxrl6_omni_v1`・`kxrl2g_omni_ft` = omni-v3）。`<robot>_omni.mp4` は最初に作った pro1 の omni-flat チェックポイント版で、今は使っていない |
 | モデル画像 `model_<robot>.png` | `snap.l`（make-kxr-robot :model nil → オフスクリーン irtviewer） |
 
 kxrl2g の json は eusview/robots/kxr に無かったので、`EUSVIEW_DIR=<作業用コピー> EUSVIEW_ROBOTS=kxrl2g irteusgl eusview/export-motions.l` で作った（リポジトリの eusview/robots は変えていない）。
@@ -54,3 +54,15 @@ kxrl2g の json は eusview/robots/kxr に無かったので、`EUSVIEW_DIR=<作
 | kxrl4t 追加学習（配布せず） | 0.08 / −0.08 | 0.06 / −0.07 | 0.16 / −0.16 | 0% |
 
 指令は kxrl2g 0.24 m/s、kxrl4t 0.15 m/s、旋回 0.24 rad/s。kxrl4t の追加学習は omni-v1 とほぼ同じで、前進中に右へ曲がる癖（−0.07 rad/s、v1 は −0.02）があるので配布しなかった。
+
+### kxrl4d・kxrl6 の配布済み方策（同じ条件）
+
+| 方策 | 前 / 後 (m/s) | 左 / 右 (m/s) | 左旋回 / 右旋回 (rad/s) | 転倒 |
+|---|---|---|---|---|
+| kxrl4d omni-v1 | 0.17 / −0.17 | 0.17 / −0.18 | 0.23 / −0.19 | 0% |
+| **kxrl4d omni-v2（スライドに使用）** | 0.20 / −0.18 | 0.19 / −0.20 | 0.20 / −0.22 | 0% |
+| kxrl4d omni-flat 3000 回（pro1、未配布） | 0.20 / −0.18 | 0.18 / −0.16 | 0.23 / −0.22 | 0% |
+| **kxrl6 omni-v1（スライドに使用）** | 0.19 / −0.17 | 0.20 / −0.20 | 0.23 / −0.23 | 0% |
+| kxrl6 omni-flat 3000 回（pro1、未配布） | 0.17 / −0.16 | 0.20 / −0.21 | 0.24 / −0.23 | 0% |
+
+指令は kxrl4d 0.23 m/s、kxrl6 0.24 m/s、旋回 0.24 rad/s。own・walking-hand-rl は前進（own は旋回）専用で、全方向には動かない。omni-flat は配布済みとほぼ同じなので追加していない。
