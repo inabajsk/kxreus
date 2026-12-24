@@ -410,14 +410,14 @@ sectionSlide("スマホから操縦する", "構成・はじめての接続・�
 // 全機種 omni
 if (["kxrl2g", "kxrl4t", "kxrl6"].some((r) => has(r + "_omni.mp4"))) {
   const s = content("同じスティック指令で各機種が歩く（MuJoCo・全方向方策）");
-  const R = [[has("kxrl2g_omni_free.mp4") ? "kxrl2g_omni_free" : "kxrl2g_omni_ft", "kxrl2g（脚がぶつからない omni-v4）"], [has("kxrl4t_omni_v1.mp4") ? "kxrl4t_omni_v1" : "kxrl4t_omni", "kxrl4t（配布済み omni-v1）"], [has("kxrl6_omni_v1.mp4") ? "kxrl6_omni_v1" : "kxrl6_omni", "kxrl6（配布済み omni-v1）"]];
-  R.forEach((r, i) => vid(s, r[0], 0.55 + i * 4.12, 1.3, 3.95, 3.6, r[1]));
+  const R = [[has("kxrl2g_omni_free.mp4") ? "kxrl2g_omni_free" : "kxrl2g_omni_ft", "kxrl2g（脚がぶつからない omni-v4）"], [has("kxrl4t_omni_v1.mp4") ? "kxrl4t_omni_v1" : "kxrl4t_omni", "kxrl4t（配布済み omni-v1）"], [has("kxrl6_omni_v1.mp4") ? "kxrl6_omni_v1" : "kxrl6_omni", "kxrl6（配布済み omni-v1）"], ["kxra6g_omni", "kxra6g（新しく学習）"]];
+  R.forEach((r, i) => vid(s, r[0], 0.55 + i * 3.09, 1.3, 2.97, 3.6, r[1]));
   bullets(s, [
     "指令の順番は omni_eval.py と同じ: 前 → 後 → 左 → 右 → 斜め → 左旋回 → 右旋回 → 停止（各 3 秒）。画面上の文字が今の指令",
     "スマホのスティックは vx（前後）と wz（旋回）。横移動 vy は policy_teleop.py などから送れる（9 バイトの指令に入っている）",
-    "実測（M5 用 .bin、自己衝突ありの MuJoCo、各指令 3 秒の後半 2 秒・16 台の平均）: kxrl2g omni-v4 前 0.19 / 横 0.13 m/s・旋回 0.14〜0.17 rad/s、kxrl4d omni-v3 前 0.19 / 横 0.19〜0.20・旋回 0.21、kxrl6 omni-v1 前 0.19 / 横 0.20・旋回 0.23。4 機種とも転倒 0・脚や腕どうしの接触 0%",
+    "実測（M5 用 .bin、自己衝突ありの MuJoCo、各指令 3 秒の後半 2 秒・16 台の平均）: kxrl2g omni-v4 前 0.19 / 横 0.13 m/s・旋回 0.14〜0.17 rad/s、kxrl4d omni-v3 前 0.19 / 横 0.19〜0.20・旋回 0.21、kxrl6 omni-v1 前 0.19 / 横 0.20・旋回 0.23、kxra6g 前 0.12 / 横 0.15・旋回 0.24（MuJoCo のみ）。どれも転倒 0・脚や腕どうしの接触 0%",
     { t: "kxrl4t: 配布済みの omni-v1 で 前後 0.08・横 0.07 m/s（指令 0.15）・旋回 0.17〜0.19 rad/s。追加学習を 2 回（追跡報酬の幅・旋回の幅・探索を調整）しても速さは 0.07〜0.09 m/s で頭打ち。前進中に曲がらない版を omni-v2-straight として追加配布（右への曲がり −0.02 → 0.00 rad/s）", c: HEX.accent5 },
-  ], 0.7, 5.12, 12.0, 1.8, 12.5);
+  ], 0.7, 4.2, 12.0, 2.6, 13);
 }
 
 // 自己衝突: kxrl2g の脚のめり込み
@@ -618,9 +618,9 @@ const ROBOTS = [
     expect: "MuJoCo で RCB-4 のモーションをそのまま流すと、微細歩行と手を振るは立ったまま、高速歩行・挨拶（お辞儀）・喜ぶは前に倒れた（自己衝突の有無に関係なく）。手を振るでは左右の部品が 0.4 cm ほど触れる。実機でもこの 3 つは倒れやすいと考えて、まずは微細歩行と方策歩行で試す。全方向方策 omni-v4 は脚どうしがぶつからない歩き方を学習し直したもの: 前 0.19・横 0.13 m/s・旋回 0.14〜0.17 rad/s、転倒なし、接触 0%（omni-v3 は膝・足首を最大 3 cm めり込ませて歩いていた → 「脚どうしがぶつからない」のスライド）",
     v: ["kxrl2g_irt", "kxrl2g_motion", has("kxrl2g_omni_free.mp4") ? "kxrl2g_omni_free" : "kxrl2g_omni_ft"] },
   { r: "kxra6g", title: "kxra6g（腕付け替え型）", board: "M5StickC / AtomS3", fw: "m5stack/m5stickc_m5stickv_kxrms/m5stickc（POLICY = モーション表）",
-    phone: ["方策なし。POLICY モードは脚の種類（l2l2・l2l5・l2l6・mw4）に合わせて RCB-4 のモーション表 0〜3 を呼ぶ", "call motion: 高速歩行・挨拶・パンチ・逆立ち …（63 個）"],
-    expect: "irtviewer で見ると XL2G のモーションが腕 6 軸の体でも破綻なく動く。MuJoCo の kxra6g は下半身が別構成のため今回は動画なし",
-    v: ["kxra6g_irt"] },
+    phone: ["POLICY モードは今は脚の種類（l2l2・l2l5・l2l6・mw4）に合わせて RCB-4 のモーション表 0〜3 を呼ぶ（全方向方策は MuJoCo で学習済み・M5 には未配布）", "call motion: 高速歩行・挨拶・パンチ・逆立ち …（63 個）"],
+    expect: "irtviewer で見ると XL2G のモーションが腕 6 軸の体でも破綻なく動く。MuJoCo では両腕を前足にした 4 点の這い歩きで全方向方策を新しく学習した（自己衝突あり、4000 回 + 前進を強める追加学習 2000 回）: 前 0.12・後 0.13・横 0.15〜0.16 m/s・旋回 0.24 rad/s（指令 0.20 m/s・0.24 rad/s）、転倒なし、腕・脚どうしの接触 0%。腕の 6 軸を歩行に使うので、グリッパで物を持ったままは歩けない",
+    v: ["kxra6g_irt", "kxra6g_omni"] },
 ];
 ROBOTS.forEach((R) => {
   const s = content(R.title);

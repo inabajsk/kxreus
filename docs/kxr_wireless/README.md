@@ -99,3 +99,10 @@ walking-kxr-rl 本体の変更（切り替えなし・常に有効）:
 MuJoCo の動画はすべて自己衝突ありで撮り直した。`tools/mj_motion.py` は `self_collision_plan` を読む（モデルを組んだあとに geom の contype を変えるときは body_contype/body_conaffinity も更新しないと MuJoCo の粗い絞り込みで衝突が出ない）。
 `media/kxrl2g_front_cmp.mp4` は正面からの横歩き比較（`tools/front.sh`、`tools/omni_eval_cam.py`。左の omni-v3 は自己衝突なしの元のコードで再生）。
 RCB-4 のモーションは自己衝突ありでも同じ結果（kxrl2g の高速歩行・挨拶・喜ぶは倒れる。手を振るは左右の部品が 0.4 cm 触れる）。irtviewer の動画は運動学の再生なので変わらない。
+
+## kxra6g の全方向方策（2026-12-25、MuJoCo のみ）
+
+walking-kxr-rl の kxra6g（腕 6 軸 + 2 軸の脚）は両腕の先と両足の 4 点で立つ。自己衝突ありで新規に 4000 回（`tools/run_a6g.sh`）、
+前進が 0.07 m/s と遅かったので `KXR_OMNI_STD=0.12` で 2000 回追加（`tools/run_a6gft.sh`）。
+自己衝突ありの omni_eval（指令 0.20 m/s・0.24 rad/s）: 前 0.12・後 −0.13・左 0.16・右 −0.15 m/s・旋回 0.24 rad/s、転倒なし、接触 0%。
+動画は `media/kxra6g_omni.mp4`。M5 には未配布（kxra6g の POLICY モードは今は RCB-4 のモーション表を呼ぶ）。
