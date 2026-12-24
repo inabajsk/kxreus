@@ -416,7 +416,7 @@ if (["kxrl2g", "kxrl4t", "kxrl6"].some((r) => has(r + "_omni.mp4"))) {
     "指令の順番は omni_eval.py と同じ: 前 → 後 → 左 → 右 → 斜め → 左旋回 → 右旋回 → 停止（各 3 秒）。画面上の文字が今の指令",
     "スマホのスティックは vx（前後）と wz（旋回）。横移動 vy は policy_teleop.py などから送れる（9 バイトの指令に入っている）",
     "実測（M5 に配布済みの .bin、各指令 3 秒の後半 2 秒・16 台の平均）: kxrl4d omni-v2 前 0.20 / 横 0.19 m/s・旋回 0.20〜0.22 rad/s、kxrl6 omni-v1 前 0.19 / 横 0.20・旋回 0.23、kxrl2g は旋回の報酬の幅（0.71 rad/s）を 0.15 にして 4500 回まで追加学習 → 旋回 0.16 rad/s（配布済み v1/v2 は 0.01〜0.03）・前 0.20・横 0.18 m/s、転倒 0（v1 12%・v2 6%）→ omni-v3 として配布",
-    { t: "kxrl4t: 配布済みの omni-v1 で 前後 0.08・横 0.07 m/s（指令 0.15）・旋回 0.17〜0.19 rad/s。追跡報酬の幅を 0.08 にした追加学習も試したが omni-v1 とほぼ同じ（前進中に右へ曲がる癖が強め）なので配布していない", c: HEX.accent5 },
+    { t: "kxrl4t: 配布済みの omni-v1 で 前後 0.08・横 0.07 m/s（指令 0.15）・旋回 0.17〜0.19 rad/s。追加学習を 2 回（追跡報酬の幅・旋回の幅・探索を調整）しても速さは 0.07〜0.09 m/s で頭打ち。前進中に曲がらない版を omni-v2-straight として追加配布（右への曲がり −0.02 → 0.00 rad/s）", c: HEX.accent5 },
   ], 0.7, 5.12, 12.0, 1.8, 12.5);
 }
 
@@ -586,7 +586,7 @@ const ROBOTS = [
     v: ["kxrl4d_irt", "kxrl4d_motion", has("kxrl4d_omni_v2.mp4") ? "kxrl4d_omni_v2" : "kxrl4d_omni"] },
   { r: "kxrl4t", title: "kxrl4t（4 足・亀型）", board: "M5StickC + M5StickV（UnitV）", fw: "m5stack/m5stickc_m5stickv_kxrms/m5stickc",
     phone: ["スティック: 歩行方策（4 本の肢でトロット）", "call motion: 一定歩行・旋回・手を振る・バタバタ・首を振る（17 個）", "PC: echo-kxrl4t.l で実機角度と IMU 姿勢"],
-    expect: "脚が股 2 軸だけなので一歩が小さい。RCB-4 の前進モーションは 1 周約 4 cm。全方向方策（M5 に配布済みの omni-v1）は 前後 0.08・横 0.07 m/s・旋回 0.17〜0.19 rad/s（指令 0.15 m/s・0.24 rad/s、転倒なし）→ ゆっくりだが全方向に進むはず。追加学習版も試したがほぼ同じだった",
+    expect: "脚が股 2 軸だけなので一歩が小さい。RCB-4 の前進モーションは 1 周約 4 cm。全方向方策（M5 に配布済みの omni-v1）は 前後 0.08・横 0.07 m/s・旋回 0.17〜0.19 rad/s（指令 0.15 m/s・0.24 rad/s、転倒なし）→ ゆっくりだが全方向に進むはず。追加学習しても速さは頭打ちで、前進中にまっすぐ進む omni-v2-straight を追加配布",
     v: ["kxrl4t_irt", "kxrl4t_motion", has("kxrl4t_omni_v1.mp4") ? "kxrl4t_omni_v1" : "kxrl4t_omni"] },
   { r: "kxrl6", title: "kxrl6（6 脚）", board: "M5StickC + M5StickV", fw: "m5stack/m5stickc_m5stickv_kxrms/m5stickc",
     phone: ["スティック: 歩行方策（トライポッド）", "call motion: RC歩行・高姿勢歩行・手を振る・バタバタ・威嚇（24 個）"],
