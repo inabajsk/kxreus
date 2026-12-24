@@ -20,7 +20,7 @@ def main() -> None:
   parser = argparse.ArgumentParser(
     description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
   parser.add_argument("robot", help="e.g. kxrl4d, kxrl4t, kxrl2g, kxrl6")
-  parser.add_argument("mode", nargs="?", default="walk", choices=("walk", "getup"))
+  parser.add_argument("mode", nargs="?", default="walk", choices=("walk", "getup", "rough"))
   parser.add_argument("--iterations", type=int, default=None)
   parser.add_argument("--num-envs", type=int, default=4096)
   parser.add_argument("--run-name", default=None)

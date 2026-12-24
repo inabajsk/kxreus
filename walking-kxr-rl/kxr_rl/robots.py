@@ -72,16 +72,26 @@ def home_path(name: str) -> Path:
 # self-penetration) as of 2026-09-23, out of the 51 leg-type candidates under
 # kxreus/urdfs (kxrkamakiri has no legs; the makabe family and kxrl2w2l6a6h2
 # fail measure_home's own contact check; kxrl2l7a7w, kxrl2t2l6a7h2yprb,
-# kxrl2w2l5a4h2, kxrl2w2l6a5h2, kxrl2w2l6a7h2w, kxrl4b1, kxrl4c2, kxrl4c3 and
-# kxrl4r2l3 stand but then fall, self-penetrate or rest on the torso once
-# held). Any OTHER directory under kxreus/urdfs with at least one leg also
-# works untouched -- see `discover_robots()` -- this tuple is just the
-# default training set, now every robot known to actually stand.
+# kxrl2w2l5a4h2, kxrl2w2l6a5h2, kxrl2w2l6a7h2w, kxrl4b1, kxrl4c2, kxrl4c3,
+# kxrl4ct2a7h2 and kxrl4r2l3 stand but then fall, self-penetrate or rest on
+# the torso once held). Any OTHER directory under kxreus/urdfs with at least
+# one leg also works untouched -- see `discover_robots()` -- this tuple is
+# just the default training set, now every robot known to actually stand.
+#
+# All 11 of these were re-measured after a fix to _split_at_torso and
+# _PREFIX_TO_LIMB below (2026-09-23): a torso-parented crotch/knee pair or a
+# torso-chest waist joint was silently dropped from ``all_joints`` for any
+# robot shaped that way, which starves the RL env of an actuator for a real
+# DOF and crashes the first reward computation -- never a bad policy, always
+# a hard stop before step 1, so nothing trained under the bug needs redoing.
+# kxrl4ct2a7h2 is the one of the 11 that a re-measurement of the now-visible
+# DOF still fails (20-degree tilt, standing on its arms alone) -- an honest
+# gate result, not a leftover of the bug.
 DEFAULT_ROBOTS: tuple[str, ...] = (
   "kxra6g", "kxra7g", "kxrdw4a6h2m", "kxrl2g", "kxrl2l2a6h2", "kxrl2l2a6h2m",
   "kxrl2l2a7h2", "kxrl2l5a3h2gr", "kxrl2l5a4h2g", "kxrl2l6a6h2", "kxrl2l6a6h2g",
   "kxrl2l6a6h2m", "kxrl2l6a7h2", "kxrl2l6a7h2m", "kxrl2semi2022s",
-  "kxrl2t2l6a7h2d405", "kxrl4b2sn", "kxrl4b4", "kxrl4c", "kxrl4ct2a7h2",
+  "kxrl2t2l6a7h2d405", "kxrl4b2sn", "kxrl4b4", "kxrl4c",
   "kxrl4d", "kxrl4d1", "kxrl4d2", "kxrl4l3a3", "kxrl4n", "kxrl4r", "kxrl4r2a3",
   "kxrl4r2a3gl", "kxrl4t", "kxrl6", "kxrmw4a6h2", "kxrmw4a6h2m", "kxrmw4a7h2",
   "kxrmw4a7h2g", "kxrmw4a7h2m", "kxrow4a6h2m", "kxrroboset4",
@@ -97,8 +107,10 @@ JOINT_VELOCITY_RAD_S = 7.47998
 _LEG_KEY_SUFFIX = "leg"  # "lleg" / "rleg"
 _SKIP_YAML_KEYS = ("angle-vector",)
 
-# A limb that never bears weight, whatever the stance.
-_NON_SUPPORT_LIMBS = ("head",)
+# A limb that never bears weight, whatever the stance. "torso" is the waist
+# DOF some bodies have (e.g. kxrl4c's torso-chest-y/-p) -- a body joint, not a
+# limb with a foot, so it is never a stance candidate either.
+_NON_SUPPORT_LIMBS = ("head", "torso")
 
 # The KXR catalogue names a limb's joints for where they sit on a HUMAN
 # (crotch/knee/ankle down a leg, shoulder/elbow/wrist down an arm), but the
@@ -131,6 +143,18 @@ def dof_role(joint: str) -> str:
     return "knee"
   axis = _AXIS_ROLE.get(joint.rsplit("-", 1)[-1])
   return base if axis is None else "{}_{}".format(base, axis)
+
+
+def is_wheel_joint(joint: str) -> bool:
+  """A continuously rotating wheel: kxreus names its axis ``:w``.
+
+  ``lleg-crotch-w`` (kxrmw4's mecanum wheel), ``larm-shoulder-w`` (kxrl4r's
+  steered wheel at a limb tip). These are velocity-driven, not position-driven:
+  a position target around the home angle can only rock a wheel back and
+  forth, which is why every wheeled "walk" policy trained before this measured
+  a stride of ~0 m and learned to stand still.
+  """
+  return joint.endswith("-w")
 
 
 @dataclass
@@ -169,6 +193,18 @@ class RobotSpec:
     catalogue calls that limb a leg."""
     return tuple(limb.foot_link for limb in self.support.values())
 
+  @property
+  def wheel_joints(self) -> tuple[str, ...]:
+    return tuple(j for j in self.all_joints if is_wheel_joint(j))
+
+  @property
+  def legged_support(self) -> dict[str, LimbSpec]:
+    """Support limbs that step (no wheel anywhere in the chain) -- the only
+    ones the gait clock, foot clearance and foot slip terms make sense for.
+    A rolling wheel is in contact all the time and its tip slides by design."""
+    return {k: v for k, v in self.support.items()
+            if not any(is_wheel_joint(j) for j in v.joints)}
+
   @staticmethod
   def _dof_names(limbs: dict[str, LimbSpec]) -> dict[str, str]:
     return {j: dof_role(j) for limb in limbs.values() for j in limb.joints}
@@ -185,7 +221,7 @@ class RobotSpec:
     shoulder classified as a hip and regularized like one."""
     return self._dof_names(self.support)
 
-  def gait_offsets(self) -> list[float]:
+  def gait_offsets(self, limbs: dict[str, LimbSpec] | None = None) -> list[float]:
     """Contact-phase offset per support limb, in ``support`` key order.
 
     A checkerboard over (row along the body, side): neighbours fore-aft and
@@ -196,13 +232,14 @@ class RobotSpec:
     parity without a per-morphology table. Rows are the distinct fore-aft
     positions the support limbs attach at.
     """
-    xs = [self.limb_root_xyz[limb.joints[0]][0] for limb in self.support.values()]
+    limbs = self.support if limbs is None else limbs
+    xs = [self.limb_root_xyz[limb.joints[0]][0] for limb in limbs.values()]
     rows: list[float] = []
     for x in sorted(xs):
       if not rows or x - rows[-1] > 1e-6:
         rows.append(x)
     offsets = []
-    for key, x in zip(self.support, xs):
+    for key, x in zip(limbs, xs):
       row = next(i for i, r in enumerate(rows) if abs(x - r) <= 1e-6)
       # Parity chosen so the rear-left limb is at 0.0, which keeps every
       # previously trained robot's offsets byte-identical to what it saw.
@@ -254,13 +291,24 @@ def _split_at_torso(limbs: dict[str, LimbSpec], parents: dict[str, str],
   agrees. Read as one limb, the real arm tip is treated as a mid-chain link,
   the robot is stood on four limbs, and two perfectly good legs never touch
   the floor. So a limb is split wherever a joint after the first hangs off the
-  torso, and the new piece is named by its own joint prefix.
+  torso AND that joint's own prefix names a DIFFERENT limb -- kxrmw4a6h2 and
+  the rest of that family instead have lleg-crotch-w and lleg-knee-w each
+  independently parented at the torso (a parallel, not serial, 2-DOF leg), so
+  a naive "torso-parented -> new chain" rule split them into two chains that
+  both derived the SAME name ("lleg"), and the second silently overwrote the
+  first in ``out`` -- one whole DOF vanishing from ``all_joints`` with no
+  error until a downstream reward tensor's shape didn't match the model's.
+  Requiring the derived name to actually differ keeps both cases working:
+  lmarm still splits off larm (different prefix), while lleg's two torso-
+  parented joints now stay one limb (same prefix, nothing to split).
   """
   out: dict[str, LimbSpec] = {}
   for key, limb in limbs.items():
     chains: list[list[str]] = []
     for joint in limb.joints:
-      if parents.get(joint) == torso_link or not chains:
+      at_torso = parents.get(joint) == torso_link
+      new_name = joint.split("-", 1)[0]
+      if not chains or (at_torso and new_name != key):
         chains.append([joint])
       else:
         chains[-1].append(joint)
@@ -297,7 +345,7 @@ _PREFIX_TO_LIMB = {
   "lleg": "lleg", "rleg": "rleg",
   "larm": "larm", "rarm": "rarm",
   "lmarm": "lmarm", "rmarm": "rmarm",
-  "head": "head",
+  "head": "head", "torso": "torso",
 }
 
 

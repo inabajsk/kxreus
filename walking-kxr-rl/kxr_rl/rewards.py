@@ -50,3 +50,27 @@ def getup_hold(
   vel = torch.norm(asset.data.root_com_lin_vel_w, dim=1)
   still = torch.exp(-4.0 * vel)
   return reached * still
+
+
+def feet_lateral_gap(
+  env: ManagerBasedRlEnv,
+  min_gap: float,
+  scale: float = 0.01,
+  asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+  """Penalize a biped's feet coming closer sideways than ``min_gap``.
+
+  ``asset_cfg.site_names`` must be (left foot, right foot). The left-minus-right
+  foot vector is taken in the torso's own frame and its +y (leftward) part is
+  the lateral gap; the cost is how far it falls short of ``min_gap``, in units
+  of ``scale`` (1 per cm by default), zero otherwise. Self-collision alone
+  only prices legs that are already touching; this keeps the feet from ever
+  getting there -- side-stepping kxrl2g drove its ankles 3 cm through each
+  other when nothing in the simulation stopped it (2026-12-24).
+  """
+  from mjlab.utils.lab_api.math import quat_apply_inverse
+
+  asset: Entity = env.scene[asset_cfg.name]
+  p = asset.data.site_pos_w[:, asset_cfg.site_ids, :]  # [B, 2, 3]
+  d_b = quat_apply_inverse(asset.data.root_link_quat_w, p[:, 0] - p[:, 1])
+  return torch.clamp((min_gap - d_b[:, 1]) / scale, min=0.0)

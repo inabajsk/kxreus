@@ -39,6 +39,13 @@ for _robot in REGISTERED_ROBOTS:
     runner_cls=VelocityOnPolicyRunner,
   )
   register_mjlab_task(
+    task_id=task_id(_robot, "rough"),
+    env_cfg=kxr_env_cfg(_robot, preset="rough"),
+    play_env_cfg=kxr_env_cfg(_robot, preset="rough", play=True),
+    rl_cfg=kxr_ppo_runner_cfg(experiment_name="{}_rough".format(_robot)),
+    runner_cls=VelocityOnPolicyRunner,
+  )
+  register_mjlab_task(
     task_id=task_id(_robot, "getup"),
     env_cfg=kxr_env_cfg(_robot, preset="getup"),
     play_env_cfg=kxr_env_cfg(_robot, preset="getup", play=True),

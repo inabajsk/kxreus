@@ -19,12 +19,14 @@ import re
 from mjlab.envs import ManagerBasedRlEnvCfg
 from mjlab.envs import mdp as envs_mdp
 from mjlab.envs.mdp import dr
-from mjlab.envs.mdp.actions import JointPositionActionCfg
+from mjlab.envs.mdp.actions import JointPositionActionCfg, JointVelocityActionCfg
+from mjlab.managers.curriculum_manager import CurriculumTermCfg
 from mjlab.managers.event_manager import EventTermCfg
 from mjlab.managers.reward_manager import RewardTermCfg
 from mjlab.managers.scene_entity_config import SceneEntityCfg
 from mjlab.managers.termination_manager import TerminationTermCfg
 from mjlab.sensor import ContactMatch, ContactSensorCfg, RayCastSensorCfg
+from mjlab.tasks.velocity import mdp as mjlab_velocity_mdp
 from mjlab.tasks.velocity.mdp import UniformVelocityCommandCfg
 from src.tasks.velocity.velocity_env_cfg import make_velocity_env_cfg
 
@@ -45,6 +47,14 @@ _ROLE_STD = {
 _DEFAULT_STD = 0.3
 
 GAIT_PERIOD = float(os.environ.get("KXR_GAIT_PERIOD", "0.6"))
+# rad/s per unit of wheel action (policy output ~N(0, 0.8) at init). The servo
+# tops out at 7.48 rad/s; 4 keeps the initial exploration inside that.
+WHEEL_ACTION_SCALE = float(os.environ.get("KXR_WHEEL_ACTION_SCALE", "4.0"))
+
+
+def _names_expr(names) -> tuple[str, ...]:
+  """Exact-name patterns (mjlab matches with re.match, i.e. by PREFIX)."""
+  return tuple(re.escape(n) + "$" for n in names)
 
 # Fraction of its mechanical stride a real gait actually uses -- no gait sweeps
 # a joint end to end. Calibrated against tools/openloop_gait.py on kxrl4t: a
@@ -58,6 +68,8 @@ GAIT_JOINT_SHARE = 0.5
 _PRESETS: dict[str, dict[str, str]] = {
   "walk": {},
   "getup": {"KXR_GETUP": "1", "KXR_GETUP_DR": "1"},
+  # Stage 2: resume a flat-ground walk policy on slopes / rough ground.
+  "rough": {"KXR_TERRAIN": "1"},
 }
 
 
@@ -175,6 +187,31 @@ class _SpeedScale:
     self.move_gate = 0.5 * self.v_min
 
 
+def _home_foot_gap(robot_name: str) -> float:
+  """Left-minus-right foot site distance along the torso's +y in the home
+  stance (home.json), i.e. how far apart a biped's feet stand."""
+  import mujoco
+  import numpy as np
+
+  from .robot_cfg import get_spec
+  model = get_spec(robot_name).compile()
+  data = mujoco.MjData(model)
+  with home_path(robot_name).open() as f:
+    home = json.load(f)
+  for joint, q in (home.get("joint_pos") or {}).items():
+    jid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, joint)
+    if jid >= 0:
+      data.qpos[model.jnt_qposadr[jid]] = q
+  mujoco.mj_kinematics(model, data)
+  pl = data.site(foot_site_name("lleg")).xpos
+  pr = data.site(foot_site_name("rleg")).xpos
+  torso = load_robot_spec(robot_name).torso_link
+  rot = data.body(torso).xmat.reshape(3, 3)
+  gap = float((rot.T @ (np.asarray(pl) - np.asarray(pr)))[1])
+  assert gap > 0, "{}: left foot not on the +y side of the right one ({:.4f})".format(robot_name, gap)
+  return gap
+
+
 def kxr_env_cfg(
   robot_name: str, preset: str = "walk", play: bool = False
 ) -> ManagerBasedRlEnvCfg:
@@ -186,8 +223,11 @@ def kxr_env_cfg(
   home_height = float(home["base_height"])
   stride_span = float(home.get("stride_span_m") or 0.0)
   v_max_override = opt.num("KXR_VMAX", float(task.get("v_max", 0.0)))
+  # A wheel has no stride to measure: its top speed comes from task.json's
+  # v_max (radius x servo speed, derated), so an override alone is enough.
   speed = (_SpeedScale(stride_span, GAIT_PERIOD, v_max_override)
-           if stride_span > 0.0 else None)
+           if stride_span > 0.0 or v_max_override > 0.0 else None)
+  wheels = tuple(robot.wheel_joints)
   # m/s, symmetric on x, y and yaw -- 0 (default) leaves every branch below
   # exactly as it was (forward-only, no strafing: see twist.ranges.lin_vel_y's
   # own assignment just below). Every deployed policy so far can only walk
@@ -200,6 +240,14 @@ def kxr_env_cfg(
   support_keys = list(robot.support)
   foot_links = list(robot.support_links)
   foot_sites = tuple(foot_site_name(k) for k in support_keys)
+  gait_limbs = robot.support
+  if wheels:
+    # Only limbs that STEP get the gait clock / clearance / slip terms; a wheel
+    # is in contact all the time and its rim slides past the ground by design.
+    gait_limbs = robot.legged_support
+    support_keys = list(gait_limbs)
+    foot_links = [limb.foot_link for limb in gait_limbs.values()]
+    foot_sites = tuple(foot_site_name(k) for k in support_keys)
 
   cfg = make_velocity_env_cfg()
   cfg.scene.entities = {"robot": get_robot_cfg(robot_name)}
@@ -214,7 +262,11 @@ def kxr_env_cfg(
   del cfg.observations["actor"].terms["height_scan"]
   del cfg.observations["critic"].terms["height_scan"]
   cfg.curriculum.pop("terrain_levels", None)
-  cfg.observations["critic"].terms["foot_height"].params["asset_cfg"].site_names = foot_sites
+  if foot_sites:
+    cfg.observations["critic"].terms["foot_height"].params["asset_cfg"].site_names = foot_sites
+  else:
+    for term in ("foot_height", "foot_air_time", "foot_contact", "foot_contact_forces"):
+      del cfg.observations["critic"].terms[term]
 
   foot_body_pattern = r"^({})$".format("|".join(re.escape(link) for link in foot_links))
   feet_ground_cfg = ContactSensorCfg(
@@ -234,7 +286,41 @@ def kxr_env_cfg(
     secondary=ContactMatch(mode="body", pattern="terrain"),
     fields=("found", "force"), reduce="netforce", num_slots=1,
   )
-  cfg.scene.sensors = (cfg.scene.sensors or ()) + (feet_ground_cfg, torso_ground_cfg)
+  cfg.scene.sensors = (cfg.scene.sensors or ()) + (
+    ((feet_ground_cfg,) if foot_links else ()) + (torso_ground_cfg,))
+
+  # Self-collision (robot_cfg.self_collision_plan makes different limbs, and
+  # limb vs torso, physically collide) plus a penalty so the policy learns to
+  # keep them APART rather than merely being stopped by the contact. Several
+  # pairs already touch at zero distance in the home stance (kxrl2g's knees),
+  # so it counts substeps whose contact FORCE exceeds a small threshold, not
+  # mere touching. The goal is motion that never makes the limbs touch, so even a light touch is priced. Tunable:
+  # $KXR_SELFCOL_F (N, default 0.05), $KXR_SELFCOL_W (default 2.0).
+  self_collision_cfg = ContactSensorCfg(
+    name="self_collision",
+    primary=ContactMatch(mode="subtree", pattern=robot.torso_link, entity="robot"),
+    secondary=ContactMatch(mode="subtree", pattern=robot.torso_link, entity="robot"),
+    fields=("found", "force"), reduce="none", num_slots=1, history_length=4,
+  )
+  cfg.scene.sensors = cfg.scene.sensors + (self_collision_cfg,)
+  # Bipeds also get a foot-spacing floor: the feet may not come closer sideways
+  # than they stand in the home stance (minus KXR_FEET_GAP_SLACK, default 3 mm).
+  # That is the motion that crossed kxrl2g's feet when side-stepping.
+  if set(support_keys) == {"lleg", "rleg"}:
+    home_gap = _home_foot_gap(robot_name)
+    cfg.rewards["feet_lateral_gap"] = RewardTermCfg(
+      func=mdp.feet_lateral_gap,
+      weight=-opt.num("KXR_FEET_GAP_W", 1.0),
+      params={"min_gap": home_gap - opt.num("KXR_FEET_GAP_SLACK", 0.003),
+              "asset_cfg": SceneEntityCfg(
+                "robot", site_names=(foot_site_name("lleg"), foot_site_name("rleg")))},
+    )
+  cfg.rewards["self_collisions"] = RewardTermCfg(
+    func=mjlab_velocity_mdp.self_collision_cost,
+    weight=-opt.num("KXR_SELFCOL_W", 2.0),
+    params={"sensor_name": self_collision_cfg.name,
+            "force_threshold": opt.num("KXR_SELFCOL_F", 0.05)},
+  )
 
   # Many small contacts on a plane; no CCD needed (mirrors walking-hand-rl).
   # njmax needs real headroom here: unlike the hand (feet/palm only), EVERY
@@ -247,7 +333,7 @@ def kxr_env_cfg(
   cfg.sim.njmax = 2000
   cfg.sim.nconmax = None
   cfg.sim.mujoco.ccd_iterations = 50
-  cfg.sim.contact_sensor_maxmatch = 64
+  cfg.sim.contact_sensor_maxmatch = 128
 
   # MuJoCo's default impratio=1 makes friction "soft" relative to the normal
   # constraint: a foot starts sliding before Coulomb friction fully engages, so
@@ -305,7 +391,10 @@ def kxr_env_cfg(
        "ang_vel_z": (-0.3, 0.3)},
     ]
 
-  if omni_range > 0.0:
+  # A body with no measured stride and no v_max override (kxrow4a6h2m: wheels
+  # only, stride 0) has no speed scale to cap against; tasks.py builds every
+  # DEFAULT_ROBOTS config at import, so it must not crash here either way.
+  if omni_range > 0.0 and speed is not None:
     # Capped to what this ROBOT's own body can actually hold (speed.v_max,
     # already measured above from its own stride) rather than applied as
     # one flat number for all four: kxrl4d/kxrl6/kxrl2g's own v_max (0.29,
@@ -338,6 +427,17 @@ def kxr_env_cfg(
     # wider per axis, not guessed independently of that -- retune again
     # from HERE if the same regression shows up.
     cfg.rewards["track_linear_velocity"].params["std"] = effective_omni_range
+    # $KXR_OMNI_STD / $KXR_OMNI_WSTD (fine-tuning knobs, default off): narrower
+    # linear / yaw tracking kernels. With the defaults a slow robot scores most
+    # of the reward standing still: kxrl4t (v_max 0.19) at std 0.19, kxrl2g's
+    # yaw at std 0.707 against a +-0.3 rad/s band (~89% for not turning). The
+    # 2026-12-24 fine-tunes used 0.08 (kxrl4t) and 0.15 (kxrl2g yaw).
+    omni_std = opt.num("KXR_OMNI_STD", 0.0)
+    if omni_std > 0:
+      cfg.rewards["track_linear_velocity"].params["std"] = omni_std
+    omni_wstd = opt.num("KXR_OMNI_WSTD", 0.0)
+    if omni_wstd > 0:
+      cfg.rewards["track_angular_velocity"].params["std"] = omni_wstd
     twist.ranges.lin_vel_x = (-effective_omni_range, effective_omni_range)
     twist.ranges.lin_vel_y = (-effective_omni_range, effective_omni_range)
     twist.ranges.ang_vel_z = (-0.3, 0.3)
@@ -350,6 +450,19 @@ def kxr_env_cfg(
       for step, frac in ((0, 1 / 3), (800 * 24, 2 / 3), (1600 * 24, 1.0))
     ]
 
+  if opt.flag("KXR_TERRAIN"):
+    # Stage 2 (see terrain.py): same blind observations, so the flat policy
+    # resumes unchanged; the terrain ladder is the curriculum now. The command
+    # starts at its FULL range -- this policy already tracks it on the flat --
+    # instead of re-ramping from a third of it.
+    from .terrain import kxr_terrain_cfg, terrain_levels_survive
+    cfg.scene.terrain.terrain_type = "generator"
+    cfg.scene.terrain.terrain_generator = kxr_terrain_cfg()
+    cfg.scene.terrain.max_init_terrain_level = 3
+    cfg.curriculum.pop("command_vel", None)
+    cfg.curriculum["terrain_levels"] = CurriculumTermCfg(
+      func=terrain_levels_survive, params={})
+
   cfg.events["reset_base"].params["pose_range"] = {
     "x": (-0.1, 0.1), "y": (-0.1, 0.1), "z": (0.0, 0.0), "yaw": (-3.14, 3.14),
   }
@@ -358,7 +471,8 @@ def kxr_env_cfg(
     "roll": (-0.2, 0.2), "pitch": (-0.2, 0.2), "yaw": (-0.3, 0.3),
   }
   cfg.events["foot_friction"].params["asset_cfg"].geom_names = tuple(
-    r"^{}_collision\d+$".format(re.escape(link)) for link in foot_links)
+    r"^{}_collision\d+$".format(re.escape(link)) for link in foot_links) + tuple(
+    r"^{}(_roller\d+)?_collision\d+$".format(re.escape(w)) for w in wheels)
   cfg.events["foot_friction"].params["ranges"] = (0.5, 1.0)
   cfg.events["base_com"].params["asset_cfg"].body_names = (robot.torso_link,)
   # A point mass added at the torso, zero to 200 g, one fixed value per
@@ -385,6 +499,24 @@ def kxr_env_cfg(
   joint_pos_action = cfg.actions["joint_pos"]
   assert isinstance(joint_pos_action, JointPositionActionCfg)
   joint_pos_action.scale = 0.25
+  if wheels:
+    stepping = tuple(j for j in robot.all_joints if j not in wheels)
+    joint_pos_action.actuator_names = _names_expr(stepping)
+    cfg.actions["wheel_vel"] = JointVelocityActionCfg(
+      entity_name="robot", actuator_names=_names_expr(wheels),
+      scale=WHEEL_ACTION_SCALE, use_default_offset=False)
+    # Observe/regularize ACTUATED joints only (the passive rollers are joints
+    # too), and never a wheel's unbounded ANGLE -- only its speed.
+    actuated = SceneEntityCfg("robot", joint_names=_names_expr(robot.all_joints))
+    positional = SceneEntityCfg("robot", joint_names=_names_expr(stepping))
+    for group in ("actor", "critic"):
+      terms = cfg.observations[group].terms
+      terms["joint_pos"].params["asset_cfg"] = positional
+      terms["joint_vel"].params["asset_cfg"] = actuated
+    cfg.rewards["joint_acc_l2"].params["asset_cfg"] = actuated
+    cfg.rewards["joint_pos_limits"].params["asset_cfg"] = positional
+    cfg.rewards["stand_still"].params["asset_cfg"] = positional
+    cfg.rewards["pose"].params["asset_cfg"] = positional
 
   ##
   # Rewards
@@ -412,10 +544,14 @@ def kxr_env_cfg(
     "period": GAIT_PERIOD,
     # Antiphase for two legs; a diagonal trot once there are four support
     # limbs. Derived from where each limb attaches, not hard-coded per robot.
-    "offset": robot.gait_offsets(),
+    "offset": robot.gait_offsets(gait_limbs),
     "threshold": 0.55,
     "command_threshold": 0.05,
   })
+  if wheels and not foot_sites:
+    # Wheels only: nothing steps, so no gait clock or foot-tip terms at all.
+    for term in ("foot_gait", "foot_clearance", "foot_slip", "soft_landing"):
+      cfg.rewards.pop(term, None)
 
   posture_std = {j: _DEFAULT_STD for j in robot.all_joints}
   for j, role in robot.support_dof_names.items():
@@ -438,6 +574,8 @@ def kxr_env_cfg(
     if drives_stride or lifts_clear:
       amplitude = 0.5 * STRIDE_UTILIZATION * m["range_rad"]
       posture_std[joint] = max(posture_std[joint], amplitude)
+  for w in wheels:  # a wheel has no "home angle" (see the pose asset_cfg above)
+    posture_std.pop(w, None)
   cfg.rewards["pose"].params["std_standing"] = dict(posture_std)
   cfg.rewards["pose"].params["std_walking"] = dict(posture_std)
   cfg.rewards["pose"].params["std_running"] = dict(posture_std)
@@ -450,7 +588,8 @@ def kxr_env_cfg(
     # leaving the home pose) is not.
     for term in ("foot_gait", "foot_clearance", "foot_slip", "soft_landing",
                  "stand_still"):
-      cfg.rewards[term].params["command_threshold"] = speed.move_gate
+      if term in cfg.rewards:
+        cfg.rewards[term].params["command_threshold"] = speed.move_gate
     cfg.rewards["pose"].params["walking_threshold"] = speed.move_gate
     cfg.rewards["pose"].params["running_threshold"] = speed.v_max
 
