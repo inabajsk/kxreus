@@ -410,13 +410,13 @@ sectionSlide("スマホから操縦する", "構成・はじめての接続・�
 // 全機種 omni
 if (["kxrl2g", "kxrl4t", "kxrl6"].some((r) => has(r + "_omni.mp4"))) {
   const s = content("同じスティック指令で各機種が歩く（MuJoCo・全方向方策）");
-  const R = [[has("kxrl2g_omni_ft.mp4") ? "kxrl2g_omni_ft" : "kxrl2g_omni", "kxrl2g（追加学習後）"], [has("kxrl4t_omni_ft.mp4") ? "kxrl4t_omni_ft" : "kxrl4t_omni", "kxrl4t（追加学習後）"], ["kxrl6_omni", "kxrl6"]];
+  const R = [[has("kxrl2g_omni_ft.mp4") ? "kxrl2g_omni_ft" : "kxrl2g_omni", "kxrl2g（追加学習 → omni-v3）"], [has("kxrl4t_omni_v1.mp4") ? "kxrl4t_omni_v1" : "kxrl4t_omni", "kxrl4t（配布済み omni-v1）"], ["kxrl6_omni", "kxrl6"]];
   R.forEach((r, i) => vid(s, r[0], 0.55 + i * 4.12, 1.3, 3.95, 3.6, r[1]));
   bullets(s, [
     "指令の順番は omni_eval.py と同じ: 前 → 後 → 左 → 右 → 斜め → 左旋回 → 右旋回 → 停止（各 3 秒）。画面上の文字が今の指令",
     "スマホのスティックは vx（前後）と wz（旋回）。横移動 vy は policy_teleop.py などから送れる（9 バイトの指令に入っている）",
-    "実測（各指令 3 秒の後半 2 秒の平均）: kxrl4d 前 0.19 / 横 0.17 m/s・旋回 0.20 rad/s、kxrl6 前 0.17 / 横 0.22・旋回 0.20、kxrl2g は旋回 0.02（指令 0.24）しか出ず、旋回の報酬の幅（0.71 rad/s）を 0.15 にして 4500 回まで追加学習 → 旋回 0.15 rad/s（前 0.20・横 0.18 m/s）。4 機種とも転倒 0",
-    { t: "kxrl4t: 900 回目では前後・横が 0.02 m/s しか出ず、追跡報酬の幅（0.19）が広すぎて立ち止まっても報酬が取れていた。幅を 0.08 にして 2900 回まで追加学習 → 前後 0.07・横 0.06 m/s・旋回 0.14〜0.17 rad/s（約 3 倍、まだ指令 0.15 の 4 割）", c: HEX.accent5 },
+    "実測（各指令 3 秒の後半 2 秒の平均）: kxrl4d 前 0.19 / 横 0.17 m/s・旋回 0.20 rad/s、kxrl6 前 0.17 / 横 0.22・旋回 0.20、kxrl2g は旋回の報酬の幅（0.71 rad/s）を 0.15 にして 4500 回まで追加学習 → 旋回 0.16 rad/s（配布済み v1/v2 は 0.01〜0.03）・前 0.20・横 0.18 m/s、転倒 0（v1 12%・v2 6%）→ omni-v3 として配布",
+    { t: "kxrl4t: 配布済みの omni-v1 で 前後 0.08・横 0.07 m/s（指令 0.15）・旋回 0.17〜0.19 rad/s。追跡報酬の幅を 0.08 にした追加学習も試したが omni-v1 とほぼ同じ（前進中に右へ曲がる癖が強め）なので配布していない", c: HEX.accent5 },
   ], 0.7, 5.12, 12.0, 1.8, 12.5);
 }
 
@@ -586,15 +586,15 @@ const ROBOTS = [
     v: ["kxrl4d_irt", "kxrl4d_motion", "kxrl4d_omni"] },
   { r: "kxrl4t", title: "kxrl4t（4 足・亀型）", board: "M5StickC + M5StickV（UnitV）", fw: "m5stack/m5stickc_m5stickv_kxrms/m5stickc",
     phone: ["スティック: 歩行方策（4 本の肢でトロット）", "call motion: 一定歩行・旋回・手を振る・バタバタ・首を振る（17 個）", "PC: echo-kxrl4t.l で実機角度と IMU 姿勢"],
-    expect: "脚が股 2 軸だけなので一歩が小さい。RCB-4 の前進モーションは 1 周約 4 cm。全方向方策は追加学習（2900 回・追跡報酬の幅 0.08）で 前後 0.07・横 0.06 m/s・旋回 0.14〜0.17 rad/s（指令 0.15 m/s・0.24 rad/s、転倒なし）。前進中に右へ曲がる癖（−0.2 rad/s）が残る → ゆっくり・曲がりながら進むはず",
-    v: ["kxrl4t_irt", "kxrl4t_motion", has("kxrl4t_omni_ft.mp4") ? "kxrl4t_omni_ft" : "kxrl4t_omni"] },
+    expect: "脚が股 2 軸だけなので一歩が小さい。RCB-4 の前進モーションは 1 周約 4 cm。全方向方策（M5 に配布済みの omni-v1）は 前後 0.08・横 0.07 m/s・旋回 0.17〜0.19 rad/s（指令 0.15 m/s・0.24 rad/s、転倒なし）→ ゆっくりだが全方向に進むはず。追加学習版も試したがほぼ同じだった",
+    v: ["kxrl4t_irt", "kxrl4t_motion", has("kxrl4t_omni_v1.mp4") ? "kxrl4t_omni_v1" : "kxrl4t_omni"] },
   { r: "kxrl6", title: "kxrl6（6 脚）", board: "M5StickC + M5StickV", fw: "m5stack/m5stickc_m5stickv_kxrms/m5stickc",
     phone: ["スティック: 歩行方策（トライポッド）", "call motion: RC歩行・高姿勢歩行・手を振る・バタバタ・威嚇（24 個）"],
     expect: "6 本足なので倒れにくい。RC歩行前 4 周で約 20 cm 前進。全方向方策は 前 0.17・横 0.22 m/s・旋回 0.20 rad/s（転倒なし）",
     v: ["kxrl6_irt", "kxrl6_motion", "kxrl6_omni"] },
   { r: "kxrl2g", title: "kxrl2g（2 足・グリッパ付き）", board: "AtomS3（逆さ付け）+ M5StickV", fw: "m5stack/atoms3_m5stickv_kxrms/atoms3",
     phone: ["スティック: 歩行方策（2 足・脚 5 軸）", "call motion: 微細歩行・高速歩行・挨拶・腕立て・シュート …（56 個）"],
-    expect: "MuJoCo で RCB-4 のモーションをそのまま流すと、微細歩行と手を振るは立ったまま、高速歩行・挨拶（お辞儀）・喜ぶは前に倒れた。実機でもこの 3 つは倒れやすいと考えて、まずは微細歩行と方策歩行で試す。全方向方策は旋回の追加学習（4500 回）で 旋回 ±0.15 rad/s（指令 0.24、前は 0.02）・前 0.20・横 0.18 m/s。旋回中に横へ 0.1 m/s ずれる → 弧を描いて回るはず",
+    expect: "MuJoCo で RCB-4 のモーションをそのまま流すと、微細歩行と手を振るは立ったまま、高速歩行・挨拶（お辞儀）・喜ぶは前に倒れた。実機でもこの 3 つは倒れやすいと考えて、まずは微細歩行と方策歩行で試す。全方向方策は旋回の追加学習版を omni-v3 として配布: 旋回 ±0.16 rad/s（指令 0.24、配布済み v1/v2 は 0.01〜0.03）・前 0.20・横 0.18 m/s、転倒なし。旋回中に横へ 0.1 m/s ずれる → 弧を描いて回るはず",
     v: ["kxrl2g_irt", "kxrl2g_motion", has("kxrl2g_omni_ft.mp4") ? "kxrl2g_omni_ft" : "kxrl2g_omni"] },
   { r: "kxra6g", title: "kxra6g（腕付け替え型）", board: "M5StickC / AtomS3", fw: "m5stack/m5stickc_m5stickv_kxrms/m5stickc（POLICY = モーション表）",
     phone: ["方策なし。POLICY モードは脚の種類（l2l2・l2l5・l2l6・mw4）に合わせて RCB-4 のモーション表 0〜3 を呼ぶ", "call motion: 高速歩行・挨拶・パンチ・逆立ち …（63 個）"],

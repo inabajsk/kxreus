@@ -32,13 +32,25 @@ kxrl2g の json は eusview/robots/kxr に無かったので、`EUSVIEW_DIR=<作
 
 ## 全方向方策の追加学習（2026-12-24、ina-24 GPU0）
 
-`tools/run_ft.sh`（kxrl4t）・`tools/run_ft2g.sh`（kxrl2g）で学習し、`tools/eval4t.sh`・`tools/eval2g.sh` で `media/<robot>_omni_ft.mp4` を作った。
+`tools/run_ft.sh`（kxrl4t）・`tools/run_ft2g.sh`（kxrl2g）で学習し、`tools/eval2g.sh` で `media/kxrl2g_omni_ft.mp4` を作った（kxrl4t は追加学習版を配布しなかったので、スライドには配布済み omni-v1 の動画 `media/kxrl4t_omni_v1.mp4` を入れた）。
 どちらも追跡報酬の幅が広すぎて「動かなくても報酬が取れる」のが原因だったので、幅だけを狭めて再開した。
 `KXR_OMNI_STD`（前後・横）と `KXR_OMNI_WSTD`（旋回）は ina-24 の作業用コピー `~/kxr_wireless_sim/walking-kxr-rl/kxr_rl/env_cfgs.py` にだけ足した環境変数で、walking-kxr-rl 本体には入っていない。
 
 | ロボット | 再開元 | 変更 | 結果（MuJoCo・転倒 0） |
 |---|---|---|---|
-| kxrl4t | payload-5k model_900 | 前後・横の幅 0.19 → 0.08、2900 回まで | 前後 0.02 → 0.07、横 0.02 → 0.06 m/s（指令 0.15）。前進中に右へ曲がる |
+| kxrl4t | payload-5k model_900 | 前後・横の幅 0.19 → 0.08、2900 回まで | 前後 0.02 → 0.07、横 0.02 → 0.06 m/s（指令 0.15）。前進中に右へ曲がる。ただし配布済み omni-v1 もすでに 0.08 m/s 出ていた（下の表） |
 | kxrl2g | omni-flat model_2999 | 旋回の幅 0.71 → 0.15、4500 回まで | 旋回 0.02〜0.05 → 0.15 rad/s（指令 0.24）。旋回中に横へ 0.1 m/s ずれる |
 
 チェックポイントは ina-24 の `~/kxr_wireless_sim/walking-kxr-rl/logs/rsl_rl/<robot>_walk/2026-12-24_*-ft-*` にだけあり、M5 用には変換していない。
+
+### 配布済み方策との比較（omni_eval・平地・16 台・M5 に入る量子化 .bin を `tools/bin2pt.py` で .pt に戻して評価）
+
+| 方策 | 前 / 後 (m/s) | 左 / 右 (m/s) | 左旋回 / 右旋回 (rad/s) | 転倒 |
+|---|---|---|---|---|
+| kxrl2g omni-v1（配布済み） | 0.07 / −0.08 | 0.08 / −0.10 | 0.01 / −0.03 | 12% |
+| kxrl2g omni-v2（配布済み） | 0.06 / −0.08 | 0.03 / −0.08 | 0.00 / −0.02 | 6% |
+| **kxrl2g 追加学習 → omni-v3 として配布** | 0.20 / −0.20 | 0.18 / −0.17 | 0.16 / −0.16 | 0% |
+| kxrl4t omni-v1（配布済み） | 0.08 / −0.08 | 0.07 / −0.07 | 0.17 / −0.19 | 0% |
+| kxrl4t 追加学習（配布せず） | 0.08 / −0.08 | 0.06 / −0.07 | 0.16 / −0.16 | 0% |
+
+指令は kxrl2g 0.24 m/s、kxrl4t 0.15 m/s、旋回 0.24 rad/s。kxrl4t の追加学習は omni-v1 とほぼ同じで、前進中に右へ曲がる癖（−0.07 rad/s、v1 は −0.02）があるので配布しなかった。
