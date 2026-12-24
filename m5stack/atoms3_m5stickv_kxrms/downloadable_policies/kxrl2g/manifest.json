@@ -1,5 +1,10 @@
 [
   {
+    "name": "omni-v4",
+    "file": "kxrl2g_walk_omni_v4.bin",
+    "note": "Collision-free omni, 2026-12-24 (ina-24). walking-kxr-rl now simulates self-collision between different limbs (and limb vs torso) and penalizes any limb-limb contact (self_collisions, 0.05 N / weight 2) plus a biped foot-spacing floor (feet_lateral_gap). Re-trained from omni-v3 in three stages to 11495 it. omni-v3 had been walking with its knees/ankles passing up to 3 cm through each other (self-collision was off); with collisions on it fell 38% of the time. omni-v4 in omni_eval with self-collision ON (flat, 16 envs, this quantized .bin reloaded): forward/back 0.19/-0.18, left/right 0.13/-0.13 m/s of 0.24, turn 0.17/-0.14 rad/s of 0.24, no falls, limb-limb contact in 0% of steps (omni-v3: 52%, feet touching in 28-42% of side-step steps). Simulation only, not yet run on the real robot."
+  },
+  {
     "name": "omni-v3",
     "file": "kxrl2g_walk_omni_v3.bin",
     "note": "Turning fine-tune, 2026-12-24 (ina-24). Resumed walking-kxr-rl's kxrl2g omni-flat model_2999 for 1500 more iterations (to 4500) with KXR_OMNI_RANGE=0.3 and the yaw tracking-reward std narrowed 0.707 -> 0.15 rad/s (the stock width paid ~89% of the yaw reward for not turning at all). omni_eval (flat, 16 envs, this exact quantized .bin reloaded): turn 0.16 rad/s of 0.24 (omni-v1/v2: 0.01-0.03), forward/back 0.20 m/s and sideways 0.17-0.18 m/s of 0.24 (v1/v2: 0.03-0.10), fell_over 0.00 (v1 0.12, v2 0.06). Drifts sideways ~0.1 m/s while turning (turns in an arc). Simulation only, not yet run on the real robot."

@@ -29,6 +29,7 @@ ap.add_argument("--tau", type=float, default=0.656)
 ap.add_argument("--kp", type=float, default=25.0)
 ap.add_argument("--dist", type=float, default=0.0)
 ap.add_argument("--maxsec", type=float, default=14.0, help="cut each motion after this")
+ap.add_argument("--no-selfcol", action="store_true", help="old behaviour: limbs pass through each other")
 a = ap.parse_args()
 
 mjdir = a.mjcf or os.path.join(KXR, "walking-kxr-rl/robot/mjcf", a.robot)
@@ -60,6 +61,26 @@ xml = xml.replace("<worldbody>", '<worldbody><light pos="0.3 -0.5 1.5" dir="-0.2
 # meaningless, so colour by geom size later; here give all visuals the light material
 xml = re.sub(r'(group="2" contype="0" conaffinity="0" type="mesh")', r'\1 material="body"', xml)
 m = mujoco.MjModel.from_xml_string(xml)
+# Self-collision exactly as walking-kxr-rl trains (kxr_rl.robot_cfg.self_collision_plan):
+# geoms of different limbs (and limb vs torso) collide, as real parts do.
+if not a.no_selfcol:
+  sys.path.insert(0, os.path.join(KXR, "walking-kxr-rl"))
+  from kxr_rl.robot_cfg import self_collision_plan
+  bits, excludes = self_collision_plan(a.robot)
+  assert not excludes, "home-pose exclusions not supported here: %s" % (excludes,)
+  nset = 0
+  for g in range(m.ngeom):
+    gname = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, g) or ""
+    if gname in bits:
+      m.geom_contype[g], m.geom_conaffinity[g] = bits[gname]
+      nset += 1
+  # MuJoCo's broadphase filters BODY pairs first by body_contype/body_conaffinity
+  # (the OR of the body's geoms, fixed at compile time) -- refresh them too.
+  m.body_contype[:] = 0; m.body_conaffinity[:] = 0
+  for g in range(m.ngeom):
+    m.body_contype[m.geom_bodyid[g]] |= m.geom_contype[g]
+    m.body_conaffinity[m.geom_bodyid[g]] |= m.geom_conaffinity[g]
+  print("self-collision: %d collision geoms in %d limb groups" % (nset, len({t for t, _ in bits.values()})))
 # collision geoms (group != 2) invisible in the render, robot friction 0.8
 for g in range(m.ngeom):
   if m.geom_group[g] != 2 and mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, g) != "floor":
@@ -76,6 +97,8 @@ for j in mj_joints:
   m.dof_armature[m.jnt_dofadr[jid]] = 0.005
   m.dof_damping[m.jnt_dofadr[jid]] = 0.02
 data = mujoco.MjData(m)
+floor_id = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "floor")
+selfc = [0, 0.0]  # self-contact count (contact x substep), deepest dist
 
 act_of = {}
 for i in range(m.nu):
@@ -166,6 +189,9 @@ for num in seq:
     tgt = fr[k] if k + 1 >= len(fr) else (1 - u) * fr[k] + u * fr[k + 1]
     set_target(tgt)
     mujoco.mj_step(m, data)
+    for c in data.contact[:data.ncon]:
+      if c.geom1 != floor_id and c.geom2 != floor_id:
+        selfc[0] += 1; selfc[1] = min(selfc[1], c.dist)
     if i % spf == 0:
       render(label)
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(a.fps), "-i",
@@ -176,3 +202,4 @@ Image.open(mid).save(a.out.replace(".mp4", ".png"))
 subprocess.run(["rm", "-rf", tmp])
 z = data.qpos[2]
 print("%s: %d frames, final base xy=(%.3f, %.3f) z=%.3f" % (a.out, nfr, data.qpos[0], data.qpos[1], z))
+print("self-contacts: %d (contact x step), deepest %.4f m" % (selfc[0], selfc[1]))

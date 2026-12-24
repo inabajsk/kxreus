@@ -73,3 +73,29 @@ kxrl2g の json は eusview/robots/kxr に無かったので、`EUSVIEW_DIR=<作
 1 回目の追加学習版（2900 回）から 3000 回再開。A = 旋回の幅 0.71 → 0.25・entropy 0.005 → 0.002、B = A に加えて指令の上限 0.19 → 0.12 m/s・前後横の幅 0.06。
 A は前進中の曲がりが −0.002 rad/s（omni-v1 −0.021、B −0.131）で、速さは omni-v1 とほぼ同じ（前 0.070 m/s）なので omni-v2-straight として配布した。
 kxrl4t の前後・横は前進専用の方策でも 0.09 m/s 程度で、報酬の調整では 0.07〜0.09 m/s で頭打ち。速くするなら歩く周期（KXR_GAIT_PERIOD、既定 0.6 s）やサーボのモデルを変える必要がある。
+
+## 自己衝突（脚どうしのめり込み）と撮り直し（2026-12-24）
+
+walking-kxr-rl の MuJoCo モデルは部品どうしの衝突を切っていた（URDF→MJCF 変換＝scikit-robot の初期設定を walking-hand-rl から引き継いだまま）。
+そのため kxrl2g の omni-v3 は膝・足首を最大 3 cm めり込ませて歩いていた（特に横歩き）。自己衝突ありで再生すると 38% 転倒する。
+
+walking-kxr-rl 本体の変更（切り替えなし・常に有効）:
+- `kxr_rl/robot_cfg.py` `self_collision_plan`: 胴体の直接の子ごとに部品をグループ（脚・腕・頭）に分け、違うグループどうし・胴体とは衝突させる。立ち姿勢で 0.5 mm 以上重なる組は除外（4 機種とも該当なし）。
+- `kxr_rl/env_cfgs.py`: 部品どうしの接触に減点 `self_collisions`（0.05 N 超、重み 2）。2 足は `feet_lateral_gap`（足平の横の間隔が立ち姿勢より 3 mm 以上狭いと減点）。`KXR_OMNI_STD` / `KXR_OMNI_WSTD` もここに入れた。
+
+自己衝突ありでの評価（`tools/omni_eval_selfcol.py`: 違うグループの部品どうしの距離を毎ステップ測る）:
+
+| 方策 | 前 / 後 | 左 / 右 (m/s) | 旋回 (rad/s) | 接触したステップ | 転倒 |
+|---|---|---|---|---|---|
+| kxrl2g omni-v3 | 0.02 / −0.03 | 0.05 / −0.04 | 0.02 / −0.04 | 52% | 38% |
+| **kxrl2g omni-v4**（`run_selfcol2g.sh` → `run_sc2g.sh` → `run_free.sh kxrl2g`、11495 回） | 0.19 / −0.18 | 0.13 / −0.13 | 0.17 / −0.14 | 0% | 0% |
+| kxrl4d omni-v2 | 0.19 / −0.20 | 0.16 / −0.20 | 0.21 / −0.21 | 9% | 0% |
+| **kxrl4d omni-v3**（`run_free.sh kxrl4d`、omni-v2 から 2000 回） | 0.19 / −0.19 | 0.20 / −0.19 | 0.21 / −0.21 | 0% | 0% |
+| kxrl4t omni-v1・omni-v2-straight | 変化なし | | | 0% | 0% |
+| kxrl6 omni-v1 | 変化なし | | | 0% | 0% |
+
+（M5 用に量子化した .bin を `tools/bin2pt.py` で戻して評価。kxrl2g omni-v4 と kxrl4d omni-v3 は m5stack/*/downloadable_policies に追加。）
+
+MuJoCo の動画はすべて自己衝突ありで撮り直した。`tools/mj_motion.py` は `self_collision_plan` を読む（モデルを組んだあとに geom の contype を変えるときは body_contype/body_conaffinity も更新しないと MuJoCo の粗い絞り込みで衝突が出ない）。
+`media/kxrl2g_front_cmp.mp4` は正面からの横歩き比較（`tools/front.sh`、`tools/omni_eval_cam.py`。左の omni-v3 は自己衝突なしの元のコードで再生）。
+RCB-4 のモーションは自己衝突ありでも同じ結果（kxrl2g の高速歩行・挨拶・喜ぶは倒れる。手を振るは左右の部品が 0.4 cm 触れる）。irtviewer の動画は運動学の再生なので変わらない。

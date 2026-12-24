@@ -1,5 +1,10 @@
 [
   {
+    "name": "omni-v3",
+    "file": "kxrl4d_walk_omni_v3.bin",
+    "note": "Collision-free omni, 2026-12-24 (ina-24). Fine-tuned from omni-v2 for 2000 it with self-collision ON and a limb-contact penalty (self_collisions, 0.05 N / weight 2). omni_eval with self-collision ON (flat, 16 envs, this quantized .bin reloaded): forward/back 0.19/-0.19, left/right 0.20/-0.19 m/s of 0.23, turn 0.21/-0.21 rad/s, no falls, limb contact in 0% of steps (omni-v2: 9% of steps, hip/shoulder brushing the torso up to 0.9 mm). Simulation only, not yet run on the real robot."
+  },
+  {
     "name": "omni-v2",
     "file": "kxrl4d_walk_omni_v2.bin",
     "note": "Omnidirectional retrain, 2026-09-19, direct train.py (bypassing train_all.py's plateau detector), 5000 iterations. KXR_OMNI_RANGE=0.3 capped at this robot's own measured v_max (min(0.3, v_max)). NEW: payload_mass domain randomization (0-200g added at torso COM, mode=startup, randomized per parallel env) on top of the pre-existing foot_friction randomization, per the user's request to vary both friction and added payload rather than train under one fixed condition. Final checkpoint (iteration 4999): Metrics/twist/error_vel_xy=0.17, Episode_Termination/fell_over~0.001-0.005 (near zero, now under randomized friction+payload). Supersedes omni-v1, which had neither the v_max cap nor payload randomization."
