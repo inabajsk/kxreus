@@ -29,3 +29,16 @@ kxrl2g の json は eusview/robots/kxr に無かったので、`EUSVIEW_DIR=<作
 
 - kxrl2g の RCB-4 モーションを MuJoCo でそのまま流すと、微細歩行・手を振るは立ったまま、高速歩行・挨拶・喜ぶは前に倒れる（サーボを 1.4 N·m・kp 60 にしても同じ）。運動学は EusLisp モデルと 0.01 mm で一致。
 - kxrms の候補ロボットページ（`kRobotPickerPage`）の importmap に `three/examples/jsm/loaders/STLLoader.js` と `ColladaLoader.js` が無く、urdf-loader の import で失敗して 3D プレビューが出ない。a015caf で 2 行足して修正済み。
+
+## 全方向方策の追加学習（2026-12-24、ina-24 GPU0）
+
+`tools/run_ft.sh`（kxrl4t）・`tools/run_ft2g.sh`（kxrl2g）で学習し、`tools/eval4t.sh`・`tools/eval2g.sh` で `media/<robot>_omni_ft.mp4` を作った。
+どちらも追跡報酬の幅が広すぎて「動かなくても報酬が取れる」のが原因だったので、幅だけを狭めて再開した。
+`KXR_OMNI_STD`（前後・横）と `KXR_OMNI_WSTD`（旋回）は ina-24 の作業用コピー `~/kxr_wireless_sim/walking-kxr-rl/kxr_rl/env_cfgs.py` にだけ足した環境変数で、walking-kxr-rl 本体には入っていない。
+
+| ロボット | 再開元 | 変更 | 結果（MuJoCo・転倒 0） |
+|---|---|---|---|
+| kxrl4t | payload-5k model_900 | 前後・横の幅 0.19 → 0.08、2900 回まで | 前後 0.02 → 0.07、横 0.02 → 0.06 m/s（指令 0.15）。前進中に右へ曲がる |
+| kxrl2g | omni-flat model_2999 | 旋回の幅 0.71 → 0.15、4500 回まで | 旋回 0.02〜0.05 → 0.15 rad/s（指令 0.24）。旋回中に横へ 0.1 m/s ずれる |
+
+チェックポイントは ina-24 の `~/kxr_wireless_sim/walking-kxr-rl/logs/rsl_rl/<robot>_walk/2026-12-24_*-ft-*` にだけあり、M5 用には変換していない。
