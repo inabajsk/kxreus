@@ -210,6 +210,7 @@ section("はじめに");
     ["ディレクトリ", "世代・状態", "ロボットに載せる M5", "無線", "相手"],
     ["m5stack/*_m5stickv_kxrms", "第2世代・最新", "AtomS3 または M5StickC（+M5StickV/UnitV）", "Wi-Fi(HTTP/HTTPS)・ESP-NOW・BLE", "スマホ / PC"],
     ["m5stack/*_m5stickv_kxr5s", "第2世代", "同上（機種選択ページなし）", "Wi-Fi・ESP-NOW", "スマホ / PC"],
+    ["m5stack/atoms3_m5stickv_kxrl2s", "kxrl2s シリーズ専用", "AtomS3（+M5StickV）・PC 側ブリッジ同梱", "Wi-Fi・ESP-NOW（自動ペアリング）", "スマホ / PC（方策実行）"],
     ["atom_phone/atom_rcb4_bridge_<robot>", "第1世代・機種ごと", "AtomS3", "Wi-Fi（HTTP 80・UDP 9000）", "スマホ / PC"],
     ["atom_m5stickv_phone/", "第1世代＋カメラ", "AtomS3 + M5StickV", "Wi-Fi", "スマホ / PC"],
     ["atom/echo_m5stickc_kxr5s", "PC 用ブリッジ", "M5StickC（PC 側 ATOM Echo）", "ESP-NOW ch1", "PC（EusLisp）"],
@@ -652,7 +653,146 @@ ROBOTS.forEach((R) => {
 });
 
 // ======================================================================
-sectionSlide("注意とまとめ", "", "06");
+sectionSlide("kxrl2s シリーズ（専用ファーム）", "atoms3_m5stickv_kxrl2s: スマホ操縦＋PC 側ブリッジとの自動ペアリング＋PC での方策実行・足平違いのバリエーション kxrl2s-xx", "06");
+
+// システム構成図
+{
+  const s = content("kxrl2s シリーズのシステム構成と、各要素に置くプログラム");
+  const D = "m5stack/atoms3_m5stickv_kxrl2s/";
+  txt(s, "フォルダはすべて " + D + " の下", 0.55, 1.0, 12.2, 0.3, { fontSize: 12, color: HEX.accent6 });
+  // スマホ・GitHub
+  box(s, 0.55, 1.45, 2.85, 1.75, "スマホ（ブラウザ）", "操縦ページ https://kxrl2s.local/\nファームが配信（atoms3/lib/web/web_page.h）\nインストール不要", HEX.accent2, { sfs: 10.5 });
+  box(s, 0.55, 4.75, 2.85, 1.75, "GitHub（raw）", "downloadable_policies/\nkxrl2s/・kxrl2s-xx/\nmanifest.json と *.bin", HEX.accent6, { sfs: 11 });
+  arrow(s, 1.975, 4.75, 1.975, 3.2, "方策の\nダウンロード", HEX.accent6, { labw: 1.2, dx: 0.75, dy: 0.2, lfs: 10 });
+  // ロボット
+  card(s, 3.95, 1.35, 5.0, 5.55, "EEF6F1");
+  txt(s, "ロボット kxrl2s（30 関節・サーボ 28 個）", 4.1, 1.42, 4.7, 0.3, { fontSize: 12.5, bold: true, color: HEX.accent3 });
+  box(s, 4.15, 1.8, 4.6, 1.9, "AtomS3（背中）", "atoms3/（PlatformIO env m5stack-atoms3）\n組み込み方策（観測 101 → 行動 30）を 50 Hz で実行\nlib/policy・policy_mode（方策・サーボ・IMU）\nlib/web・net（スマホのページ）\nlib/espnow_link（ペアリング・PC 方策）", HEX.accent1, { sfs: 11 });
+  box(s, 4.15, 4.05, 2.2, 1.25, "M5StickV（頭）", "m5stickv/\nobject_detection_\nI2C_slave.py", HEX.accent3, { sfs: 10, tfs: 12.5 });
+  box(s, 6.55, 4.05, 2.2, 1.25, "RCB-4", "サーボ 28 個（ICS）\nグリッパは歩行では不使用", HEX.accent3, { sfs: 10, tfs: 12.5 });
+  arrow(s, 5.25, 3.7, 5.25, 4.05, "I2C", HEX.accent3, { both: true, labw: 0.6, dx: 0.45, dy: 0.25, lfs: 10 });
+  arrow(s, 7.65, 3.7, 7.65, 4.05, "UART", HEX.accent3, { both: true, labw: 0.7, dx: 0.5, dy: 0.25, lfs: 10 });
+  fit(s, "model_kxrl2s.png", 4.15, 5.4, 4.6, 1.45);
+  // PC 側
+  box(s, 9.5, 1.45, 3.3, 1.9, "PC 側ブリッジ", "AtomS3 または ATOM Echo\npc_bridge/（env atoms3 / echo）\nチャネル 1〜13 を巡回して\nロボットを見つけ自動ペアリング", HEX.accent4, { sfs: 10.5 });
+  box(s, 9.5, 4.0, 3.3, 2.9, "PC", "tools/pc_policy.py\n  方策（ONNX / .bin）を PC で実行\natominterface.l\n  RCB-4 をそのまま中継（RAW）\ntools/make_spec.py・export_*.py\n  学習結果を M5 用に変換", HEX.dk2, { sfs: 10.5 });
+  // 通信
+  arrow(s, 3.4, 2.3, 4.15, 2.3, "Wi-Fi\nHTTPS", HEX.accent2, { both: true, labw: 0.75, dy: -0.15, lfs: 10 });
+  arrow(s, 8.75, 2.4, 9.5, 2.4, "ESP-NOW", HEX.accent4, { both: true, labw: 0.75, dy: -0.2, lfs: 9.5 });
+  arrow(s, 11.15, 3.35, 11.15, 4.0, "USB", HEX.accent4, { both: true, labw: 0.6, dx: 0.45, dy: 0.25, lfs: 10 });
+}
+
+// フォルダとプログラム
+{
+  const s = content("どこに何を書き込むか: フォルダとプログラムの対応");
+  table(s, [
+    ["置く場所", "フォルダ（atoms3_m5stickv_kxrl2s/）", "主なプログラム", "役割"],
+    ["ロボットの背中\nAtomS3", "atoms3/", "src/main.cpp・lib/policy（組み込み方策\npolicy_*_kxrl2swalk.h）・lib/policy_mode・\nlib/espnow_link・lib/web/web_page.h", "方策の実行・サーボ・IMU・\nスマホのページ・ESP-NOW"],
+    ["ロボットの頭\nM5StickV", "m5stickv/", "object_detection_I2C_slave.py\nmaixpy_upload.py・sd_clips/", "カメラで検出（I2C 0x24）\n見つけたら喋る"],
+    ["PC の USB\nAtomS3 / ATOM Echo", "pc_bridge/", "src/main.cpp\nkxr_espnow_proto.h（ロボット側と同じもの）", "ロボットの探索・ペアリング・\nUSB ⇔ ESP-NOW の中継"],
+    ["PC（実行）", "tools/", "pc_policy.py", "PC で方策を実行（50 Hz）"],
+    ["PC（変換）", "tools/・spec/kxrl2s/", "make_spec.py → export_policy.py（組み込み）\nexport_policy_upload.py（.bin）・bin2pt.py（検証）", "学習結果（ONNX）を\nM5 用に変換・確認"],
+    ["GitHub", "downloadable_policies/kxrl2s/", "manifest.json・kxrl2s_walk_omni_v1.bin", "スマホからダウンロード"],
+    ["書き込み", "flash.sh", "./flash.sh（ロボット）・./flash.sh bridge・\n./flash.sh echo", "PlatformIO で書き込む"],
+  ], 0.55, 1.2, 12.2, [1.9, 2.75, 4.65, 2.9], { fs: 11 });
+  txt(s, "方策の学習は walking-kxr-rl（ina-24）。robot kxrl2s の ONNX を spec/ に置いて変換する。プロトコルは atoms3/lib/espnow_link/kxr_espnow_proto.h、使い方は README.md。",
+    0.55, 6.4, 12.2, 0.5, { fontSize: 12, color: HEX.accent6 });
+}
+
+// 使い方 4 通り
+{
+  const s = content("使い方: 4 通りの動かし方");
+  const U = [
+    ["1", "スマホだけで歩かせる", HEX.accent2, "組み込み方策をロボットの中で実行",
+      ["POLICY モードにする（ボタン長押し）", "LCD の QR → Wi-Fi 設定 → 操縦ページ", "RISE → RUN → スティック（前後・旋回）", "「横」ボタンで左右が横移動に"], null],
+    ["2", "方策を入れ替える", HEX.accent6, "バリエーション kxrl2s-xx もここから",
+      ["ダウンロード欄から omni-v1 などを選ぶ", "フォルダは機種名で自動選択（kxrl2s / kxrl2s-xx）", "手元の .bin はアップロード欄から", "アクタ「uploaded」を選んで RUN"], null],
+    ["3", "PC で方策、スマホで操縦", HEX.accent4, "ネットワークを PC で計算・指令はスマホ",
+      ["ブリッジを PC に挿す（LED 緑 = ペア済み）", "pc_policy.py を起動 → スマホで RISE・RUN", "ページ上部に PC policy（rtt・miss）"],
+      "uv run --with pyserial --with numpy --with onnxruntime \\\n tools/pc_policy.py --port /dev/ttyACM0 \\\n --policy spec/kxrl2s/kxrl2s_walk_omni_v1.onnx"],
+    ["4", "PC だけで動かす・EusLisp", HEX.dk2, "スマホなし",
+      ["--cmd VX VY WZ で PC から歩行指令", "atominterface.l の :com-open にブリッジのポート", "（起動直後は RCB-4 をそのまま中継）"],
+      "tools/pc_policy.py --port /dev/ttyACM0 \\\n --policy …/kxrl2s_walk_omni_v1.bin --cmd 0.15 0 0"],
+  ];
+  U.forEach((u, i) => {
+    const col = i % 2, row = Math.floor(i / 2);
+    const x = 0.55 + col * 5.0, y = 1.2 + row * 2.85, w = 4.85, h = 2.72;
+    card(s, x, y, w, h, "F4F6F9");
+    s.addShape(pres.shapes.OVAL, { x: x + 0.15, y: y + 0.12, w: 0.5, h: 0.5, fill: { color: u[2] }, line: { color: u[2] }, objectName: nm("dot") });
+    txt(s, u[0], x + 0.15, y + 0.12, 0.5, 0.5, { fontSize: 17, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
+    txt(s, u[1], x + 0.78, y + 0.1, w - 0.9, 0.34, { fontSize: 15, bold: true, color: u[2] });
+    txt(s, u[3], x + 0.78, y + 0.43, w - 0.9, 0.28, { fontSize: 10.5, color: HEX.accent6 });
+    bullets(s, u[4], x + 0.2, y + 0.8, w - 0.35, u[5] ? 1.05 : 1.8, 12);
+    if (u[5]) code(s, u[5], x + 0.2, y + 1.85, w - 0.4, 0.78, 9.5);
+  });
+  fit(s, "kxrl2s_page.png", 10.7, 1.2, 2.1, 4.75);
+  txt(s, "操縦ページ（kxrl2s・PC で方策実行中の表示。模擬サーバで撮影）", 10.6, 6.0, 2.3, 0.8, { fontSize: 10, color: HEX.accent6, align: "center" });
+}
+
+// ペアリングと PC 方策実行の流れ
+{
+  const s = content("ESP-NOW の自動ペアリングと、PC で方策を動かすときの流れ");
+  const X = { pc: 1.5, br: 4.9, rb: 8.3 };
+  [["PC（pc_policy.py）", X.pc, HEX.dk2], ["ブリッジ（pc_bridge）", X.br, HEX.accent4], ["ロボット（atoms3）", X.rb, HEX.accent1]].forEach(([t, x, c]) => {
+    pill(s, t, x - 1.3, 1.15, 2.6, c, { h: 0.4, fs: 12 });
+    s.addShape(pres.shapes.LINE, { x, y: 1.55, w: 0, h: 5.35, line: { color: "B8C2CF", width: 1.25, dashType: "dash" }, objectName: nm("lifeline") });
+  });
+  const msg = (from, to, y, label, color, o = {}) => arrow(s, X[from], y, X[to], y, label, color, { labw: 4.6, lfs: 10.5, dy: 0.1, ...o });
+  msg("br", "rb", 2.05, "PROBE（ch1〜13 を巡回・ブロードキャスト）", HEX.accent4);
+  msg("rb", "br", 2.55, "HELLO（名前 kxrl2s・観測 101 / 行動 30）", HEX.accent1);
+  msg("br", "rb", 3.05, "PAIR", HEX.accent4);
+  msg("rb", "br", 3.55, "PAIR_ACK（使用中なら拒否）", HEX.accent1);
+  msg("pc", "br", 4.1, "FRAMED モードへ（C0 KXPC1 C0）", HEX.dk2);
+  msg("pc", "rb", 4.6, "CLAIM（0.1 秒ごと）", HEX.dk2);
+  card(s, 0.3, 4.95, 9.3, 1.9, "F2ECFA");
+  txt(s, "毎制御周期（50 Hz）", 0.4, 5.0, 2.2, 0.3, { fontSize: 11, bold: true, color: HEX.accent4 });
+  msg("rb", "pc", 5.6, "OBS（観測 101 個 × int16・seq）", HEX.accent1);
+  msg("pc", "rb", 6.3, "ACT（行動 30 個 × int16・同じ seq）", HEX.dk2);
+  card(s, 9.85, 1.15, 2.95, 5.7, "FBF3EA");
+  txt(s, "安全のための動作", 10.0, 1.25, 2.7, 0.35, { fontSize: 13.5, bold: true, color: HEX.accent1 });
+  bullets(s, [
+    "ACT が 12 ms 以内に来なければ前回の行動を使う",
+    "5 回（100 ms）続いたら組み込み方策に戻って歩き続ける",
+    "CLAIM が 300 ms 途絶えたら PC の制御を解除（Ctrl-C でも同じ）",
+    "PC の行動は ±8 に制限、さらに関節の可動範囲で制限",
+    "使用中（3 秒以内に通信あり）のロボットは別のブリッジの PAIR を拒否",
+    "ロボットが SoftAP でもルーター接続中でも、そのチャネルで見つかる",
+  ], 10.0, 1.7, 2.7, 5.1, 11.5);
+}
+
+// バリエーション追加と現状
+{
+  const s = content("バリエーション kxrl2s-xx の追加手順と現在の状態");
+  card(s, 0.55, 1.2, 6.3, 5.65, "F4F6F9");
+  txt(s, "足平を変えた kxrl2s-xx を足すとき", 0.75, 1.3, 5.9, 0.36, { fontSize: 15, bold: true, color: HEX.accent3 });
+  bullets(s, [
+    "walking-kxr-rl に robot/mjcf/kxrl2s-xx/（MJCF と home.json）を作って学習し、ONNX を書き出す",
+    "tools/make_spec.py kxrl2s-xx で spec/kxrl2s-xx/ を作る（関節構成が同じなら組み込みヘッダは作り直さなくてよい）",
+    "policy.h の RobotId、policy.cpp の kRobots[]（KXRL2S_ROW）、policy_mode.cpp の kSequenceSets[]（KXRL2S_SEQ）に 1 行ずつ足す",
+    "export_policy_upload.py で .bin を作り、downloadable_policies/kxrl2s-xx/ に manifest.json と置いて push",
+    "ロボットの機種はスマホの「機種を確認・変更する」かシリアルの robot kxrl2s-xx で切り替え（NVS に保存・再起動後に有効）",
+  ], 0.75, 1.8, 5.9, 4.9, 13);
+  card(s, 7.1, 1.2, 5.7, 2.75, "EEF6F1");
+  txt(s, "配布中の方策 omni-v1（.bin を読み戻して MuJoCo で評価）", 7.3, 1.3, 5.3, 0.34, { fontSize: 12.5, bold: true, color: HEX.accent3 });
+  table(s, [
+    ["方向（指令 0.24）", "結果"],
+    ["前進 / 後退", "0.18 / −0.19 m/s"],
+    ["左 / 右", "0.23 / −0.21 m/s"],
+    ["旋回 左 / 右", "0.23 / −0.23 rad/s"],
+    ["転倒", "なし（16 台・自己衝突あり）"],
+  ], 7.3, 1.75, 5.3, [2.4, 2.9], { fs: 11.5 });
+  card(s, 7.1, 4.1, 5.7, 2.75, "FBEDEC");
+  txt(s, "確認済み / 実機で未確認", 7.3, 4.2, 5.3, 0.34, { fontSize: 12.5, bold: true, color: HEX.accent5 });
+  bullets(s, [
+    "済: ロボット・ブリッジ（AtomS3 / Echo）のビルド、pc_policy.py と擬似ブリッジの往復（ONNX との差 0.0007 以内）、操縦ページのモック試験",
+    "未: アップロード用バッファ 136 KB が起動時に確保できるか",
+    "未: 28 サーボの読み書き＋PC 待ち（最大 12 ms）が 50 Hz に収まるか",
+    "未: 実機でのペアリングと遅延",
+  ], 7.3, 4.6, 5.3, 2.2, 11.5);
+}
+
+// ======================================================================
+sectionSlide("注意とまとめ", "", "07");
 
 {
   const s = content("はまりどころ（実機で確認されたもの）");
