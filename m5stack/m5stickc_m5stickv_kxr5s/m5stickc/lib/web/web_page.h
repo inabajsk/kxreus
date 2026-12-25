@@ -236,6 +236,7 @@ const char kWebPage[] PROGMEM = R"HTML(<!doctype html>
      stick can be small, so #viz splits the room evenly and sizeStick()
      (JS) fits the canvas to whatever half it lands in. */
   #viz { flex:1 1 auto; min-height:0; display:flex; flex-direction:row; }
+  #latBtn:disabled { opacity:0.35; }
   #stickwrap { flex:1 1 50%; min-height:0; overflow:hidden;
                display:flex; align-items:center; justify-content:center; }
   #stick { touch-action:none; }
@@ -363,6 +364,7 @@ const char kWebPage[] PROGMEM = R"HTML(<!doctype html>
   <button class="rise" data-mode="3">rise</button>
   <button class="sit"  data-mode="4">sit</button>
   <button id="imu">attitude</button>
+  <button id="latBtn" title="stick left-right: turn or side-step (omni policies only)">左右: 旋回</button>
 </div>
 <div class="motions">
   <select id="motionSel"></select>
@@ -419,6 +421,16 @@ const char kWebPage[] PROGMEM = R"HTML(<!doctype html>
 // by loadInfo(), called once at the bottom of this script; VX_MAX starts
 // at 0 so nothing reaches for the stick before real numbers have arrived.
 let VX_MAX = 0, VX_MIN = 0, WZ_MAX = 0;
+// Omnidirectional band (see net.cpp's buildInfoJson()): used instead of
+// the compiled walk actor's forward-only band while the running actor is
+// the upload slot AND what is in it is an omni policy (UPLOADED_OMNI).
+// Then the stick is: up/down = forward/back (vx), left/right = turn (wz)
+// or side-step (vy), switched by #latBtn (LATERAL).
+let OMNI_V = 0, OMNI_W = 0, UPLOADED_OMNI = false, CUR_ACTOR = -1;
+let LATERAL = false;
+function omniActive() {
+  return UPLOADED_OMNI && CUR_ACTOR >= 0 && ACTORS[CUR_ACTOR] === 'uploaded';
+}
 // Below this the stick counts as centred and sends 0 -- which the device
 // still turns into VX_MIN, not a stop (that policy is never trained to
 // stand still while running; see /info's own vxMin).
@@ -434,7 +446,7 @@ const DEAD = 0.12;
 // frame lands, with nobody having asked for that. HOLD ramps to and holds
 // the home stance instead -- unrequested too, but recoverable, where FREE
 // is not.
-let mode = 2, vx = 0, wz = 0, useImu = false;
+let mode = 2, vx = 0, vy = 0, wz = 0, useImu = false;
 // Which RCB-4 onboard motion-table slot "call motion" asks for -- carried in
 // the host frame's vx field when mode is 5 (Request::MOTION), a velocity
 // having no meaning there. Populated from /info's own motions list, which
@@ -496,8 +508,16 @@ function setFromKnob() {
   const nx = kx / REACH, ny = ky / REACH;   // -1..1, y down
   const mag = Math.hypot(nx, ny);
   if (mag < DEAD) {
-    vx = 0; wz = 0;
+    vx = 0; vy = 0; wz = 0;
+  } else if (omniActive()) {
+    // Omni policy: trained on the whole box, backward and standing still
+    // included, so the stick maps straight onto it (the device clamps to
+    // the same band again).
+    vx = -ny * OMNI_V;
+    if (LATERAL) { vy = -nx * OMNI_V; wz = 0; }
+    else { vy = 0; wz = -nx * OMNI_W; }
   } else {
+    vy = 0;
     // Up is forward; pulling the stick down still only asks for forward
     // speed (there is no reverse on any of these robots' walk policies),
     // scaled from the dead zone's edge up to VX_MAX so the stick's range is
@@ -610,6 +630,8 @@ async function loadInfo() {
     ROBOT = info.robot;
     SERVO_IDS = info.servoIds;
     VX_MIN = info.vxMin; VX_MAX = info.vxMax; WZ_MAX = info.wzMax;
+    OMNI_V = info.omniV || 0; OMNI_W = info.omniW || 0;
+    UPLOADED_OMNI = !!info.uploadedOmni;
     ACTORS = info.actors;
     fillActorSelect();
     SAVED = info.saved;
@@ -633,6 +655,12 @@ async function loadInfo() {
     setTimeout(loadInfo, 2000);
   }
 }
+document.getElementById('latBtn').addEventListener('click', () => {
+  LATERAL = !LATERAL;
+  document.getElementById('latBtn').textContent =
+      LATERAL ? '左右: 横移動' : '左右: 旋回';
+  setFromKnob();
+});
 loadInfo();
 
 // "run": ask PolicyMode to switch to whichever actor the select above is
@@ -670,7 +698,7 @@ document.getElementById('actorGo').addEventListener('click', async () => {
 // unrelated one. Routing every source (a local file, or a blob this
 // page fetched itself from elsewhere) through this SAME upload call
 // keeps the robot's own HTTPS server completely out of it either way.
-function uploadPolicyBlob(blob, doneMessage, name) {
+function uploadPolicyBlob(blob, doneMessage, name, omni) {
   const status = document.getElementById('policyStatus');
   const form = new FormData();
   form.append('file', blob, 'policy.bin');
@@ -680,6 +708,9 @@ function uploadPolicyBlob(blob, doneMessage, name) {
   // entirely (rather than sent empty) for the "downloadable policies"
   // call site below, which has never asked for one.
   if (name) form.append('name', name);
+  // Omni policies (walking-kxr-rl, manifest names omni-*): see
+  // policy::setUploadedOmni() -- the .bin itself cannot say so.
+  if (omni) form.append('omni', '1');
   const xhr = new XMLHttpRequest();
   xhr.open('POST', '/policy');
   xhr.upload.onprogress = (e) => {
@@ -704,6 +735,7 @@ function uploadPolicyBlob(blob, doneMessage, name) {
         fillActorSelect();
         SAVED = info.saved;
         fillSavedSelect();
+        UPLOADED_OMNI = !!info.uploadedOmni;
       } catch (e) { /* the selects just keep their old options */ }
     } else {
       status.textContent = `policy: failed (${xhr.responseText || xhr.status})`;
@@ -728,7 +760,7 @@ document.getElementById('policyGo').addEventListener('click', () => {
   uploadPolicyBlob(input.files[0],
       name ? `policy: uploaded and saved as "${name}"`
            : 'policy: uploaded -- pick "uploaded" above and run',
-      name);
+      name, /omni/i.test(input.files[0].name) || /omni/i.test(name));
 });
 
 // "load": read a flash-saved checkpoint back into the upload slot and
@@ -756,6 +788,7 @@ document.getElementById('savedGo').addEventListener('click', async () => {
       const info = await (await fetch('/info', {cache: 'no-store'})).json();
       ACTORS = info.actors;
       fillActorSelect();
+      UPLOADED_OMNI = !!info.uploadedOmni;
     } else {
       status.textContent = `policy: load failed (${text})`;
     }
@@ -893,7 +926,7 @@ async function autoSyncLatestPolicy() {
     uploadPolicyBlob(
         blob,
         `policy: 「${latest.name}」を自動取得・保存しました -- 保存済み一覧から選んで実行`,
-        latest.name);
+        latest.name, /^omni/i.test(latest.name));
   } catch (e) {
     status.textContent = 'policy: 自動取得エラー (この端末側)';
   }
@@ -913,7 +946,8 @@ document.getElementById('downloadGo').addEventListener('click', async () => {
     }
     const blob = await r.blob();
     status.textContent = `policy: 「${entry.name}」をロボットに転送中…`;
-    uploadPolicyBlob(blob, `policy: 「${entry.name}」転送完了 -- 上で"uploaded"を選んで実行`);
+    uploadPolicyBlob(blob, `policy: 「${entry.name}」転送完了 -- 上で"uploaded"を選んで実行`,
+        undefined, /^omni/i.test(entry.name));
   } catch (e) {
     status.textContent = 'policy: network error (この端末側)';
   }
@@ -1392,7 +1426,7 @@ function frame() {
     d.setInt16(6, 0, true);
   } else {
     d.setInt16(2, Math.round(vx * 1000), true);
-    d.setInt16(4, 0, true);
+    d.setInt16(4, Math.round(vy * 1000), true);
     d.setInt16(6, Math.round(wz * 1000), true);
   }
   let sum = 0; for (let i = 0; i < 8; i++) sum += b[i];
@@ -1461,8 +1495,11 @@ async function tick() {
     for (const b of document.querySelectorAll('button[data-mode]')) {
       b.setAttribute('aria-pressed', +b.dataset.mode === t.state ? 'true' : 'false');
     }
+    CUR_ACTOR = t.actor & 0x7f;
+    document.getElementById('latBtn').disabled = !omniActive();
     document.getElementById('state').textContent =
       `${STATES[t.state] ?? '?'} · ${ACTORS[t.actor & 0x7f] ?? '?'}`
+      + `${omniActive() ? ' (omni)' : ''}`
       + `${t.actor & 0x80 ? '*' : ''}`
       + ` · vx ${t.vx.toFixed(2)} wz ${t.wz.toFixed(2)}`
       + ` · ${t.loop_ms.toFixed(0)} ms · err ${t.err}`;

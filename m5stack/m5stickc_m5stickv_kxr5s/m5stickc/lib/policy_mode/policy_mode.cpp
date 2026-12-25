@@ -522,7 +522,11 @@ bool PolicyMode::acceptHostFrame(const uint8_t* buf) {
     // stick spans +-0.5 m/s against a policy trained on +-0.156.
     command_[0] = clampf(command_[0], policy::commandVxMin(),
                          policy::commandVxMax());
-    command_[1] = 0.0f;  // vy was never commanded during training
+    // vy: 0 for every compiled-in walk actor (never commanded during their
+    // training); +-omniV() for an uploaded omnidirectional policy -- see
+    // policy::commandVyMax().
+    command_[1] = clampf(command_[1], -policy::commandVyMax(),
+                         policy::commandVyMax());
     command_[2] = clampf(command_[2], -policy::commandWzMax(),
                          policy::commandWzMax());
     last_host_ms_ = millis();
