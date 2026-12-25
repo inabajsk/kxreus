@@ -90,7 +90,7 @@ def home_path(name: str) -> Path:
 DEFAULT_ROBOTS: tuple[str, ...] = (
   "kxra6g", "kxra7g", "kxrdw4a6h2m", "kxrl2g", "kxrl2l2a6h2", "kxrl2l2a6h2m",
   "kxrl2l2a7h2", "kxrl2l5a3h2gr", "kxrl2l5a4h2g", "kxrl2l6a6h2", "kxrl2l6a6h2g",
-  "kxrl2l6a6h2m", "kxrl2l6a7h2", "kxrl2l6a7h2m", "kxrl2s", "kxrl2semi2022s",
+  "kxrl2l6a6h2m", "kxrl2l6a7h2", "kxrl2l6a7h2m", "kxrl2s", "kxrl2s-60x80", "kxrl2s-70x100", "kxrl2semi2022s",
   "kxrl2t2l6a7h2d405", "kxrl4b2sn", "kxrl4b4", "kxrl4c",
   "kxrl4d", "kxrl4d1", "kxrl4d2", "kxrl4l3a3", "kxrl4n", "kxrl4r", "kxrl4r2a3",
   "kxrl4r2a3gl", "kxrl4t", "kxrl6", "kxrmw4a6h2", "kxrmw4a6h2m", "kxrmw4a7h2",

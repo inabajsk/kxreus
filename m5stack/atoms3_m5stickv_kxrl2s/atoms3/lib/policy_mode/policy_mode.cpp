@@ -927,7 +927,9 @@ struct SequenceSet {
 #define KXRL2S_SEQ {kRiseSequenceKxrl2S, sizeof(kRiseSequenceKxrl2S) / sizeof(PolicyMode::Step), \
                     kSitSequenceKxrl2S, sizeof(kSitSequenceKxrl2S) / sizeof(PolicyMode::Step)}
 const SequenceSet kSequenceSets[] = {
-        KXRL2S_SEQ,
+        KXRL2S_SEQ,  // kxrl2s
+        KXRL2S_SEQ,  // kxrl2s-60x80
+        KXRL2S_SEQ,  // kxrl2s-70x100
 };
 
 }  // namespace

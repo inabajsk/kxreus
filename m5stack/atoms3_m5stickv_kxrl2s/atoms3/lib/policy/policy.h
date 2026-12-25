@@ -81,7 +81,7 @@ namespace policy {
 /// dispatcher choosing the right walk for whichever lower body is
 /// currently attached, not a policy running on this chip.
 /// kxrl2s tree: one row per kxrl2s-series variant (see policy.cpp kRobots[]).
-enum class RobotId : uint8_t { KXRL2S, COUNT };
+enum class RobotId : uint8_t { KXRL2S, KXRL2S_60X80, KXRL2S_70X100, COUNT };
 
 /// "kxrl4t" etc -- also this robot's own net::HOSTNAME/provisionSsid()
 /// prefix and BridgeMode's own on-screen title, now that neither can be

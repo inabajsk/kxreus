@@ -70,6 +70,33 @@ atoms3_m5stickv_kxrms/atoms3 を元にして、扱うロボットを kxrl2s 系�
 atominterface.l の `:com-open` にブリッジのポートを指定すれば使えます。
 pc_policy.py が開始の合図となるバイト列を送ったときだけ FRAMED モード（SLIP フレーム）に切り替わります。
 
+## EusLisp から動かす（構成 A・B）
+
+`euslisp/kxrl2s-espnow.l` 1 本で、次の 2 通りを切り替えて試せます。
+
+- **構成 A（`:mode :onboard`）**: 方策はロボットの AtomS3 が計算します。EusLisp は歩行指令と立つ・止まる・座るの要求だけを 10 Hz で送ります。ブリッジを使わずにロボットの AtomS3 へ USB で直結することもできます（`:via :usb`）。
+- **構成 B（`:mode :pc`）**: 方策は EusLisp が計算します（`.bin` を読み込み、1 回 0.5 ms）。ロボットから届く観測ごとに行動を返します。観測の関節角で irtviewer のモデルも動きます。
+
+```
+$ cd ~/kxreus
+$ irteusgl m5stack/atoms3_m5stickv_kxrl2s/euslisp/kxrl2s-espnow.l
+(kxrl2s-init :robot "kxrl2s-60x80" :port "/dev/ttyACM0")   ; ATOM Echo なら /dev/ttyUSB0
+(kxrl2s-walk 0.15 0 0 :sec 5)              ; 構成 A
+(kxrl2s-walk 0.15 0 0 :sec 5 :mode :pc)    ; 構成 B
+(kxrl2s-demo :mode :pc)                    ; 前後・左右・旋回
+(kxrl2s-teleop :mode :onboard)             ; キー + Enter で操縦
+(kxrl2s-close)
+(kxrl2s-init :robot "kxrl2s" :port "/dev/ttyACM0" :via :usb)   ; USB 直結（構成 A のみ）
+(kxrl2s-policy-selftest "kxrl2s-60x80")    ; 実機なしで方策だけ確かめる
+```
+
+- 方策は `downloadable_policies/<名前>/` の名前順で最後の `.bin` を使います（`:policy` で指定も可）。
+- モデルは `~/kxreus/models/<名前>.l` を使います。
+- `kxrl2s-init` の最後に状態を読むため HOLD を 1 回送ります。歩いているロボットはその場で止まります。
+- 確認済みなのは、偽ブリッジ・偽ロボットを相手にした通しの試験までです。
+  - 構成 B は 237 回の観測すべてに行動を返し、Python 版との差は 0.0005（量子化の分）でした。
+  - 構成 A は、ブリッジ経由でも USB 直結でも、指令とテレメトリが正しくやり取りできました。
+
 ## プロトコル
 
 詳細は `atoms3/lib/espnow_link/kxr_espnow_proto.h` にあります（`pc_bridge/src/` にも同じものを置いています）。
@@ -84,6 +111,12 @@ pc_policy.py が開始の合図となるバイト列を送ったときだけ FRA
 
 ## バリエーション kxrl2s-xx の追加手順
 
+組み込み済みの派生は `kxrl2s-60x80`、`kxrl2s-70x100` の 2 つです（`~/kxreus/kxrsoles.l` の足平、`~/kxreus/kxrl2s-variants.l` で生成）。
+
+0. `~/kxreus/kxrl2s-variants.l` の `*kxrl2s-variants*` に、名前と `kxr-small-sole` の引数を 1 行足します。`(kxrl2s-variant-urdf-all)` と `(kxrl2s-variant-model-all)` で `urdfs/<名前>/` と `models/<名前>.l` を作ります。
+   立ち姿勢（`home.json` の `joint_pos`）と足裏の基準点（`foot_offsets` の x, y）は kxrl2s と共通にし、高さだけを足平に合わせます。こうすると kxrl2s の方策から追加学習でき、ファームの home も共通のまま使えます。
+   - 派生ごとに自動計測した立ち姿勢では、kxrl2s の方策がずれて 19〜38% 転倒しました。
+   - 足裏の中心を基準点にすると、受け継いだ歩き方が左右間隔の罰を強く受け、前後・横に進まなくなりました。
 1. walking-kxr-rl に `robot/mjcf/kxrl2s-xx/`（足平を変えた MJCF と home.json）を作って学習し、ONNX を書き出します。
 2. `tools/make_spec.py kxrl2s-xx` で `spec/kxrl2s-xx/` を作ります。関節構成が同じなら、組み込みヘッダを作り直す必要はありません。
 3. `atoms3/lib/policy/policy.h` の `RobotId` に `KXRL2S_XX` を足し、`policy.cpp` の `kRobots[]` に `KXRL2S_ROW("kxrl2s-xx")` を、`policy_mode.cpp` の `kSequenceSets[]` に `KXRL2S_SEQ` を、それぞれ 1 行ずつ足します。

@@ -1,0 +1,8 @@
+# board side, see make_spec.py
+control_hz: 50
+servo_frame_count: 6
+home_frame_count: 200
+servo_stretch: 90
+joint_vel_window_s: 0.08
+servo_direction: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+servo_offset_deg: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]

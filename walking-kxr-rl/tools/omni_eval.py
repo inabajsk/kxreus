@@ -101,6 +101,9 @@ def main():
   p.add_argument("--height", type=int, default=360)
   p.add_argument("--fps", type=int, default=25)
   p.add_argument("--device", default="cuda:0")
+  p.add_argument("--qpos-out", default=None,
+                 help="also write env 0's joint trajectory (base pose + joint angles, --fps rate) as JSON, "
+                      "for replaying the walk on the EusLisp model (irtviewer)")
   args = p.parse_args()
   os.environ.setdefault("MUJOCO_GL", "egl")
 
@@ -152,6 +155,18 @@ def main():
       font = small = ImageFont.load_default()
     stride = max(1, int(round(1.0 / (args.fps * dt))))
 
+  qrec = None
+  if args.qpos_out:
+    import mujoco
+    m = env.sim.mj_model
+    jn = [mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_JOINT, j) for j in range(m.njnt)]
+    qrec = {"robot": args.robot, "fps": args.fps, "joints": [], "qposadr": [], "frames": []}
+    for j, n in enumerate(jn):
+      if m.jnt_type[j] in (mujoco.mjtJoint.mjJNT_HINGE, mujoco.mjtJoint.mjJNT_SLIDE):
+        qrec["joints"].append(n)
+        qrec["qposadr"].append(int(m.jnt_qposadr[j]))
+    qstride = max(1, int(round(1.0 / (args.fps * dt))))
+
   obs = wrapped.get_observations()
   if isinstance(obs, tuple):
     obs = obs[0]
@@ -178,6 +193,13 @@ def main():
           vel.append(torch.cat([lv, av], dim=1).cpu().numpy())
         pos = robot.data.root_link_pos_w[0].cpu().numpy()
         traj.append([float(pos[0] - env.scene.env_origins[0, 0]), float(pos[1] - env.scene.env_origins[0, 1]), name])
+        if qrec is not None and step % qstride == 0:
+          q = env.sim.data.qpos[0].cpu().numpy()
+          org = env.scene.env_origins[0].cpu().numpy()
+          qrec["frames"].append({"seg": name, "cmd": [vx, vy, wz],
+                                 "pos": [round(float(q[0] - org[0]), 5), round(float(q[1] - org[1]), 5), round(float(q[2]), 5)],
+                                 "quat": [round(float(x), 5) for x in q[3:7]],
+                                 "q": [round(float(q[a]), 5) for a in qrec["qposadr"]]})
         if renderer is not None and step % stride == 0:
           data.qpos[:] = env.sim.data.qpos[0].cpu().numpy()
           data.qvel[:] = env.sim.data.qvel[0].cpu().numpy()
@@ -207,6 +229,10 @@ def main():
 
   if writer is not None:
     writer.close()
+  if qrec is not None:
+    qrec.pop("qposadr")
+    with open(args.qpos_out, "w") as f:
+      json.dump(qrec, f)
   by_terrain = {}
   if args.terrain == "mixed":
     from kxr_rl.terrain import kxr_terrain_cfg

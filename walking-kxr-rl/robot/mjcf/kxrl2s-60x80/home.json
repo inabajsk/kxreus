@@ -1,0 +1,214 @@
+{
+  "base_height": 0.193017,
+  "base_quat": [
+    0.999994,
+    -0.000233,
+    -0.003308,
+    -0.000629
+  ],
+  "expected_support": [
+    "lleg",
+    "rleg"
+  ],
+  "foot_offsets": {
+    "lleg": [
+      0.042,
+      -0.021,
+      -0.0312
+    ],
+    "rleg": [
+      -0.042,
+      0.021,
+      -0.0312
+    ]
+  },
+  "fully_footed": true,
+  "gait_joints": {
+    "lleg-ankle-p": {
+      "range_rad": 3.298672,
+      "span_x_m": 0.086328,
+      "span_z_m": 0.096558,
+      "stride_m": 0.073499
+    },
+    "lleg-ankle-r": {
+      "range_rad": 5.340708,
+      "span_x_m": 9.7e-05,
+      "span_z_m": 0.074884,
+      "stride_m": 8.3e-05
+    },
+    "lleg-crotch-p": {
+      "range_rad": 3.534292,
+      "span_x_m": 0.291365,
+      "span_z_m": 0.266097,
+      "stride_m": 0.142868
+    },
+    "lleg-crotch-r": {
+      "range_rad": 2.984513,
+      "span_x_m": 0.001256,
+      "span_z_m": 0.158185,
+      "stride_m": 0.000217
+    },
+    "lleg-crotch-y": {
+      "range_rad": 2.827433,
+      "span_x_m": 0.060627,
+      "span_z_m": 0.000381,
+      "stride_m": 0.060627
+    },
+    "lleg-knee-p": {
+      "range_rad": 4.08407,
+      "span_x_m": 0.196874,
+      "span_z_m": 0.14545,
+      "stride_m": 0.113181
+    },
+    "rleg-ankle-p": {
+      "range_rad": 3.298672,
+      "span_x_m": 0.086469,
+      "span_z_m": 0.096443,
+      "stride_m": 0.073513
+    },
+    "rleg-ankle-r": {
+      "range_rad": 5.340708,
+      "span_x_m": 8.9e-05,
+      "span_z_m": 0.074884,
+      "stride_m": 7.6e-05
+    },
+    "rleg-crotch-p": {
+      "range_rad": 3.534292,
+      "span_x_m": 0.305496,
+      "span_z_m": 0.194396,
+      "stride_m": 0.142694
+    },
+    "rleg-crotch-r": {
+      "range_rad": 2.984513,
+      "span_x_m": 0.000952,
+      "span_z_m": 0.157547,
+      "stride_m": 0.000215
+    },
+    "rleg-crotch-y": {
+      "range_rad": 2.827433,
+      "span_x_m": 0.061602,
+      "span_z_m": 0.000387,
+      "stride_m": 0.061602
+    },
+    "rleg-knee-p": {
+      "range_rad": 4.08407,
+      "span_x_m": 0.187423,
+      "span_z_m": 0.194901,
+      "stride_m": 0.113092
+    }
+  },
+  "joint_pos": {
+    "head-neck-p": -0.000328,
+    "head-neck-y": 0.0,
+    "larm-elbow-p": -0.000329,
+    "larm-gripper-r": 1e-06,
+    "larm-gripper2-r": 1e-06,
+    "larm-shoulder-p": -0.00109,
+    "larm-shoulder-r": 0.3,
+    "larm-shoulder-y": 1.8e-05,
+    "larm-wrist-p": 0.001833,
+    "larm-wrist-r": -0.002718,
+    "lleg-ankle-p": 0.002017,
+    "lleg-ankle-r": 0.000288,
+    "lleg-crotch-p": 0.002283,
+    "lleg-crotch-r": 0.000421,
+    "lleg-crotch-y": -3.2e-05,
+    "lleg-knee-p": 0.002407,
+    "rarm-elbow-p": -0.000344,
+    "rarm-gripper-r": -1e-06,
+    "rarm-gripper2-r": -1e-06,
+    "rarm-shoulder-p": -0.001105,
+    "rarm-shoulder-r": -0.3,
+    "rarm-shoulder-y": -1.7e-05,
+    "rarm-wrist-p": 0.00182,
+    "rarm-wrist-r": 0.002722,
+    "rleg-ankle-p": 0.001859,
+    "rleg-ankle-r": 1.4e-05,
+    "rleg-crotch-p": 0.002297,
+    "rleg-crotch-r": -0.000136,
+    "rleg-crotch-y": 7.5e-05,
+    "rleg-knee-p": 0.002336
+  },
+  "limb_reach_m": {
+    "larm": 0.170935,
+    "lleg": 0.213136,
+    "rarm": 0.172133,
+    "rleg": 0.217478
+  },
+  "residual_speed": 0.007939,
+  "self_penetration_mm": 0.0,
+  "settled_seconds": 2.0,
+  "stance_band_m": 0.019367,
+  "stands": true,
+  "stride_span_m": 0.142868,
+  "support_limbs": [
+    "lleg",
+    "rleg"
+  ],
+  "support_load_n": {
+    "larm": 0.0,
+    "lleg": 7.8362,
+    "rarm": 0.0,
+    "rleg": 7.7
+  },
+  "tilt_deg": 2.396,
+  "tip_load_frac": 1.0054,
+  "torso_load_frac": 0.0,
+  "well_footed": true,
+  "note_arms": "arms abducted 0.3 rad (shoulder-r) by hand after measure_home: at 0 the grippers sit 0.5 mm from the thighs when the hip pitches forward, which blocked forward steps under self-collision",
+  "note_feet": "foot_offsets = kxrl2s sites (same x,y from the ankle, z = this sole bottom): with sole-centre sites the inherited gait was punished by feet_lateral_gap (-5..-11 vs -0.02) and stopped translating",
+  "measured_by_measure_home": {
+    "joint_pos": {
+      "head-neck-p": -0.000474,
+      "head-neck-y": -0.0,
+      "larm-elbow-p": 0.27678,
+      "larm-gripper-r": -3.3e-05,
+      "larm-gripper2-r": 0.074313,
+      "larm-shoulder-p": 0.017258,
+      "larm-shoulder-r": 0.3,
+      "larm-shoulder-y": 0.002724,
+      "larm-wrist-p": 0.771784,
+      "larm-wrist-r": 0.433427,
+      "lleg-ankle-p": -0.075064,
+      "lleg-ankle-r": 0.020661,
+      "lleg-crotch-p": 0.046071,
+      "lleg-crotch-r": -0.039461,
+      "lleg-crotch-y": -0.003406,
+      "lleg-knee-p": 0.06868,
+      "rarm-elbow-p": 0.276577,
+      "rarm-gripper-r": 3.3e-05,
+      "rarm-gripper2-r": 0.074363,
+      "rarm-shoulder-p": 0.017051,
+      "rarm-shoulder-r": -0.3,
+      "rarm-shoulder-y": -0.002745,
+      "rarm-wrist-p": 0.771584,
+      "rarm-wrist-r": -0.433359,
+      "rleg-ankle-p": -0.074939,
+      "rleg-ankle-r": -0.020467,
+      "rleg-crotch-p": 0.046,
+      "rleg-crotch-r": 0.039682,
+      "rleg-crotch-y": 0.003315,
+      "rleg-knee-p": 0.068728
+    },
+    "base_height": 0.193673,
+    "base_quat": [
+      0.999781,
+      -0.000386,
+      -0.020902,
+      2e-05
+    ]
+  },
+  "note_home": "joint_pos/base_quat/gait_joints/stride_span copied from kxrl2s (same stance as the base robot, so the kxrl2s policy transfers and the firmware shares one home); base_height re-fitted for this sole",
+  "foot_offsets_sole_centre": {
+    "lleg": [
+      0.004,
+      0.01,
+      -0.0312
+    ],
+    "rleg": [
+      0.004,
+      -0.01,
+      -0.0312
+    ]
+  }
+}

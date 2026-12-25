@@ -183,6 +183,8 @@ struct RobotEntry {
      nullptr, 0}
 const RobotEntry kRobots[] = {
         KXRL2S_ROW("kxrl2s"),
+        KXRL2S_ROW("kxrl2s-60x80"),   // kxrsoles.l sole 60 x 80 mm (kxrl2s-variants.l)
+        KXRL2S_ROW("kxrl2s-70x100"),  // kxrsoles.l sole 70 x 100 mm
 };
 constexpr size_t kRobotCount = sizeof(kRobots) / sizeof(kRobots[0]);
 static_assert(kRobotCount == static_cast<size_t>(policy::RobotId::COUNT),

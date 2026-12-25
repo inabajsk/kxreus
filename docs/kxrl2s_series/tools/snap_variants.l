@@ -1,0 +1,40 @@
+;;; snap_variants.l -- kxrl2s と足平派生の全身・足平の画像を撮る (スライド用)
+;;;   xvfb-run -a irteusgl snap_variants.l "(snap-all \"../media\")" "(exit)"
+(load "~/kxreus/kxrl2s-variants.l")
+(defun snap1 (objs file &key (lra 30) (uda 20) bb (size 700))
+  (unless (and (boundp '*irtviewer*) *irtviewer*) (make-irtviewer-no-window :width size :height size))
+  (send *irtviewer* :change-background #f(1 1 1))
+  (objects objs)
+  (send *irtviewer* :draw-origin nil) (send *irtviewer* :draw-floor nil)
+  (send *irtviewer* :look-all bb)
+  (send *irtviewer* :look1 (send *irtviewer* :viewtarget) lra uda)
+  (send *irtviewer* :draw-objects)
+  (image::write-image-file file (send *irtviewer* :viewer :viewsurface :getglimage)))
+(defun snap-all (dir)
+  (dolist (n '("kxrl2s" "kxrl2s-60x80" "kxrl2s-70x100"))
+    (let* ((r (if (string= n "kxrl2s") (make-kxr-robot n :model nil :viewer nil :ri nil) (make-kxrl2s-variant n)))
+           (feet (remove-if-not #'(lambda (l) (substringp "ankle-r" (send l :name))) (send r :links)))
+           (fb (make-bounding-box (flatten (send-all (flatten (send-all feet :bodies)) :vertices)))))
+      (send r :angle-vector (scale 0 (send r :angle-vector)))
+      (dolist (j (send r :joint-list))
+        (when (string= (send j :name) "larm-shoulder-r") (send j :joint-angle 17))
+        (when (string= (send j :name) "rarm-shoulder-r") (send j :joint-angle -17)))
+      (send-all (send r :bodies) :worldcoords)
+      (snap1 (list r) (format nil "~A/model_~A.ppm" dir n) :lra 30 :uda 15
+             :bb (make-bounding-box (flatten (send-all (send r :bodies) :vertices))))
+      ;; 足元だけ: 斜め下から
+      (snap1 (list r) (format nil "~A/feet_~A.ppm" dir n) :lra 210 :uda -25
+             :bb (make-bounding-box (list (v- (send fb :minpoint) #f(30 0 0)) (v+ (send fb :maxpoint) #f(30 0 60))))))))
+
+;; 足平だけを同じ縮尺で横に並べる (純正 kxr-sole, 60x80, 70x100)。凹みを上にして斜め上から
+(defun snap-soles (file &key (gap 150) (lra -90) (uda 55))
+  (let ((ss (list (kxr-sole) (kxrl2s-variant-sole "kxrl2s-60x80") (kxrl2s-variant-sole "kxrl2s-70x100")))
+        (i 0))
+    (dolist (s ss)
+      (send s :rotate -pi/2 :y :world)
+      (send s :translate (float-vector (* gap (- i 1)) 0 0) :world)
+      (send s :set-color (if (= i 0) #f(0.55 0.57 0.6) #f(0.2 0.2 0.22)))
+      (incf i))
+    (send-all ss :worldcoords)
+    (snap1 ss file :lra lra :uda uda :size 900
+           :bb (make-bounding-box (flatten (send-all ss :vertices))))))

@@ -1,0 +1,7 @@
+[
+  {
+    "name": "omni-v1",
+    "file": "kxrl2s-60x80_walk_omni_v1.bin",
+    "note": "kxrl2s with the 60x80 mm sole (kxrsoles.l) instead of the stock KXR foot, 2026-12-25 (ina-24, walking-kxr-rl, self-collision on). Same home stance and foot reference sites as kxrl2s (only base height / sole height refitted); fine-tuned 1500 iterations from kxrl2s omni-v1 (model_19994) to model_21493. omni_eval with self-collision ON (flat, 16 envs, this quantized .bin reloaded): forward/back 0.17/-0.19, left/right 0.21/-0.22 m/s, turn 0.20/-0.22 rad/s, no falls, no foot-foot contact. Simulation only, not yet run on the real robot."
+  }
+]
