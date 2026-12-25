@@ -695,6 +695,12 @@ float g_uploaded_weight_scale[POLICY_MAX_LAYERS];
 float g_uploaded_bias_scale[POLICY_MAX_LAYERS];
 Actor g_uploaded_actor;                 // valid only once g_uploaded_ready
 bool g_uploaded_ready = false;
+// See policy.h's own omniV() comment.
+bool g_uploaded_omni = false;
+bool selectedIsOmniUpload() {
+    return g_uploaded_ready && g_uploaded_omni &&
+           g_selected == currentRobot().actor_count;
+}
 
 /// Actors, compiled-in and uploaded, indexed as one contiguous range over
 /// THE CONFIGURED ROBOT's own slice -- count()'s own extra slot when
@@ -988,9 +994,26 @@ float phasePeriodS() { return actorAt(g_selected).phase_period_s; }
 float phaseStandThreshold() {
     return actorAt(g_selected).phase_stand_threshold;
 }
-float commandVxMin() { return actorAt(g_selected).command_vx_min; }
-float commandVxMax() { return actorAt(g_selected).command_vx_max; }
-float commandWzMax() { return actorAt(g_selected).command_wz_max; }
+float omniV() {
+    const float vmax = currentRobot().actors[0].command_vx_max;
+    return vmax < 0.3f ? vmax : 0.3f;
+}
+float omniW() { return 0.3f; }
+void setUploadedOmni(bool omni) { g_uploaded_omni = omni; }
+bool uploadedOmni() { return g_uploaded_omni; }
+float commandVxMin() {
+    return selectedIsOmniUpload() ? -omniV()
+                                  : actorAt(g_selected).command_vx_min;
+}
+float commandVxMax() {
+    return selectedIsOmniUpload() ? omniV()
+                                  : actorAt(g_selected).command_vx_max;
+}
+float commandVyMax() { return selectedIsOmniUpload() ? omniV() : 0.0f; }
+float commandWzMax() {
+    return selectedIsOmniUpload() ? omniW()
+                                  : actorAt(g_selected).command_wz_max;
+}
 
 float commandVxMinOf(size_t index) {
     return actorAt(effectiveIndex(index)).command_vx_min;
@@ -1230,6 +1253,10 @@ String savedPath(const char* robot, const char* name) {
 /// long as nothing is saved/deleted in between (fine for one UI listing
 /// built from consecutive savedCount()/savedName() calls, which is the
 /// only real caller). Empty if index is out of range.
+String omniMarkerPath(const String& bin_path) {
+    return bin_path.substring(0, bin_path.length() - 4) + ".omn";
+}
+
 String savedEntryAt(size_t index) {
     if (!ensureLittleFs()) return String();
     String prefix = "/p_";
@@ -1266,6 +1293,15 @@ bool saveUploaded(const char* name) {
     const size_t expected = currentRobot().upload_bytes;
     const size_t written = f.write(g_upload_buf, expected);
     f.close();
+    if (written == expected) {
+        const String marker = omniMarkerPath(path);
+        if (g_uploaded_omni) {
+            File m = LittleFS.open(marker, "w");
+            if (m) { m.print("omni"); m.close(); }
+        } else if (LittleFS.exists(marker)) {
+            LittleFS.remove(marker);
+        }
+    }
     if (written != expected) {
         LittleFS.remove(path);  // partial file left by a full disk -- see
                                  // savedBytesFree(); do not leave it behind
@@ -1312,6 +1348,8 @@ bool loadSaved(size_t index) {
     const size_t got = size_ok ? f.read(g_upload_buf, expected) : 0;
     f.close();
     if (!size_ok || got != expected) return false;
+    g_uploaded_omni = LittleFS.exists(omniMarkerPath(path)) ||
+                      path.indexOf("omni") >= 0;
     installUploadedActor();
     return true;
 }
@@ -1319,6 +1357,8 @@ bool loadSaved(size_t index) {
 bool deleteSaved(size_t index) {
     const String path = savedEntryAt(index);
     if (path.length() == 0) return false;
+    const String marker = omniMarkerPath(path);
+    if (LittleFS.exists(marker)) LittleFS.remove(marker);
     return LittleFS.remove(path);
 }
 

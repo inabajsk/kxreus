@@ -644,6 +644,11 @@ void handlePolicyUploadComplete() {
                    "running");
         return;
     }
+    // "omni" field (phone page: manifest entries named omni-*): this upload
+    // is an omnidirectional policy -- see policy::setUploadedOmni(). Set
+    // before saving so the save keeps it.
+    policy::setUploadedOmni(server.hasArg("omni") &&
+                            server.arg("omni") == "1");
     if (server.hasArg("name") && server.arg("name").length() > 0) {
         if (!policy::saveUploaded(server.arg("name").c_str())) {
             // The upload itself is fine and already running -- only
@@ -875,13 +880,20 @@ void onConnected() {
 /// answer this the same way. No server-specific type appears here on
 /// purpose.
 String buildInfoJson() {
-    char range[96];
+    char range[192];
     // Actor 0: this firmware's own convention (see policy.cpp's kActors[])
     // is that it is always the walking actor, whichever build -- see
     // commandVxMinOf()'s own comment for why this is not commandVxMin().
-    snprintf(range, sizeof(range), "\"vxMin\":%.4f,\"vxMax\":%.4f,\"wzMax\":%.4f,",
+    // omniV/omniW/uploadedOmni: the band an uploaded omnidirectional
+    // policy runs on (see policy::omniV()) and whether the policy in the
+    // upload slot right now is one -- the page's stick uses that band, and
+    // a lateral axis, only while that slot is the running actor.
+    snprintf(range, sizeof(range),
+            "\"vxMin\":%.4f,\"vxMax\":%.4f,\"wzMax\":%.4f,"
+            "\"omniV\":%.4f,\"omniW\":%.4f,\"uploadedOmni\":%s,",
             policy::commandVxMinOf(0), policy::commandVxMaxOf(0),
-            policy::commandWzMaxOf(0));
+            policy::commandWzMaxOf(0), policy::omniV(), policy::omniW(),
+            policy::uploadedOmni() ? "true" : "false");
     String body = "{\"robot\":\"" + String(robotName()) + "\",";
     body += range;
     body += "\"actors\":[";

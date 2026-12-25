@@ -255,6 +255,24 @@ float phaseStandThreshold();
 float commandVxMin();
 float commandVxMax();
 float commandWzMax();
+/// Lateral (vy) limit of the selected actor: 0 for every compiled-in walk
+/// actor (none was trained with a sideways command), omniV() for an
+/// uploaded/saved omnidirectional policy -- see setUploadedOmni().
+float commandVyMax();
+
+/// Omnidirectional policies (walking-kxr-rl, KXR_OMNI_RANGE) are trained on
+/// vx, vy in [-omniV(), omniV()] and wz in [-omniW(), omniW()], standing
+/// still included -- not on the compiled-in walk actor's forward-only band
+/// [vx_min, vx_max] with wz 0. The .bin carries weights only, so whether an
+/// upload is one of those is said separately: the phone page sends it with
+/// the upload (manifest names "omni-*"), saveUploaded() keeps it in a
+/// marker file next to the save, and loadSaved() reads it back.
+/// omniV() = min(0.3, this robot's compiled walk vx_max), the same cap
+/// walking-kxr-rl's env_cfgs.py applies (effective_omni_range); omniW() = 0.3.
+float omniV();
+float omniW();
+void setUploadedOmni(bool omni);
+bool uploadedOmni();
 
 /// The trained command band of actor 0 specifically -- by this firmware's
 /// own convention (see policy.cpp's kAllActors[]) always the walking actor,
