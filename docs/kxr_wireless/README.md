@@ -106,3 +106,27 @@ walking-kxr-rl の kxra6g（腕 6 軸 + 2 軸の脚）は両腕の先と両足�
 前進が 0.07 m/s と遅かったので `KXR_OMNI_STD=0.12` で 2000 回追加（`tools/run_a6gft.sh`）。
 自己衝突ありの omni_eval（指令 0.20 m/s・0.24 rad/s）: 前 0.12・後 −0.13・左 0.16・右 −0.15 m/s・旋回 0.24 rad/s、転倒なし、接触 0%。
 動画は `media/kxra6g_omni.mp4`。M5 には未配布（kxra6g の POLICY モードは今は RCB-4 のモーション表を呼ぶ）。
+
+## kxrl2s の全方向方策（2026-12-25、MuJoCo のみ）
+
+- モデル: `models/kxrl2s.l` から `eus2urdf.l` で `urdfs/kxrl2s/`（URDF + STL）を作り（リンク名の `_2` は外した。mesh は `package://kxrl2s/meshes/`）、
+  `walking-kxr-rl/robot/build_mjcf.py kxrl2s` と `measure_home.py kxrl2s` で MJCF と立ち姿勢を作成。`kxr_rl/robots.py` の DEFAULT_ROBOTS に追加。
+  urdfs/ はほかの機種と同じくリポジトリに入れていない。作り直すときは kxreus で
+  `irteusgl "(load \"~/kxreus/eusrc.l\")" "(require :rcb4robots)" "(load \"eus2urdf.l\")" "(native-robot-to-urdf-file \"kxrl2s\" :outfile \".../urdfs/kxrl2s/urdf/kxrl2s.urdf\" :mesh-dir \".../urdfs/kxrl2s/meshes\")"`。
+- 立ち姿勢の腕: 0 のままだと股関節を前に振るとグリッパと太ももの隙間が 0.5 mm しかなく、自己衝突ありでは前に踏み出せない。home.json の肩ロールを ±0.3 rad（外に開く）にした（隙間 2.6 cm）。
+- 学習（`tools/run_l2s.sh`, `run_l2sft.sh`, `chain_l2s67.sh`）: 新規 4000 回 → ft1 `KXR_OMNI_STD=0.12` → ft2 0.08 → ft3 探索 0.005 → ft4 腕を開いた立ち姿勢 → ft5 歩行周期 0.45 s（効果なし）→ ft6 前進のみ（`KXR_OMNI_RANGE=0`）→ ft7 全方向に戻す。
+
+| 段階 | 前 / 後 | 左 / 右 (m/s) | 旋回 (rad/s) | 転倒 | 接触 |
+|---|---|---|---|---|---|
+| 新規 4000 回 | 0.13 / −0.13 | 0.06 / −0.07 | 0.22〜0.24 | 0 | 0% |
+| ft4（腕を開く） | 0.14 / −0.18 | 0.20 / −0.21 | 0.23〜0.24 | 0 | 0% |
+| ft6（前進のみ） | 0.21 / −0.12 | 0.05 / −0.10 | 0.04〜0.16 | 31% | 0.5% |
+| **ft7（採用, model_19994）** | 0.19 / −0.19 | 0.22 / −0.22 | 0.21〜0.23 | 0 | 0% |
+
+前進だけで止まっていた（0.14 m/s）のは、全方向で最初から学習すると横歩きに偏るため。前進だけを先に学習してから全方向に戻すと解消した（kxrl2g も前進から全方向の順だった）。
+
+## スマホのスティックで横移動（2026-12-25、kxrms ファーム）
+
+以前のファームは、アップロードした全方向方策にも組み込みの前進専用方策の指令範囲を当てていた（vx 0.15〜0.3、vy 0、wz 0）。
+`atoms3_m5stickv_kxrms` / `m5stickc_m5stickv_kxrms` で、名前が omni で始まる方策（ページが送る omni=1、保存時は `.omn` の印ファイル）だけ
+vx・vy ±min(0.3, 機種の vx 上限)、wz ±0.3 を通すようにした。操縦ページはその方策の実行中、上下 = 前後（後退あり）、左右 = 旋回 または「左右: 横移動」ボタンで vy。

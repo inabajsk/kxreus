@@ -1,0 +1,259 @@
+<mujoco model="kxrl2s">
+  <compiler angle="radian" autolimits="true" meshdir="assets" />
+  <option gravity="0 0 -9.81" />
+  <default>
+    <geom contype="2" conaffinity="1" />
+  </default>
+  <asset>
+    <mesh name="torso-link-l2l6s_0" file="torso-link-l2l6s_0.stl" scale="1 1 1" />
+    <mesh name="torso-link-l2l6s_1" file="torso-link-l2l6s_1.stl" scale="1 1 1" />
+    <mesh name="rarm-shoulder-p_2" file="rarm-shoulder-p_2.stl" scale="1 1 1" />
+    <mesh name="rarm-shoulder-p_3" file="rarm-shoulder-p_3.stl" scale="1 1 1" />
+    <mesh name="rarm-shoulder-r_4" file="rarm-shoulder-r_4.stl" scale="1 1 1" />
+    <mesh name="rarm-shoulder-r_5" file="rarm-shoulder-r_5.stl" scale="1 1 1" />
+    <mesh name="rarm-shoulder-y_6" file="rarm-shoulder-y_6.stl" scale="1 1 1" />
+    <mesh name="rarm-shoulder-y_7" file="rarm-shoulder-y_7.stl" scale="1 1 1" />
+    <mesh name="rarm-elbow-p_8" file="rarm-elbow-p_8.stl" scale="1 1 1" />
+    <mesh name="rarm-elbow-p_9" file="rarm-elbow-p_9.stl" scale="1 1 1" />
+    <mesh name="rarm-wrist-p_10" file="rarm-wrist-p_10.stl" scale="1 1 1" />
+    <mesh name="rarm-wrist-p_11" file="rarm-wrist-p_11.stl" scale="1 1 1" />
+    <mesh name="rarm-wrist-r_12" file="rarm-wrist-r_12.stl" scale="1 1 1" />
+    <mesh name="rarm-wrist-r_13" file="rarm-wrist-r_13.stl" scale="1 1 1" />
+    <mesh name="rarm-gripper-r_14" file="rarm-gripper-r_14.stl" scale="1 1 1" />
+    <mesh name="rarm-gripper-r_15" file="rarm-gripper-r_15.stl" scale="1 1 1" />
+    <mesh name="rarm-gripper2-r_16" file="rarm-gripper2-r_16.stl" scale="1 1 1" />
+    <mesh name="rarm-gripper2-r_17" file="rarm-gripper2-r_17.stl" scale="1 1 1" />
+    <mesh name="larm-shoulder-p_18" file="larm-shoulder-p_18.stl" scale="1 1 1" />
+    <mesh name="larm-shoulder-p_19" file="larm-shoulder-p_19.stl" scale="1 1 1" />
+    <mesh name="larm-shoulder-r_20" file="larm-shoulder-r_20.stl" scale="1 1 1" />
+    <mesh name="larm-shoulder-r_21" file="larm-shoulder-r_21.stl" scale="1 1 1" />
+    <mesh name="larm-shoulder-y_22" file="larm-shoulder-y_22.stl" scale="1 1 1" />
+    <mesh name="larm-shoulder-y_23" file="larm-shoulder-y_23.stl" scale="1 1 1" />
+    <mesh name="larm-elbow-p_24" file="larm-elbow-p_24.stl" scale="1 1 1" />
+    <mesh name="larm-elbow-p_25" file="larm-elbow-p_25.stl" scale="1 1 1" />
+    <mesh name="larm-wrist-p_26" file="larm-wrist-p_26.stl" scale="1 1 1" />
+    <mesh name="larm-wrist-p_27" file="larm-wrist-p_27.stl" scale="1 1 1" />
+    <mesh name="larm-wrist-r_28" file="larm-wrist-r_28.stl" scale="1 1 1" />
+    <mesh name="larm-wrist-r_29" file="larm-wrist-r_29.stl" scale="1 1 1" />
+    <mesh name="larm-gripper-r_30" file="larm-gripper-r_30.stl" scale="1 1 1" />
+    <mesh name="larm-gripper-r_31" file="larm-gripper-r_31.stl" scale="1 1 1" />
+    <mesh name="larm-gripper2-r_32" file="larm-gripper2-r_32.stl" scale="1 1 1" />
+    <mesh name="larm-gripper2-r_33" file="larm-gripper2-r_33.stl" scale="1 1 1" />
+    <mesh name="rleg-crotch-y_34" file="rleg-crotch-y_34.stl" scale="1 1 1" />
+    <mesh name="rleg-crotch-y_35" file="rleg-crotch-y_35.stl" scale="1 1 1" />
+    <mesh name="rleg-crotch-r_36" file="rleg-crotch-r_36.stl" scale="1 1 1" />
+    <mesh name="rleg-crotch-r_37" file="rleg-crotch-r_37.stl" scale="1 1 1" />
+    <mesh name="rleg-crotch-p_38" file="rleg-crotch-p_38.stl" scale="1 1 1" />
+    <mesh name="rleg-crotch-p_39" file="rleg-crotch-p_39.stl" scale="1 1 1" />
+    <mesh name="rleg-knee-p_40" file="rleg-knee-p_40.stl" scale="1 1 1" />
+    <mesh name="rleg-knee-p_41" file="rleg-knee-p_41.stl" scale="1 1 1" />
+    <mesh name="rleg-ankle-p_42" file="rleg-ankle-p_42.stl" scale="1 1 1" />
+    <mesh name="rleg-ankle-p_43" file="rleg-ankle-p_43.stl" scale="1 1 1" />
+    <mesh name="rleg-ankle-r_44" file="rleg-ankle-r_44.stl" scale="1 1 1" />
+    <mesh name="rleg-ankle-r_45" file="rleg-ankle-r_45.stl" scale="1 1 1" />
+    <mesh name="lleg-crotch-y_46" file="lleg-crotch-y_46.stl" scale="1 1 1" />
+    <mesh name="lleg-crotch-y_47" file="lleg-crotch-y_47.stl" scale="1 1 1" />
+    <mesh name="lleg-crotch-r_48" file="lleg-crotch-r_48.stl" scale="1 1 1" />
+    <mesh name="lleg-crotch-r_49" file="lleg-crotch-r_49.stl" scale="1 1 1" />
+    <mesh name="lleg-crotch-p_50" file="lleg-crotch-p_50.stl" scale="1 1 1" />
+    <mesh name="lleg-crotch-p_51" file="lleg-crotch-p_51.stl" scale="1 1 1" />
+    <mesh name="lleg-knee-p_52" file="lleg-knee-p_52.stl" scale="1 1 1" />
+    <mesh name="lleg-knee-p_53" file="lleg-knee-p_53.stl" scale="1 1 1" />
+    <mesh name="lleg-ankle-p_54" file="lleg-ankle-p_54.stl" scale="1 1 1" />
+    <mesh name="lleg-ankle-p_55" file="lleg-ankle-p_55.stl" scale="1 1 1" />
+    <mesh name="lleg-ankle-r_56" file="lleg-ankle-r_56.stl" scale="1 1 1" />
+    <mesh name="lleg-ankle-r_57" file="lleg-ankle-r_57.stl" scale="1 1 1" />
+    <mesh name="head-neck-y_58" file="head-neck-y_58.stl" scale="1 1 1" />
+    <mesh name="head-neck-y_59" file="head-neck-y_59.stl" scale="1 1 1" />
+    <mesh name="head-neck-p_60" file="head-neck-p_60.stl" scale="1 1 1" />
+    <mesh name="head-neck-p_61" file="head-neck-p_61.stl" scale="1 1 1" />
+  </asset>
+  <worldbody>
+    <body name="torso-link-l2l6s" pos="0 0 0">
+      <freejoint name="floating_base" />
+      <inertial pos="-0.00784746 0 0.01820607" mass="0.3235292" diaginertia="0.000738034167 0.00101684388 0.00148326167" quat="0.696536101 0.000657095195 -0.00200376281 -0.71751865" />
+      <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="torso-link-l2l6s_0" rgba="0.996094 0.996094 0.996094 1" name="torso-link-l2l6s_visual0" />
+      <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="torso-link-l2l6s_1" rgba="0.4 0.4 0.4 1" name="torso-link-l2l6s_collision0" />
+      <body name="rarm-shoulder-p" pos="-0.00725 -0.048 0.0315" quat="1 0 0 0">
+        <joint name="rarm-shoulder-p" pos="0 0 0" axis="0 1 0" type="hinge" range="-3.14159265 3.14159265" />
+        <inertial pos="0 0 0.01299425" mass="0.0115472" diaginertia="1.07576397e-05 1.96310743e-05 2.51013802e-05" quat="-0.499951439 -0.499976951 0.500199767 0.499871784" />
+        <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="rarm-shoulder-p_2" rgba="0.4 0.4 0.4 1" name="rarm-shoulder-p_visual0" />
+        <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="rarm-shoulder-p_3" rgba="0.4 0.4 0.4 1" name="rarm-shoulder-p_collision0" />
+        <body name="rarm-shoulder-r" pos="0 -0.031 0" quat="1 0 0 0">
+          <joint name="rarm-shoulder-r" pos="0 0 0" axis="1 0 0" type="hinge" range="-1.91986218 1.91986218" />
+          <inertial pos="-0.01314757 -0.00855648 0" mass="0.0783736" diaginertia="5.11464767e-05 7.43947502e-05 8.28803923e-05" quat="0.708026968 0.00328381492 0.00599040759 0.706152352" />
+          <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="rarm-shoulder-r_4" rgba="0.2 0.2 0.2 1" name="rarm-shoulder-r_visual0" />
+          <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="rarm-shoulder-r_5" rgba="0.4 0.4 0.4 1" name="rarm-shoulder-r_collision0" />
+          <body name="rarm-shoulder-y" pos="0 0 -0.015" quat="1 0 0 0">
+            <joint name="rarm-shoulder-y" pos="0 0 0" axis="0 0 1" type="hinge" range="-2.35619449 2.35619449" />
+            <inertial pos="0 0 0.01650842" mass="0.0128672" diaginertia="1.09206399e-05 3.00301177e-05 3.67074191e-05" quat="-0.499948591 0.500113191 0.50017445 -0.499763667" />
+            <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="rarm-shoulder-y_6" rgba="0.4 0.4 0.4 1" name="rarm-shoulder-y_visual0" />
+            <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="rarm-shoulder-y_7" rgba="0.4 0.4 0.4 1" name="rarm-shoulder-y_collision0" />
+            <body name="rarm-elbow-p" pos="0 0 -0.041" quat="1 0 0 0">
+              <joint name="rarm-elbow-p" pos="0 0 0" axis="0 1 0" type="hinge" range="-2.96705973 2.96705973" />
+              <inertial pos="0.01479195 0 -0.00547743" mass="0.0529801" diaginertia="3.82974053e-05 6.93975989e-05 7.15606921e-05" quat="0.492991915 0.507755407 -0.496094901 -0.503024122" />
+              <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="rarm-elbow-p_8" rgba="0.2 0.2 0.2 1" name="rarm-elbow-p_visual0" />
+              <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="rarm-elbow-p_9" rgba="0.4 0.4 0.4 1" name="rarm-elbow-p_collision0" />
+              <body name="rarm-wrist-p" pos="-0.0235 0 -0.043" quat="1 0 0 0">
+                <joint name="rarm-wrist-p" pos="0 0 0" axis="0 1 0" type="hinge" range="-2.18166156 1.74532925" />
+                <inertial pos="-0 -0.01314757 -0.00855648" mass="0.0783736" diaginertia="7.21831217e-05 8.56060429e-05 9.5277452e-05" quat="-0.495491476 0.505789184 0.49992838 -0.498735514" />
+                <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="rarm-wrist-p_10" rgba="0.2 0.2 0.2 1" name="rarm-wrist-p_visual0" />
+                <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="rarm-wrist-p_11" rgba="0.4 0.4 0.4 1" name="rarm-wrist-p_collision0" />
+                <body name="rarm-wrist-r" pos="0.015 0 0" quat="1 0 0 0">
+                  <joint name="rarm-wrist-r" pos="0 0 0" axis="1 0 0" type="hinge" range="-2.35619449 2.35619449" />
+                  <inertial pos="0.00508405 -0.08143516 -0.0675" mass="0.04251752" diaginertia="5.07240327e-05 6.70311396e-05 8.40396281e-05" quat="-0.499954004 0.50004595 0.500207162 -0.499792794" />
+                  <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="rarm-wrist-r_12" rgba="0.4 0.4 0.4 1" name="rarm-wrist-r_visual0" />
+                  <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="rarm-wrist-r_13" rgba="0.4 0.4 0.4 1" name="rarm-wrist-r_collision0" />
+                  <body name="rarm-gripper-r" pos="0.0315 -0.0105 0" quat="0.499999998 0.500000002 0.5 -0.5">
+                    <joint name="rarm-gripper-r" pos="0 0 0" axis="1 0 0" type="hinge" range="-1.74532925 1.74532925" />
+                    <inertial pos="0.05260681 -0.01521169 4.201e-05" mass="0.01805775" diaginertia="3.66015182e-05 6.31270325e-05 7.72959582e-05" quat="0.498506089 0.501582293 -0.498560701 -0.501342307" />
+                    <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="rarm-gripper-r_14" rgba="0.5 0.5 0.5 1" name="rarm-gripper-r_visual0" />
+                    <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="rarm-gripper-r_15" rgba="0.4 0.4 0.4 1" name="rarm-gripper-r_collision0" />
+                  </body>
+                  <body name="rarm-gripper2-r" pos="0.0315 0.01297871 0" quat="-0.499999998 0.500000002 0.5 0.5">
+                    <joint name="rarm-gripper2-r" pos="0 0 0" axis="1 0 0" type="hinge" range="-1.74532925 1.74532925" />
+                    <inertial pos="0.04852268 0.01924224 0" mass="0.01326692" diaginertia="3.1817428e-05 3.42016026e-05 4.75641163e-05" quat="-0.0226604714 -0.706687057 0.0227901679 0.70679595" />
+                    <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="rarm-gripper2-r_16" rgba="0.5 0.5 0.5 1" name="rarm-gripper2-r_visual0" />
+                    <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="rarm-gripper2-r_17" rgba="0.4 0.4 0.4 1" name="rarm-gripper2-r_collision0" />
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="larm-shoulder-p" pos="-0.00725 0.048 0.0315" quat="1 0 0 0">
+        <joint name="larm-shoulder-p" pos="0 0 0" axis="0 1 0" type="hinge" range="-3.14159265 3.14159265" />
+        <inertial pos="0 0 0.01299425" mass="0.0115472" diaginertia="1.07576397e-05 1.96310743e-05 2.51013802e-05" quat="-0.499951439 -0.499976951 0.500199767 0.499871784" />
+        <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="larm-shoulder-p_18" rgba="0.4 0.4 0.4 1" name="larm-shoulder-p_visual0" />
+        <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="larm-shoulder-p_19" rgba="0.4 0.4 0.4 1" name="larm-shoulder-p_collision0" />
+        <body name="larm-shoulder-r" pos="0 0.031 0" quat="1 0 0 0">
+          <joint name="larm-shoulder-r" pos="0 0 0" axis="1 0 0" type="hinge" range="-1.91986218 1.91986218" />
+          <inertial pos="-0.01314757 0.00855648 0" mass="0.0783736" diaginertia="5.11464767e-05 7.43947502e-05 8.28803923e-05" quat="0.708026968 0.00328381492 0.00599040759 0.706152352" />
+          <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="larm-shoulder-r_20" rgba="0.2 0.2 0.2 1" name="larm-shoulder-r_visual0" />
+          <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="larm-shoulder-r_21" rgba="0.4 0.4 0.4 1" name="larm-shoulder-r_collision0" />
+          <body name="larm-shoulder-y" pos="-0 0 -0.015" quat="1 0 0 0">
+            <joint name="larm-shoulder-y" pos="0 0 0" axis="0 0 1" type="hinge" range="-2.35619449 2.35619449" />
+            <inertial pos="0 0 0.01650842" mass="0.0128672" diaginertia="1.09206399e-05 3.00301177e-05 3.67074191e-05" quat="-0.499948591 0.500113191 0.50017445 -0.499763667" />
+            <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="larm-shoulder-y_22" rgba="0.4 0.4 0.4 1" name="larm-shoulder-y_visual0" />
+            <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="larm-shoulder-y_23" rgba="0.4 0.4 0.4 1" name="larm-shoulder-y_collision0" />
+            <body name="larm-elbow-p" pos="0 0 -0.041" quat="1 0 0 0">
+              <joint name="larm-elbow-p" pos="0 0 0" axis="0 1 0" type="hinge" range="-2.96705973 2.96705973" />
+              <inertial pos="0.01479195 0 -0.00547743" mass="0.0529801" diaginertia="3.82974053e-05 6.93975989e-05 7.15606921e-05" quat="0.492991915 0.507755407 -0.496094901 -0.503024122" />
+              <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="larm-elbow-p_24" rgba="0.2 0.2 0.2 1" name="larm-elbow-p_visual0" />
+              <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="larm-elbow-p_25" rgba="0.4 0.4 0.4 1" name="larm-elbow-p_collision0" />
+              <body name="larm-wrist-p" pos="-0.0235 0 -0.043" quat="1 0 0 0">
+                <joint name="larm-wrist-p" pos="0 0 0" axis="0 1 0" type="hinge" range="-2.18166156 1.74532925" />
+                <inertial pos="-0 0.01314757 -0.00855648" mass="0.0783736" diaginertia="7.21831217e-05 8.56060429e-05 9.5277452e-05" quat="-0.495491476 0.505789184 0.49992838 -0.498735514" />
+                <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="larm-wrist-p_26" rgba="0.2 0.2 0.2 1" name="larm-wrist-p_visual0" />
+                <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="larm-wrist-p_27" rgba="0.4 0.4 0.4 1" name="larm-wrist-p_collision0" />
+                <body name="larm-wrist-r" pos="0.015 0 0" quat="1 0 0 0">
+                  <joint name="larm-wrist-r" pos="0 0 0" axis="1 0 0" type="hinge" range="-2.35619449 2.35619449" />
+                  <inertial pos="0.00508405 0.08143516 -0.0675" mass="0.04251752" diaginertia="5.07240327e-05 6.70311396e-05 8.40396281e-05" quat="-0.499954004 0.50004595 0.500207162 -0.499792794" />
+                  <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="larm-wrist-r_28" rgba="0.4 0.4 0.4 1" name="larm-wrist-r_visual0" />
+                  <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="larm-wrist-r_29" rgba="0.4 0.4 0.4 1" name="larm-wrist-r_collision0" />
+                  <body name="larm-gripper-r" pos="0.0315 0.0105 0" quat="-0.499999998 0.500000002 0.5 0.5">
+                    <joint name="larm-gripper-r" pos="0 0 0" axis="1 0 0" type="hinge" range="-1.74532925 1.74532925" />
+                    <inertial pos="0.05260681 0.01521169 -4.201e-05" mass="0.01805775" diaginertia="3.66220373e-05 6.31270333e-05 7.7316478e-05" quat="0.49850506 0.501583317 -0.498559457 -0.501343544" />
+                    <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="larm-gripper-r_30" rgba="0.5 0.5 0.5 1" name="larm-gripper-r_visual0" />
+                    <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="larm-gripper-r_31" rgba="0.4 0.4 0.4 1" name="larm-gripper-r_collision0" />
+                  </body>
+                  <body name="larm-gripper2-r" pos="0.0315 -0.01297871 0" quat="0.499999998 0.500000002 0.5 -0.5">
+                    <joint name="larm-gripper2-r" pos="0 0 0" axis="1 0 0" type="hinge" range="-1.74532925 1.74532925" />
+                    <inertial pos="0.04852268 -0.01924224 -0" mass="0.01326692" diaginertia="3.1817428e-05 3.42016026e-05 4.75641163e-05" quat="-0.0226604714 -0.706687057 0.0227901679 0.70679595" />
+                    <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="larm-gripper2-r_32" rgba="0.5 0.5 0.5 1" name="larm-gripper2-r_visual0" />
+                    <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="larm-gripper2-r_33" rgba="0.4 0.4 0.4 1" name="larm-gripper2-r_collision0" />
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="rleg-crotch-y" pos="-0.00725 -0.033 -0.015" quat="1 0 0 0">
+        <joint name="rleg-crotch-y" pos="0 0 0" axis="0 0 1" type="hinge" range="-1.57079633 1.57079633" />
+        <inertial pos="0 0 0.01299425" mass="0.0115472" diaginertia="9.36992717e-06 9.93095775e-06 1.40135527e-05" quat="0.70695713 0.00151428028 -0.70725231 -0.00186907514" />
+        <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="rleg-crotch-y_34" rgba="0.4 0.4 0.4 1" name="rleg-crotch-y_visual0" />
+        <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="rleg-crotch-y_35" rgba="0.4 0.4 0.4 1" name="rleg-crotch-y_collision0" />
+        <body name="rleg-crotch-r" pos="0 -0 -0.031" quat="1 0 0 0">
+          <joint name="rleg-crotch-r" pos="0 0 0" axis="1 0 0" type="hinge" range="-1.65806279 1.65806279" />
+          <inertial pos="-0.01314757 -0 -0.00855648" mass="0.0783736" diaginertia="5.57983673e-05 5.61240631e-05 5.93981372e-05" quat="0.705298406 -0.682370719 0.127665294 0.143617313" />
+          <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="rleg-crotch-r_36" rgba="0.2 0.2 0.2 1" name="rleg-crotch-r_visual0" />
+          <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="rleg-crotch-r_37" rgba="0.4 0.4 0.4 1" name="rleg-crotch-r_collision0" />
+          <body name="rleg-crotch-p" pos="0 0 0" quat="1 0 0 0">
+            <joint name="rleg-crotch-p" pos="0 0 0" axis="0 1 0" type="hinge" range="-2.35619449 1.57079633" />
+            <inertial pos="0 -0 -0.0337371" mass="0.022434" diaginertia="1.63204785e-05 5.50006694e-05 6.32134775e-05" quat="0.707071263 -0.000180262407 -0.707142248 -0.000192897759" />
+            <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="rleg-crotch-p_38" rgba="0.5 0.5 0.5 1" name="rleg-crotch-p_visual0" />
+            <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="rleg-crotch-p_39" rgba="0.4 0.4 0.4 1" name="rleg-crotch-p_collision0" />
+            <body name="rleg-knee-p" pos="0 0 -0.058" quat="1 0 0 0">
+              <joint name="rleg-knee-p" pos="0 0 0" axis="0 1 0" type="hinge" range="-1.74532925 2.7925268" />
+              <inertial pos="0.01096576 -0 -0.01228381" mass="0.0543001" diaginertia="4.00406096e-05 0.000112851103 0.000124001833" quat="0.707018469 -0.00155700699 -0.707175241 0.00506337354" />
+              <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="rleg-knee-p_40" rgba="0.2 0.2 0.2 1" name="rleg-knee-p_visual0" />
+              <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="rleg-knee-p_41" rgba="0.4 0.4 0.4 1" name="rleg-knee-p_collision0" />
+              <body name="rleg-ankle-p" pos="0 -0 -0.05797629" quat="1 0 0 0">
+                <joint name="rleg-ankle-p" pos="0 0 0" axis="0 1 0" type="hinge" range="-1.83259571 1.83259571" />
+                <inertial pos="-0.01314757 0 0.00855648" mass="0.0783736" diaginertia="5.60819443e-05 0.000136963873 0.000140513199" quat="0.496428191 -0.504231326 0.495016484 0.504250435" />
+                <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="rleg-ankle-p_42" rgba="0.2 0.2 0.2 1" name="rleg-ankle-p_visual0" />
+                <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="rleg-ankle-p_43" rgba="0.4 0.4 0.4 1" name="rleg-ankle-p_collision0" />
+                <body name="rleg-ankle-r" pos="0 0 0" quat="1 0 0 0">
+                  <joint name="rleg-ankle-r" pos="0 0 0" axis="1 0 0" type="hinge" range="-2.96705973 2.96705973" />
+                  <inertial pos="0 -0.00751396 -0.02541583" mass="0.0384325" diaginertia="0.00015931684 0.000197907754 0.000350822066" quat="0.70742002 -0.00471290266 -0.706760754 0.00489295382" />
+                  <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="rleg-ankle-r_44" rgba="0.5 0.5 0.5 1" name="rleg-ankle-r_visual0" />
+                  <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="rleg-ankle-r_45" rgba="0.4 0.4 0.4 1" name="rleg-ankle-r_collision0" />
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="lleg-crotch-y" pos="-0.00725 0.033 -0.015" quat="1 0 0 0">
+        <joint name="lleg-crotch-y" pos="0 0 0" axis="0 0 1" type="hinge" range="-1.57079633 1.57079633" />
+        <inertial pos="0 0 0.01299425" mass="0.0115472" diaginertia="9.36992717e-06 9.93095775e-06 1.40135527e-05" quat="0.70695713 0.00151428028 -0.70725231 -0.00186907514" />
+        <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="lleg-crotch-y_46" rgba="0.4 0.4 0.4 1" name="lleg-crotch-y_visual0" />
+        <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="lleg-crotch-y_47" rgba="0.4 0.4 0.4 1" name="lleg-crotch-y_collision0" />
+        <body name="lleg-crotch-r" pos="0 -0 -0.031" quat="1 0 0 0">
+          <joint name="lleg-crotch-r" pos="0 0 0" axis="1 0 0" type="hinge" range="-1.65806279 1.65806279" />
+          <inertial pos="-0.01314757 -0 -0.00855648" mass="0.0783736" diaginertia="5.57983673e-05 5.61240631e-05 5.93981372e-05" quat="0.705298406 -0.682370719 0.127665294 0.143617313" />
+          <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="lleg-crotch-r_48" rgba="0.2 0.2 0.2 1" name="lleg-crotch-r_visual0" />
+          <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="lleg-crotch-r_49" rgba="0.4 0.4 0.4 1" name="lleg-crotch-r_collision0" />
+          <body name="lleg-crotch-p" pos="0 0 0" quat="1 0 0 0">
+            <joint name="lleg-crotch-p" pos="0 0 0" axis="0 1 0" type="hinge" range="-2.35619449 1.57079633" />
+            <inertial pos="0 -0 -0.0337371" mass="0.022434" diaginertia="1.63204785e-05 5.50006694e-05 6.32134775e-05" quat="0.707071263 -0.000180262407 -0.707142248 -0.000192897759" />
+            <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="lleg-crotch-p_50" rgba="0.5 0.5 0.5 1" name="lleg-crotch-p_visual0" />
+            <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="lleg-crotch-p_51" rgba="0.4 0.4 0.4 1" name="lleg-crotch-p_collision0" />
+            <body name="lleg-knee-p" pos="0 0 -0.058" quat="1 0 0 0">
+              <joint name="lleg-knee-p" pos="0 0 0" axis="0 1 0" type="hinge" range="-1.74532925 2.7925268" />
+              <inertial pos="0.01096576 -0 -0.01228381" mass="0.0543001" diaginertia="4.00406096e-05 0.000112851103 0.000124001833" quat="0.707018469 -0.00155700699 -0.707175241 0.00506337354" />
+              <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="lleg-knee-p_52" rgba="0.2 0.2 0.2 1" name="lleg-knee-p_visual0" />
+              <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="lleg-knee-p_53" rgba="0.4 0.4 0.4 1" name="lleg-knee-p_collision0" />
+              <body name="lleg-ankle-p" pos="0 -0 -0.05797629" quat="1 0 0 0">
+                <joint name="lleg-ankle-p" pos="0 0 0" axis="0 1 0" type="hinge" range="-1.83259571 1.83259571" />
+                <inertial pos="-0.01314757 0 0.00855648" mass="0.0783736" diaginertia="5.60819443e-05 0.000136963873 0.000140513199" quat="0.496428191 -0.504231326 0.495016484 0.504250435" />
+                <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="lleg-ankle-p_54" rgba="0.2 0.2 0.2 1" name="lleg-ankle-p_visual0" />
+                <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="lleg-ankle-p_55" rgba="0.4 0.4 0.4 1" name="lleg-ankle-p_collision0" />
+                <body name="lleg-ankle-r" pos="0 0 0" quat="1 0 0 0">
+                  <joint name="lleg-ankle-r" pos="0 0 0" axis="1 0 0" type="hinge" range="-2.96705973 2.96705973" />
+                  <inertial pos="-0 0.00751396 -0.02541583" mass="0.0384325" diaginertia="0.00015931684 0.000197907754 0.000350822066" quat="0.70742002 -0.00471290266 -0.706760754 0.00489295382" />
+                  <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="lleg-ankle-r_56" rgba="0.5 0.5 0.5 1" name="lleg-ankle-r_visual0" />
+                  <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="lleg-ankle-r_57" rgba="0.4 0.4 0.4 1" name="lleg-ankle-r_collision0" />
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="head-neck-y" pos="-0.00725 -0 0.0465" quat="1 0 0 0">
+        <joint name="head-neck-y" pos="0 0 0" axis="0 0 1" type="hinge" range="-2.96705973 2.96705973" />
+        <inertial pos="-0 0 0.02313352" mass="0.03732632" diaginertia="2.54219115e-05 3.40418075e-05 3.81250796e-05" quat="0.500353431 0.500145944 0.499646962 -0.49985337" />
+        <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="head-neck-y_58" rgba="0.4 0.4 0.4 1" name="head-neck-y_visual0" />
+        <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="head-neck-y_59" rgba="0.4 0.4 0.4 1" name="head-neck-y_collision0" />
+        <body name="head-neck-p" pos="0 0 0.036" quat="1 0 0 0">
+          <joint name="head-neck-p" pos="0 0 0" axis="0 1 0" type="hinge" range="-2.0943951 2.0943951" />
+          <inertial pos="-0.00790813 -0.0002235 0.11530609" mass="0.04905236" diaginertia="3.0415158e-05 0.000191481047 0.000205330188" quat="0.00520507761 0.708742425 -0.0016857609 -0.705446128" />
+          <geom pos="0 0 0" quat="1 0 0 0" group="2" contype="0" conaffinity="0" type="mesh" mesh="head-neck-p_60" rgba="0.5 0.5 0.5 1" name="head-neck-p_visual0" />
+          <geom pos="0 0 0" quat="1 0 0 0" group="3" type="mesh" mesh="head-neck-p_61" rgba="0.4 0.4 0.4 1" name="head-neck-p_collision0" />
+        </body>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>
