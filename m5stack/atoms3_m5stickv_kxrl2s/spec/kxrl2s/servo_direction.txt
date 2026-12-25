@@ -1,0 +1,2 @@
+// paste into policy.cpp kServoDirection (joint order of deploy_spec.json)
+1, 1, -1, 1, -1, -1, -1, -1, -1, -1, -1, 1, -1, -1, -1, -1, 1, 1, -1, 1, -1, -1, 1, 1, -1, 1, -1, -1, -1, -1

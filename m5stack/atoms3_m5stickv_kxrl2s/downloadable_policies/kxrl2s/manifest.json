@@ -1,0 +1,7 @@
+[
+  {
+    "name": "omni-v1",
+    "file": "kxrl2s_walk_omni_v1.bin",
+    "note": "First kxrl2s omnidirectional walk, 2026-12-25 (ina-24, walking-kxr-rl, self-collision on). Arms abducted 0.3 rad in the home pose; trained scratch -> ft1..ft7 (forward-only stage ft6, then omni again) to model_19994. omni_eval with self-collision ON (flat, 16 envs, this quantized .bin reloaded): forward/back 0.18/-0.19, left/right 0.23/-0.21 m/s of 0.24, turn 0.23/-0.23 rad/s of 0.24, no falls. Same network as the firmware's compiled-in actor. Simulation only, not yet run on the real robot."
+  }
+]
