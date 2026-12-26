@@ -160,7 +160,7 @@
        (setf (get l :front) (get s2 :upper-coord))))
     l))
 
-(defun kxr-arm-base-bodyset (&optional (len 20) &key sensor add-joint-base upside-down overlap horn flip)
+(defun kxr-arm-base-bodyset (&optional (len 20) &key sensor add-joint-base upside-down overlap horn flip module)
   (if (null len) (setq len 20))
   (let* ((u (kxr-upper-arm len))
 	 (l (kxr-bottom-arm len))
@@ -199,6 +199,9 @@
       (send h :assoc bod)
       (send h :translate #f(0 0 3) :world)
       (push h blist))
+    ;; module: 軸 (horn) と joint-base の間にねじ込みモジュール (kxrlinks.l)
+    (when module
+      (setq blist (append blist (list (kxr-insert-module-under bod module)))))
     (kxr-bodyset-create blist c)))
 
 (defun kxr-arm-chain-base-bodyset (&optional (low 20) (high 26))

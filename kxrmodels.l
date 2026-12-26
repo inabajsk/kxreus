@@ -1596,7 +1596,7 @@
 	  type (shoulder-width 26) (upper-arm-length 26) (wrist-len 26) wrist-a
 	  ((:body bod)) wrist-sensor gripper-sensor gripper-inner
 	  shoulder-p-sensor shoulder-r-sensor shoulder-y-sensor elbow-y-sensor
-	  ((:torso trso)) marm arm mirrored &allow-other-keys)
+	  ((:torso trso)) marm arm mirrored joint-module &allow-other-keys)
    (let ((z-axis :z) (x-axis :x) (parent-name l/r) (horn t))
      (when (substringp "MAG" (string (send body-link :name)))
        (setq parent-name :joint-coord horn nil)
@@ -1635,7 +1635,8 @@
       )
      (:pry-cross
       (send self :push-joint l/r 0 :y -180 180 :parent-link (send self :torso-top-link) :parent-name parent-name
-	    :child-link (kxr-arm-base-link :from :y :to :x :l/r l/r :len 28 :sensor shoulder-p-sensor :horn horn))
+	    :child-link (kxr-arm-base-link :from :y :to :x :l/r l/r :len 28 :sensor shoulder-p-sensor :horn horn
+					   :module joint-module))
       (send self :push-joint l/r 0 :x -110 110 :child-link ;;(kxr-shoulder-cross-p-link :l/r l/r))
 	    (kxr-cross-servo-link
 	     :l/r l/r :sensor shoulder-r-sensor :servo-flip (eq l/r :larm)
@@ -1808,7 +1809,7 @@
    (&rest args &key (l/r :larm) shoulder elbow wrist gripper gripper-axis passive-wheel
 	  (shoulder-width 26) (upper-arm-length 26) (wrist-len 26) wrist-a
 	  ((:body bod)) wrist-sensor gripper-sensor gripper-inner wrist-y-sensor wrist-p-sensor
-	  ((:torso trso)) marm arm mirrored &allow-other-keys)
+	  ((:torso trso)) marm arm mirrored joint-module &allow-other-keys)
    (let (l j (z-axis :z) (x-axis :x))
      (case
 	 wrist
@@ -1852,7 +1853,7 @@
 	      (kxr-joint-base-link
 	       :l/r l/r :sensor (or wrist-sensor wrist-y-sensor)
 	       :apply-list `((:rotate ,pi/2 :y :world)(:rotate ,pi :x :world))
-	       :horn t
+	       :horn t :module joint-module ;; 手首とグリッパの間のモジュール
 	       )))
        (:wcross-pr ;; wide cross-frame in :cross-pr
 	;;(send self :add-link (kxr-arm-base-link :to :y :len 28))
@@ -2548,7 +2549,7 @@
 	  crotch-cross-back
 	  crotch-p-sensor crotch-r-sensor crotch-y-sensor knee-p-sensor ankle-r-sensor
 	  ((:body bod)) leg leg0 leg1 leg2
-	  noleg ankle-sensor sole sole-sensor &allow-other-keys)
+	  noleg ankle-sensor sole sole-sensor joint-module (sole-module :auto) &allow-other-keys)
    (let (l j (z-axis :z) (x-axis :x) ec)
      (setq lst nil jlst nil)
      (if (and (get self :mirrored) (eq l/r :rleg)) (setq z-axis :-z x-axis :-x))
@@ -2605,7 +2606,7 @@
 	  )
 	 ((not (memq bod '(:backpack :board)))
 	  (send self :push-joint l/r 0 z-axis -90 90 :parent-link body-link :parent-name l/r :child-link 
-		(kxr-arm-base-link :from :-z :to :x :l/r l/r :len 28))
+		(kxr-arm-base-link :from :-z :to :x :l/r l/r :len 28 :module joint-module))
 	  (cond
 	    ((eq-memq :crotch active-wheel)
 	     (send self :push-joint l/r 0 x-axis -170 170
@@ -2674,7 +2675,8 @@
 		 (send self :push-joint l/r 2 :z -170 170 :child-link
 		       (kxr-foot-link :l/r l/r :sole sole :sole-sensor sole-sensor :arm nil :ankle-sensor ankle-sensor))))
 	    (t (send self :push-joint l/r 2 x-axis -170 170 :parent-link l :child-link
-		     (kxr-foot-link :l/r l/r :sole sole :sole-sensor sole-sensor :ankle-sensor ankle-sensor))))))
+		     (kxr-foot-link :l/r l/r :sole sole :sole-sensor sole-sensor :ankle-sensor ankle-sensor
+				    :sole-module sole-module))))))
        )
      ;; end-coords
      (when lst

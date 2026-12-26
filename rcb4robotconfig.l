@@ -5278,6 +5278,8 @@ nil
       :gripper t :gripper-straight t :gripper-axis :y
       :gripper-sensor (:finger1 :rev-a) ;; :finger1 outside(drive :gripper-r), :finger2 inside(:gripper2-r)
       :sole t
+      :joint-module t ;; 肩ピッチ・手首-グリッパ・脚ヨーにねじ込み脱着モジュール (r22 x 10mm)
+      :sole-module t  ;; 足首と足平の間にも同じモジュール (+ joint-base)
       :board :armh7
       :reset-pose-alist ((:larm-shoulder-p 0) (:rarm-shoulder-p 0)
 			 (:larm-shoulder-r 0) (:rarm-shoulder-r 0)

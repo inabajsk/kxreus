@@ -1830,8 +1830,9 @@
       )
     l))
 
-(defun kxr-arm-base-link (&key (from :-z) (to :x) (len 28) (l/r :lleg) pos apply-list sensor (horn t) sensor-flip)
-  (let ((b0 (kxr-arm-base-bodyset len :sensor sensor :horn horn :flip sensor-flip))
+(defun kxr-arm-base-link (&key (from :-z) (to :x) (len 28) (l/r :lleg) pos apply-list sensor (horn t) sensor-flip
+			       module)
+  (let ((b0 (kxr-arm-base-bodyset len :sensor sensor :horn horn :flip sensor-flip :module module))
 	blist c)
     (case
 	from
@@ -2029,7 +2030,7 @@
 	(list l l0 l1 l2)
 	(list l l0 l1))))
 
-(defun kxr-joint-base-link (&key (l/r :larm) sensor apply-list horn)
+(defun kxr-joint-base-link (&key (l/r :larm) sensor apply-list horn module)
   (let* ((b (kxr-sensor-joint-base sensor))
 	 h (c (get b :joint-coord)) bs blist)
     (send b :assoc c)
@@ -2041,6 +2042,9 @@
       (send h :assoc b)
       (send h :translate #f(0 0 3) :world)
       (push h blist))
+    ;; module: horn (軸) と joint-base の間にねじ込みモジュール (先の部品が離れる)
+    (when module
+      (setq blist (append blist (list (kxr-insert-module-under b module)))))
     (setq bs (kxr-bodyset-create blist c))
     (dolist (al apply-list) (send* bs al))
     (kxr-link-create bs :joint-coord c)))
@@ -2533,18 +2537,39 @@
     (kxr-make-kxr-body (format nil "sole-~Ax~A~A" (round yw) (round xw) (if left-mirror "l" ""))
                        b b nil)))
 
-(defun kxr-sole-module (&optional (r 22) (h 10) (name "sole-module"))
-  "足平のねじ込み脱着モジュール (半径 r, 長さ h の円柱, 下端 z=0)."
-  (let ((b (kxr-make-cylinder r h)))
+;; ねじ込み型の脱着モジュール (半径 r, 長さ h の 12 角柱, 下端 z=0)。
+;; kxrl2s では肩ピッチ軸と腕の joint-base の間, 手首とグリッパの間,
+;; 胴体内の脚ヨー軸と脚の joint-base の間 (:joint-module), 足首と足平の間
+;; (:sole-module) に入る。
+(defun kxr-screw-module (&optional (r 22) (h 10) (name "screw-module"))
+  (let ((b (make-cylinder r h :segments 12)))
     (send b :set-color :gray30)
     (kxr-make-kxr-body name b b nil)))
+(defun kxr-sole-module (&optional (r 22) (h 10)) (kxr-screw-module r h))
+
+;; module (t または (r h)) のモジュールを作る。nil なら nil。
+(defun kxr-module-body (module)
+  (cond ((consp module) (apply #'kxr-screw-module module))
+        (module (kxr-screw-module))))
+
+;; 軸側 (horn, z が小さい側) と部品 b の間にモジュールを挟む: b (と b に assoc
+;; された部品・座標) を z 方向にモジュールの長さだけ離し, 空いた所にモジュールを
+;; 置いて返す。
+(defun kxr-insert-module-under (b module)
+  (let* ((m (kxr-module-body module))
+         (z0 (send b :min-z-pos))
+         (h (elt (send (send m :box) :diagonal) 2)))
+    (send b :translate (float-vector 0 0 h) :world)
+    (send m :translate (float-vector 0 0 z0) :world)
+    m))
 
 ;; sole-module: 足首と足平の間に挟むねじ込み脱着モジュール。t なら半径 22 長さ 10 mm,
 ;; (r h) で寸法指定。モジュールと足平の間は joint-base でつなぐ
-;; (足首 -> モジュール -> joint-base -> 足平)。kxrsoles.l の足平 (:sole (:small ...),
-;; kxrl2s-<幅>x<長さ>) では既定で入る。
+;; (足首 -> モジュール -> joint-base -> 足平)。kxrsoles.l の足平 (:sole (:small ...))
+;; では既定で入る。ロボット設定の :sole-module t で KXR 純正足平にも入る (kxrl2s)。
 (defun kxr-foot-link (&key (len 28) (l/r :lleg) (sole t) ankle-sensor sole-sensor (arm t) (flip t)
-			foot-flip (sole-module (and (consp sole) (eq (car sole) :small))))
+			foot-flip (sole-module :auto))
+  (if (eq sole-module :auto) (setq sole-module (and (consp sole) (eq (car sole) :small))))
   (let* (b0 b1 pos-up pos-bottom sole-body
 	    s blist l (c (make-cascoords)) top)
     (cond
