@@ -95,6 +95,7 @@
 	       "kxrboards.l"
 	       "kxrbodyset.l"
 	       "kxrlinks.l"
+               "kxrsoles.l"
 	       "kxrmodels.l"
 	       "kxrviewer.l"
 	       "kxrextentions.l"
@@ -114,6 +115,8 @@
 ;;	       "vrmlNodeSpec.l"
 ;;	       "vrmlParser.l"
 ;;	       "wbtNodeSpec.l"
+               "euscollada-robot-base.l"
+               "eus2native-collada.l"
 	       "eus2wrl.l"
 ;;	       "eus2webots.l"
 	       ))
