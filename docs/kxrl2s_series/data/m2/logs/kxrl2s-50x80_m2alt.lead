@@ -1,0 +1,8 @@
+FORWARD     mean   +1.9 min  -56.7 max  +55.2 sc 10
+BACKWARD    mean   -1.6 min  -58.5 max  +59.7 sc 11
+LEFT        mean   +1.6 min   -3.2 max  +59.1 sc 10
+RIGHT       mean   +0.4 min   -3.7 max   +3.7 sc 19
+DIAGONAL    mean   +1.1 min  -43.6 max  +42.0 sc 10
+TURN LEFT   mean   -0.8 min  -42.9 max   +3.2 sc 13
+TURN RIGHT  mean   -0.7 min   -3.7 max   +2.4 sc 11
+STOP        mean   -5.6 min   -6.9 max   -0.7 sc 0
