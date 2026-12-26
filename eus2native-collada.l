@@ -38,7 +38,7 @@
 ;; ホームディレクトリの下にあれば $HOME からの相対で書き、ユーザ名
 ;; (/home/<user>) をモデルファイルに固定しない。collada2eus.l / urdf2eus.l /
 ;; vrml2eus.l / mujoco2eus.l の書き出しもこれを使う。
-(defun dump-euscollada-robot-load-form (strm &optional (file *euscollada-robot-lisp-file*))
+(defun dump-euscollada-robot-load-form-org (strm &optional (file *euscollada-robot-lisp-file*))
   (let* ((f (namestring file))
          (home (unix:getenv "HOME")))
     (if (and home (> (length f) (1+ (length home)))
@@ -46,7 +46,8 @@
         (format strm "(load (concatenate string (unix:getenv \"HOME\") ~S))~%~%"
                 (subseq f (length home)))
       (format strm "(load ~S)~%~%" f))))
-
+(defun dump-euscollada-robot-load-form (strm)
+  (format strm "(require :euscollada-robot-base)~%~%"))
 
 ;; ---- 汎用EusLispリテラル書き出し ----
 ;; float-vector/integer-vector/matrix/keyword/list等を、そのまま読み込める
