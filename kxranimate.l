@@ -62,6 +62,16 @@
        ))
 
 (setq *kxr-robot-names* *kxr-all-robot-names*)
+(setq *kxrl2s-robot-names*
+      '(
+        "kxrl2s-40x50"
+        "kxrl2s-40x80"
+        "kxrl2s-50x60"
+        "kxrl2s-50x80"
+        "kxrl2s-60x80"
+        "kxrl2s-70x100"
+        ))
+
 (setq *khr-robot-names*
       '(
 	"khr3" "khranzaifly" "khranzaifly5" "khrh2ganzaiflys"
@@ -77,9 +87,13 @@
 (defun make-robot (name) (funcall (read-from-string name)))
 (defvar *kxr-sample-robots*)
 (defun kxr-sample-robots (&key (model :auto)
-			       generate
-			       (sample 1.0) &aux r)
+			    generate
+                            kxrl2s
+			    (sample 1.0) &aux r)
   (setq *kxr-sample-robot-names* (n-sample *kxr-all-robot-names* sample))
+  (when kxrl2s 
+    (setq *kxr-sample-robot-names* (append *kxr-sample-robot-names* 
+                                           *kxrl2s-robot-names*)))
   (setq *kxr-sample-robots* nil)
   (dolist (name *kxr-sample-robot-names*)
     (cond
