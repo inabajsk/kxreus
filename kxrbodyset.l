@@ -201,7 +201,7 @@
       (push h blist))
     ;; module: 軸 (horn) と joint-base の間にねじ込みモジュール (kxrlinks.l)
     (when module
-      (setq blist (append blist (list (kxr-insert-module-under bod module)))))
+      (setq blist (append blist (kxr-insert-module-under bod module))))
     (kxr-bodyset-create blist c)))
 
 (defun kxr-arm-chain-base-bodyset (&optional (low 20) (high 26))

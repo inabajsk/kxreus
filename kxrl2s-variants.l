@@ -34,7 +34,7 @@
 
 (defun make-kxrl2s-variant (name)
   "rcb4robotconfig.l の設定 name (kxrl2s-<幅>x<長さ>) のロボットモデルを返す。"
-  (unless (assoc name *kxrl2s-sole-variants* :test #'string=)
+  (unless (or (string= name "kxrl2s") (assoc name *kxrl2s-sole-variants* :test #'string=))
     (error "unknown kxrl2s variant ~A" name))
   (make-kxr-robot name :model nil :viewer nil :ri nil))
 

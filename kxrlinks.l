@@ -2044,7 +2044,7 @@
       (push h blist))
     ;; module: horn (軸) と joint-base の間にねじ込みモジュール (先の部品が離れる)
     (when module
-      (setq blist (append blist (list (kxr-insert-module-under b module)))))
+      (setq blist (append blist (kxr-insert-module-under b module))))
     (setq bs (kxr-bodyset-create blist c))
     (dolist (al apply-list) (send* bs al))
     (kxr-link-create bs :joint-coord c)))
@@ -2541,8 +2541,14 @@
 ;; kxrl2s では肩ピッチ軸と腕の joint-base の間, 手首とグリッパの間,
 ;; 胴体内の脚ヨー軸と脚の joint-base の間 (:joint-module), 足首と足平の間
 ;; (:sole-module) に入る。
-(defun kxr-screw-module (&optional (r 22) (h 10) (name "screw-module"))
-  (let ((b (make-cylinder r h :segments 12)))
+;; 形: 半径 r 厚さ h の 12 角柱の中央に, 半径 core-r 厚さ core-h の円柱が通った形
+;; (円柱は 12 角柱の両面から (core-h - h)/2 ずつ出る)。下端 z=0 が joint-base に付く側。
+(defun kxr-screw-module (&optional (r 22) (h 10) (name "screw-module") &key (core-r 17) (core-h 13))
+  (let ((c (make-cylinder r h :segments 12))
+        (core (make-cylinder core-r core-h :segments 12))
+        b)
+    (send c :translate (float-vector 0 0 (/ (- core-h h) 2.0)) :world)
+    (setq b (body+ c core))
     (send b :set-color :gray30)
     (kxr-make-kxr-body name b b nil)))
 (defun kxr-sole-module (&optional (r 22) (h 10)) (kxr-screw-module r h))
@@ -2552,16 +2558,22 @@
   (cond ((consp module) (apply #'kxr-screw-module module))
         (module (kxr-screw-module))))
 
-;; 軸側 (horn, z が小さい側) と部品 b の間にモジュールを挟む: b (と b に assoc
-;; された部品・座標) を z 方向にモジュールの長さだけ離し, 空いた所にモジュールを
-;; 置いて返す。
+;; 軸側 (horn, z が小さい側) と部品 b の間にスクリューモジュールを挟む。
+;; モジュールは 12 角柱 (中央に円柱が通る) と joint-base 1 つでできていて,
+;; joint-base が軸側 (肩ピッチ軸, 脚の付け根のヨー軸, 手首のロール軸) を向く:
+;; 軸 -> joint-base -> 12 角柱 -> b。
+;; b (と b に assoc された部品・座標) を z 方向に (joint-base + 円柱) だけ離し,
+;; 空いた所に joint-base と円柱を置いて, その 2 つのリストを返す。
 (defun kxr-insert-module-under (b module)
   (let* ((m (kxr-module-body module))
+         (jb (kxr-joint-base))
          (z0 (send b :min-z-pos))
-         (h (elt (send (send m :box) :diagonal) 2)))
-    (send b :translate (float-vector 0 0 h) :world)
-    (send m :translate (float-vector 0 0 z0) :world)
-    m))
+         (h (elt (send (send m :box) :diagonal) 2))
+         (hj (elt (send (send jb :box) :diagonal) 2)))
+    (send b :translate (float-vector 0 0 (+ hj h)) :world)
+    (send jb :bottom-to-z-pos z0)
+    (send m :translate (float-vector 0 0 (+ z0 hj)) :world)
+    (list jb m)))
 
 ;; sole-module: 足首と足平の間に挟むねじ込み脱着モジュール。t なら半径 22 長さ 10 mm,
 ;; (r h) で寸法指定。モジュールと足平の間は joint-base でつなぐ
