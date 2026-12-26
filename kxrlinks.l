@@ -2533,10 +2533,20 @@
     (kxr-make-kxr-body (format nil "sole-~Ax~A~A" (round yw) (round xw) (if left-mirror "l" ""))
                        b b nil)))
 
+(defun kxr-sole-module (&optional (r 22) (h 10) (name "sole-module"))
+  "足平のねじ込み脱着モジュール (半径 r, 長さ h の円柱, 下端 z=0)."
+  (let ((b (kxr-make-cylinder r h)))
+    (send b :set-color :gray30)
+    (kxr-make-kxr-body name b b nil)))
+
+;; sole-module: 足首と足平の間に挟むねじ込み脱着モジュール。t なら半径 22 長さ 10 mm,
+;; (r h) で寸法指定。モジュールと足平の間は joint-base でつなぐ
+;; (足首 -> モジュール -> joint-base -> 足平)。kxrsoles.l の足平 (:sole (:small ...),
+;; kxrl2s-<幅>x<長さ>) では既定で入る。
 (defun kxr-foot-link (&key (len 28) (l/r :lleg) (sole t) ankle-sensor sole-sensor (arm t) (flip t)
-			foot-flip)
+			foot-flip (sole-module (and (consp sole) (eq (car sole) :small))))
   (let* (b0 b1 pos-up pos-bottom sole-body
-	    s blist l (c (make-cascoords)))
+	    s blist l (c (make-cascoords)) top)
     (cond
       ((or arm ankle-sensor)
        (setq b0 (kxr-arm-base-bodyset len))
@@ -2553,6 +2563,7 @@
 	 (send b0 :top-to-z-pos)
 	 (setq b0 (kxr-bodyset-create (list b0)))))
     (setq blist (send b0 :bodies))
+    (setq top b0) ;; 足平を下に付ける相手 (いちばん下の部品)
     ;;
     (cond
       ((eq-memq sole-sensor (list t l/r))
@@ -2563,6 +2574,19 @@
       ((eq-memq sole (list t l/r))
        (setq sole-body (kxr-sole))))
     (setq b1 (copy-object sole-body))
+    (when (and b1 sole-module)
+      ;; 足首の下にモジュール, その下に joint-base を積む
+      (let ((m (if (consp sole-module) (apply #'kxr-sole-module sole-module) (kxr-sole-module)))
+            (jb (kxr-joint-base)))
+        (send top :bottom-to-z)
+        (send m :top-to-z-pos)
+        (send m :assoc top)
+        (push m blist)
+        (send m :bottom-to-z-pos)
+        (send jb :top-to-z-pos)
+        (send jb :assoc m)
+        (push jb blist)
+        (setq top jb)))
     (cond
       (b1
        (unless (send b1 :name) (send b1 :put :name "sole"))
@@ -2570,9 +2594,9 @@
        (if (kxr-left-limb? l/r)
 	   (send b1 :rotate pi/2 :-z :world)
 	   (send b1 :rotate pi/2 :z :world))
-       (send b0 :bottom-to-z)
+       (send top :bottom-to-z)
        (send b1 :top-to-z-pos)
-       (send b1 :assoc b0)
+       (send b1 :assoc top)
        (send b1 :bottom-to-z-pos)
        (push b1 blist)
        )
