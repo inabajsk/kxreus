@@ -42,7 +42,7 @@
   (save-sole 100 70 8.0 3.0 3.0 3.0 18)
   )
 
-(defun save-10cm-soles nil
+(defun save-10cm-soles-old nil
   (save-sole 100 60 8.0 3.0 3.0 3.0 18)
   (save-sole 100 70 8.0 3.0 3.0 3.0 18)
   )
