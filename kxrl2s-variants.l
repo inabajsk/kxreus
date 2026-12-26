@@ -90,7 +90,7 @@
     (send r :name name)
     r))
 
-(defun kxrl2s-variant-urdf (name &key (root "/home/inaba/kxreus/urdfs"))
+(defun kxrl2s-variant-urdf (name &key (root (concatenate string (unix:getenv "HOME") "/kxreus/urdfs")))
   "urdfs/<name>/urdf/<name>.urdf と meshes/*.stl を書き出す
  (標準 kxrl2s の urdfs/kxrl2s と同じ名前付け: リンク名の _2 を外す)。"
   (require :eus2urdf "~/kxreus/eus2urdf.l")

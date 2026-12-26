@@ -1132,7 +1132,7 @@
 (defparameter *rubikcube-loaded* nil)
 (defun ensure-rubikcube-loaded ()
   (unless *rubikcube-loaded*
-    (load "/home/inaba/rcb4eus/rubikcube.l")
+    (load (concatenate string (unix:getenv "HOME") "/rcb4eus/rubikcube.l"))
     (setq *rubikcube-loaded* t)))
 
 ;; irtviewer表示用に使い回す、永続的なrubik-cubeインスタンス。

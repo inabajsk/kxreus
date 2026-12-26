@@ -4,7 +4,7 @@
 ;; do not edit by hand; regenerate with
 ;;   (native-robot-to-collada-file "kxrl2s-60x80")
 
-(load "/home/inaba/kxreus/euscollada-robot-base.l")
+(load (concatenate string (unix:getenv "HOME") "/kxreus/euscollada-robot-base.l"))
 
 (defun kxrl2s-60x80 () (instance kxrl2s-60x80-robot :init))
 
