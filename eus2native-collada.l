@@ -34,6 +34,20 @@
 
 (provide :eus2native-collada)
 
+;; models/*.l の先頭に書く euscollada-robot-base.l の load 式。
+;; ホームディレクトリの下にあれば $HOME からの相対で書き、ユーザ名
+;; (/home/<user>) をモデルファイルに固定しない。collada2eus.l / urdf2eus.l /
+;; vrml2eus.l / mujoco2eus.l の書き出しもこれを使う。
+(defun dump-euscollada-robot-load-form (strm &optional (file *euscollada-robot-lisp-file*))
+  (let* ((f (namestring file))
+         (home (unix:getenv "HOME")))
+    (if (and home (> (length f) (1+ (length home)))
+             (string= (concatenate string home "/") (subseq f 0 (1+ (length home)))))
+        (format strm "(load (concatenate string (unix:getenv \"HOME\") ~S))~%~%"
+                (subseq f (length home)))
+      (format strm "(load ~S)~%~%" f))))
+
+
 ;; ---- 汎用EusLispリテラル書き出し ----
 ;; float-vector/integer-vector/matrix/keyword/list等を、そのまま読み込める
 ;; EusLispソース断片としてstrmへ書き出す。matrixだけは#m(...)のような
@@ -539,14 +553,7 @@
       (format strm ";; (no export-collada/collada2eus binaries involved).~%")
       (format strm ";; do not edit by hand; regenerate with~%")
       (format strm ";;   (native-robot-to-collada-file ~S)~%~%" name-str)
-      ;; ホームディレクトリの下なら $HOME からの相対で書く (ユーザ名を固定しない)
-      (let* ((f (namestring *euscollada-robot-lisp-file*))
-             (home (unix:getenv "HOME")))
-        (if (and home (> (length f) (1+ (length home)))
-                 (string= (concatenate string home "/") (subseq f 0 (1+ (length home)))))
-            (format strm "(load (concatenate string (unix:getenv \"HOME\") ~S))~%~%"
-                    (subseq f (length home)))
-          (format strm "(load ~S)~%~%" f)))
+      (dump-euscollada-robot-load-form strm)
       (format strm "(defun ~A () (instance ~A :init))~%~%" name-str classname)
       (format strm "(defclass ~A~%" classname)
       (format strm "  :super euscollada-robot~%")
