@@ -3,6 +3,10 @@
 ;;;
 ;;;   kxrl2s-60x80   : (kxr-small-sole 80 60 8.0 3.0 3.0 2.5 18)  幅60 x 長さ80 x 厚さ8 mm
 ;;;   kxrl2s-70x100  : (kxr-small-sole 100 70 8.0 3.0 3.0 3.0 18) 幅70 x 長さ100 x 厚さ8 mm
+;;;   kxrl2s-50x80   : (kxr-small-sole 80 50 8.0 3.0 3.0 2.0 16)  幅50 x 長さ80 x 厚さ8 mm
+;;;   kxrl2s-40x80   : (kxr-small-sole 80 40 7.0 2.0 3.0 2.0 10)  幅40 x 長さ80 x 厚さ7 mm
+;;;   kxrl2s-50x60   : (kxr-small-sole 60 50 6.0 2.5 2.5 3.0 8)   幅50 x 長さ60 x 厚さ6 mm
+;;;   kxrl2s-40x50   : (kxr-small-sole 50 40 6.0 2.5 2.5 3.0 7 20) 幅40 x 長さ50 x 厚さ6 mm (かかと 20 mm)
 ;;;   (標準の kxrl2s は KXR 純正足平 (kxr-sole) 約 67 x 107 x 10 mm)
 ;;;
 ;;; 使い方 (~/kxreus で):
@@ -32,7 +36,14 @@
 ;; name -> kxr-small-sole の引数 (xw yw zw tx ty tz r)
 (defparameter *kxrl2s-variants*
   '(("kxrl2s-60x80"  80 60 8.0 3.0 3.0 2.5 18)
-    ("kxrl2s-70x100" 100 70 8.0 3.0 3.0 3.0 18)))
+    ("kxrl2s-70x100" 100 70 8.0 3.0 3.0 3.0 18)
+    ;; save-soles の 80x50 / 80x40
+    ("kxrl2s-50x80"  80 50 8.0 3.0 3.0 2.0 16)
+    ("kxrl2s-40x80"  80 40 7.0 2.0 3.0 2.0 10)
+    ;; save-quad-soles の 60x50 (4 脚用の inside ±23 は付けず、他と同じ中心合わせ)
+    ("kxrl2s-50x60"  60 50 6.0 2.5 2.5 3.0 8)
+    ;; save-quad-soles のコメント行の 50x40 (かかとから足首まで 20 mm)
+    ("kxrl2s-40x50"  50 40 6.0 2.5 2.5 3.0 7 20)))
 
 (defun kxrl2s-variant-sole (name)
   (let* ((args (cdr (assoc name *kxrl2s-variants* :test #'string=)))
