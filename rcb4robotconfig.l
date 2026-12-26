@@ -12311,7 +12311,7 @@ nil
     ("kxrl2s-50x80"  80 50 8.0 3.0 3.0 2.0 16)
     ("kxrl2s-40x80"  80 40 7.0 2.0 3.0 2.0 10)
     ("kxrl2s-50x60"  60 50 6.0 2.5 2.5 3.0 8 25) ;; 足首より前へ 5 mm
-    ("kxrl2s-40x50"  50 40 6.0 2.5 2.5 3.0 7)))
+    ("kxrl2s-40x50"  50 40 6.0 2.5 2.5 3.0 7 20))) ;; 足首より前へ 5 mm
 
 (let ((base (assoc "kxrl2s" *kxr-body-config-alist*
                    :test #'(lambda (a b) (if (listp b) (member a b :test #'equal) (equal a b))))))
