@@ -925,3 +925,19 @@
       (setq bod (body- bod cylh))
       )
     bod))
+
+(defun test-soles  nil
+  (dolist (n (list "40x50" "50x60" "50x80" "40x80" "60x80" "70x100"))
+    (load (format nil "models/kxrl2s-~A" n))
+    (objects (list (apply (read-from-string (format nil "kxrl2s-~A" n)) nil)))
+    (do-until-key
+        (x::window-main-one)
+      )
+    )
+  )
+
+(defun gen-kxrl2s-robots  nil
+  (dolist (n (list "40x50" "50x60" "50x80" "40x80" "60x80" "70x100"))
+    (kxr-make-robot (format nil "kxrl2s-~A" n) :viewer nil)
+    )
+  )
