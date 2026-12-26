@@ -5,8 +5,8 @@
 ;;;   kxrl2s-70x100  : (kxr-small-sole 100 70 8.0 3.0 3.0 3.0 18) 幅70 x 長さ100 x 厚さ8 mm
 ;;;   kxrl2s-50x80   : (kxr-small-sole 80 50 8.0 3.0 3.0 2.0 16)  幅50 x 長さ80 x 厚さ8 mm
 ;;;   kxrl2s-40x80   : (kxr-small-sole 80 40 7.0 2.0 3.0 2.0 10)  幅40 x 長さ80 x 厚さ7 mm
-;;;   kxrl2s-50x60   : (kxr-small-sole 60 50 6.0 2.5 2.5 3.0 8)   幅50 x 長さ60 x 厚さ6 mm
-;;;   kxrl2s-40x50   : (kxr-small-sole 50 40 6.0 2.5 2.5 3.0 7 20) 幅40 x 長さ50 x 厚さ6 mm (かかと 20 mm)
+;;;   kxrl2s-50x60   : (kxr-small-sole 60 50 6.0 2.5 2.5 3.0 8 25) 幅50 x 長さ60 x 厚さ6 mm (足首より前へ 5 mm)
+;;;   kxrl2s-40x50   : (kxr-small-sole 50 40 6.0 2.5 2.5 3.0 7)   幅40 x 長さ50 x 厚さ6 mm
 ;;;   (標準の kxrl2s は KXR 純正足平 (kxr-sole) 約 67 x 107 x 10 mm)
 ;;;
 ;;; 使い方 (~/kxreus で):
@@ -40,33 +40,53 @@
     ;; save-soles の 80x50 / 80x40
     ("kxrl2s-50x80"  80 50 8.0 3.0 3.0 2.0 16)
     ("kxrl2s-40x80"  80 40 7.0 2.0 3.0 2.0 10)
-    ;; save-quad-soles の 60x50 (4 脚用の inside ±23 は付けず、他と同じ中心合わせ)
-    ("kxrl2s-50x60"  60 50 6.0 2.5 2.5 3.0 8)
-    ;; save-quad-soles のコメント行の 50x40 (かかとから足首まで 20 mm)
-    ("kxrl2s-40x50"  50 40 6.0 2.5 2.5 3.0 7 20)))
+    ;; save-quad-soles の 60x50 (4 脚用の inside ±23 は付けない)。かかとから足首まで 25 mm:
+    ;; 足平は足首より前に 5 mm ずれる (実物どおり)
+    ("kxrl2s-50x60"  60 50 6.0 2.5 2.5 3.0 8 25)
+    ;; save-quad-soles のコメント行の 50x40 (前後対称に中心合わせ)
+    ("kxrl2s-40x50"  50 40 6.0 2.5 2.5 3.0 7)))
+
+;; kxr-foot-link は左右の足平を鉛直軸まわりに -90 度 / +90 度回して付けるので、
+;; 左右の足で足平の前後が反転する。かかと位置 (heel) を指定した前後非対称な足平は、
+;; 左足では heel を (長さ - heel) にして、両足とも同じ側にずれるようにする。
+(defvar *kxrl2s-variant-limb* nil)
 
 (defun kxrl2s-variant-sole (name)
-  (let* ((args (cdr (assoc name *kxrl2s-variants* :test #'string=)))
-         (zw (elt args 2))
-         (b (apply #'kxr-small-sole args)))
+  (let* ((args (copy-list (cdr (assoc name *kxrl2s-variants* :test #'string=))))
+         (left-mirror (and (>= (length args) 8) (eq *kxrl2s-variant-limb* :lleg)))
+         zw b)
     (unless args (error "unknown kxrl2s variant ~A" name))
+    (when left-mirror
+      (setf (elt args 7) (- (elt args 0) (elt args 7))))
+    (setq zw (elt args 2)
+          b (apply #'kxr-small-sole args))
     ;; small-sole 座標 -> kxr-sole 座標 (列 = e_xs,e_ys,e_zs の行き先 = e_yk,e_zk,e_xk)
     (send b :transform
           (make-coords :pos (float-vector (/ zw 2.0) 0 0)
                        :rot (make-matrix 3 3 '((0 0 1) (1 0 0) (0 1 0))))
           :world)
     (send b :set-color :gray20)
-    (kxr-make-kxr-body (format nil "sole-~A" (subseq name 7)) b b nil)))
+    ;; 表示用メッシュは glbodies/<名前>.gv にキャッシュされるので、形の違う左足は別名にする。
+    ;; 足平の引数を変えたときは glbodies/sole-<寸法>*.gv を消してから作り直すこと
+    (kxr-make-kxr-body (format nil "sole-~A~A" (subseq name 7) (if left-mirror "l" "")) b b nil)))
 
 (defun make-kxrl2s-variant (name &key (base "kxrl2s"))
   "kxrl2s を生成し、足平だけ name の足平にしたロボットモデルを返す。"
-  (let ((orig (symbol-function 'kxr-sole)) r)
+  (let ((orig (symbol-function 'kxr-sole))
+        (orig-foot (symbol-function 'kxr-foot-link)) r)
     (unwind-protect
         (progn
           (setf (symbol-function 'kxr-sole)
                 #'(lambda () (kxrl2s-variant-sole name)))
+          ;; どちらの足の足平を作っているかを kxrl2s-variant-sole に伝える
+          (setf (symbol-function 'kxr-foot-link)
+                #'(lambda (&rest args)
+                    (let ((*kxrl2s-variant-limb*
+                           (if (kxr-left-limb? (or (cadr (member :l/r args)) :lleg)) :lleg :rleg)))
+                      (apply orig-foot args))))
           (setq r (make-kxr-robot base :model nil :viewer nil :ri nil)))
-      (setf (symbol-function 'kxr-sole) orig))
+      (setf (symbol-function 'kxr-sole) orig)
+      (setf (symbol-function 'kxr-foot-link) orig-foot))
     (send r :name name)
     r))
 
