@@ -2507,6 +2507,32 @@
     (send l :name mag-type)
     l))
 
+;; ロボット設定の :sole (:small xw yw zw tx ty tz r [heel]) から足平ボディを作る。
+;; kxrsoles.l の kxr-small-sole (長さ x, 幅 y, 厚さ z) を、kxr-sole と同じ座標系
+;; (厚さ方向 +x で x=0 が接地面, 長さ y, 幅 z で +z が外側) に合わせて返す。
+;; kxr-foot-link は左右の足平を鉛直軸まわりに -90 / +90 度回して付けるので、
+;; heel (かかとから足首までの長さ) を指定した前後非対称な足平は、左足では
+;; heel を (長さ - heel) にして両足で同じ向きにずらす。表示用メッシュは
+;; glbodies/<名前>.gv にキャッシュされるので、左足のその足平は別名にする
+;; (足平の寸法を変えたら glbodies/sole-<幅>x<長さ>*.gv を消してから作り直す)。
+(defun kxr-small-sole-foot (args l/r)
+  (unless (fboundp 'kxr-small-sole) (load (rcb4eus-file "kxrsoles.l")))
+  (let* ((args (copy-list args))
+         (left-mirror (and (>= (length args) 8) (kxr-left-limb? l/r)))
+         (xw (elt args 0)) (yw (elt args 1)) (zw (elt args 2))
+         b)
+    (when left-mirror
+      (setf (elt args 7) (- xw (elt args 7))))
+    (setq b (apply #'kxr-small-sole args))
+    ;; small-sole 座標 -> kxr-sole 座標 (x_s->y_k, y_s->z_k, z_s->x_k)
+    (send b :transform
+          (make-coords :pos (float-vector (/ zw 2.0) 0 0)
+                       :rot (make-matrix 3 3 '((0 0 1) (1 0 0) (0 1 0))))
+          :world)
+    (send b :set-color :gray20)
+    (kxr-make-kxr-body (format nil "sole-~Ax~A~A" (round yw) (round xw) (if left-mirror "l" ""))
+                       b b nil)))
+
 (defun kxr-foot-link (&key (len 28) (l/r :lleg) (sole t) ankle-sensor sole-sensor (arm t) (flip t)
 			foot-flip)
   (let* (b0 b1 pos-up pos-bottom sole-body
@@ -2531,6 +2557,9 @@
     (cond
       ((eq-memq sole-sensor (list t l/r))
        (setq sole-body (kxr-sensor-sole)))
+      ((and (consp sole) (eq (car sole) :small))
+       ;; :sole (:small xw yw zw tx ty tz r [heel]) -- kxrsoles.l の kxr-small-sole
+       (setq sole-body (kxr-small-sole-foot (cdr sole) l/r)))
       ((eq-memq sole (list t l/r))
        (setq sole-body (kxr-sole))))
     (setq b1 (copy-object sole-body))

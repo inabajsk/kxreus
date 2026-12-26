@@ -12302,6 +12302,26 @@ nil
     )
   ) ;; end of (defparameter *kxr-body-config-alist* ..)
 
+;; kxrl2s の足平違い (2026.12): "kxrl2s" と同じ構成で、:sole だけを kxrsoles.l の
+;; kxr-small-sole の足平にしたもの。:sole (:small 長さ 幅 厚さ tx ty tz r [heel])
+;; (kxrlinks.l の kxr-small-sole-foot)。名前は kxrl2s-<幅>x<長さ> (mm)。
+(defparameter *kxrl2s-sole-variants*
+  '(("kxrl2s-60x80"  80 60 8.0 3.0 3.0 2.5 18)
+    ("kxrl2s-70x100" 100 70 8.0 3.0 3.0 3.0 18)
+    ("kxrl2s-50x80"  80 50 8.0 3.0 3.0 2.0 16)
+    ("kxrl2s-40x80"  80 40 7.0 2.0 3.0 2.0 10)
+    ("kxrl2s-50x60"  60 50 6.0 2.5 2.5 3.0 8 25) ;; 足首より前へ 5 mm
+    ("kxrl2s-40x50"  50 40 6.0 2.5 2.5 3.0 7)))
+
+(let ((base (assoc "kxrl2s" *kxr-body-config-alist*
+                   :test #'(lambda (a b) (if (listp b) (member a b :test #'equal) (equal a b))))))
+  (dolist (v *kxrl2s-sole-variants*)
+    (let ((params (copy-list (cadr base))))
+      (setf (cadr (member :sole params)) (cons :small (cdr v)))
+      (setq *kxr-body-config-alist*
+            (append *kxr-body-config-alist*
+                    (list (append (list (list (car v)) params) (cddr base))))))))
+
 (defun config-type? (x type)
   (let* ((mparam (cadr x))
 	 (alist (plist-to-alist mparam))
