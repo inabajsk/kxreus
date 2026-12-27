@@ -87,6 +87,7 @@
 ;;	       "mnist.l"
 	       "rcb4file.l"
 	       "kxrdyna.l"
+	       "kxr-collision-view.l"
 	       "kxranimate.l"
 	       "kxr-body-minus-holes.l"
 	       "kxr-stl-cache.l"

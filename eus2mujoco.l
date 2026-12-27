@@ -198,7 +198,8 @@
     (dolist (l links) (dump-link-mesh-stl l mesh-dir))
     (setq *mjcf-collision-count*
           (if *mjcf-train-style*
-              (mapcar #'(lambda (l) (cons (eus-name-string l) (dump-link-collision-stls l mesh-dir))) links)))
+              (mapcar #'(lambda (l sl) (cons (eus-name-string l) (dump-link-collision-stls l mesh-dir sl)))
+                      links (collision-source-links robot))))
     (with-open-file (strm outfile :direction :output :if-exists :supersede)
      (if *mjcf-train-style*
       (progn

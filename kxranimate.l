@@ -8,6 +8,7 @@
 (require :eus2wrl)
 (require :eus2mjcf)
 (require :load-robot)
+(require :kxr-collision-view)  ;; (kxr-collision-view :link / :part / :visual) 当たり判定の凸包の表示
 
 (defun bvh-load nil
   (load (format nil "~A/bvh/sfu-demo.l" *rcb4eus-dir*)))
