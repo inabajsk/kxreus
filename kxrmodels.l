@@ -1249,10 +1249,10 @@
 	 (setq m5 (m5stackFIRE-bodyset)))
 	((:m5gray)
 	 (setq m5 (m5stackGRAY-bodyset)))
-	((:m5stickc)
-	 (setq m5 (m5stickc-bodyset)))
-	((:m5atom :m5atoms3)
-	 (setq m5 (m5atom-s3-bodyset)))
+	((:m5stickc) ;; cases/m5stickc.l のベースに固定した M5StickC
+	 (setq m5 (m5stickc-base-bodyset)))
+	((:m5atom :m5atoms3) ;; cases/atoms3-holder.l の atoms3-base に入れた AtomS3
+	 (setq m5 (m5atoms3-base-bodyset)))
 	((:m5atomecho)
 	 (setq m5 (m5atom-echo-bodyset)))
 	)

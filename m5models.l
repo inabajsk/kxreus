@@ -1318,6 +1318,86 @@
     (setq l (kxr-bodyset-create (list b bb) j holes))    
     l))
 
+;; バックパック用: cases/m5stickc.l の m5stickc-base (ケーブルを出すベース) に M5StickC を固定したもの。
+;;   ベースの底面中央の connect0 を背中の uph1 に合わせる。M5StickC は背面を下・画面を上にしてベースに寝かせ、
+;;   ピンヘッダのある上端をベースの盛り上がった段の面にそろえる (ケーブルは段の中を通して出す)。
+(defun m5stickc-base-bodyset nil
+  (require :cases/m5stickc)
+  (let* ((c0 (let ((*coplanar-threshold* *coplanar-threshold*)   ;; m5stickc-base がしきい値を setq するので
+		   (*contact-threshold* *contact-threshold*)     ;; 呼んでいる間だけにとどめる
+		   (*parallel-threshold* *parallel-threshold*))
+	       (m5stickc-base)))
+	 (base (kxr-make-kxr-body "m5stickc-base" c0 c0 nil))
+	 (m (M5stickC-bodyset))
+	 (b (find "m5stickc" (send m :bodies) :key #'(lambda (x) (send x :name)) :test #'equal))
+	 (bb (find "m5stickc-b" (send m :bodies) :key #'(lambda (x) (send x :name)) :test #'equal))
+	 (j (make-cascoords)) bx)
+    (send m :dissoc b)
+    (send m :dissoc bb)
+    (send b :assoc bb) ;; 液晶 (m5stickc-b) も本体といっしょに動かす
+    ;; 立てた M5StickC (背面 -x・Grove 側が下) を寝かせて画面を上に、Grove 側を -x (溝の側) へ
+    (send b :rotate -pi/2 :y :world)
+    (send b :rotate pi :z :world)
+    (send b :worldcoords)
+    (setq bx (make-bounding-box (flatten (send-all (list b bb) :vertices))))
+    ;; 背面を板の上面 (z=0) に、幅は中央に。ピンヘッダのある上端を、ベースの盛り上がった段 (x=17..25) の
+    ;; 内側の面 (x=17) にそろえる。ピンにつないだケーブルは段の中を通す
+    (send b :translate (float-vector (- 17 (elt (send bx :maxpoint) 0))
+				     (* -0.5 (+ (elt (send bx :minpoint) 1) (elt (send bx :maxpoint) 1)))
+				     (- (elt (send bx :minpoint) 2)))
+	  :world)
+    (send base :put :weight (* 0.00124 (send c0 :volume))) ;; PLA 1.24 g/cm3、中まで詰まっているとして
+    (send base :set-color #f(0.3 0.3 0.32))
+    ;; ベースの前後: ベースだけを取り付け点 (底面中央) まわりに 180 度回す (M5StickC はそのまま)
+    (send base :rotate pi :z :world)
+    (send base :assoc b)
+    (kxr-bodyset-create (list base b bb) j
+			;; ベースの留め穴 (x = -21 と 0) がバックパックの 4 つの留め穴にそろう位置: 中央から 1 穴 (10.5 mm) 後ろ
+			(list (list "connect0" (float-vector -10.5 0 -4) :-z 3 8)))))
+
+;; バックパック用: cases/atoms3-holder.l の atoms3-base (深さ 7 mm) のくぼみに AtomS3 を入れたもの。
+;;   ベースの底面中央 (4 つの留め穴 ±10.5 mm の中心) の connect0 を背中の uph1 に合わせると、
+;;   ベースの留め穴がバックパックの 4 つの留め穴にそろう。AtomS3 の USB-C 側はバックパックの蝶番の側へ向ける。
+(defun m5atoms3-base-bodyset (&optional (depth 7))
+  (require :cases/atoms3-holder)
+  (let* ((c0 (let ((*coplanar-threshold* *coplanar-threshold*)   ;; atoms3-base がしきい値を setq するので
+		   (*contact-threshold* *contact-threshold*)     ;; 呼んでいる間だけにとどめる
+		   (*parallel-threshold* *parallel-threshold*))
+	       (atoms3-base depth)))
+	 (wz (+ 4 depth))
+	 ;; くぼみの底 (上面から depth) に AtomS3 の背面を合わせる点
+	 (base (kxr-make-kxr-body "atoms3-base" c0 c0
+				  (list (list "s3seat" (float-vector 0 0 (- (/ wz 2.0) depth)) :-z 3 8))))
+	 (s3 (m5atom-s3-bodyset))
+	 (cams (send s3 :get :cameras))
+	 (bl (send s3 :bodies))
+	 (j (make-cascoords)))
+    (send s3 :move-named-coords "connect0" base "s3seat")
+    (send s3 :worldcoords)
+    (dolist (b bl) (send s3 :dissoc b) (send base :assoc b))
+    (dolist (c cams) (send s3 :dissoc c) (send base :assoc c))
+    ;; USB-C などのケーブルを出す側を、バックパックの蝶番の側 (ケーブルを通す穴がある側) へ向ける:
+    ;; ベースと AtomS3 をいっしょに取り付け点 (底面中央) まわりに 180 度回す
+    (send base :rotate pi :z :world)
+    ;; AtomS3 の本体 (m5atom-s3-b) を、USB-C の側 (-x) の壁をくぼみの壁の内側に、背面をくぼみの底にそろえる
+    ;; (部品は全体が少し拡大されているので、ベースの大きさから倍率 k を求めて寸法に掛ける)
+    (send base :worldcoords)
+    (send-all bl :worldcoords) ;; 回転後の頂点で測る
+    (let* ((k (/ (elt (send (make-bounding-box (send base :vertices)) :maxpoint) 0) 13.5))
+	   (body (find "m5atom-s3-b" bl :key #'(lambda (x) (send x :name)) :test #'equal))
+	   (sb (make-bounding-box (send body :vertices)))
+	   (d (float-vector (- (* k -12.05) (elt (send sb :minpoint) 0))
+			    0
+			    (- (* k (- (/ wz 2.0) depth)) (elt (send sb :minpoint) 2)))))
+      (dolist (b bl) (send b :translate d :world))
+      (dolist (c cams) (send c :translate d :world)))
+    (send base :put :weight (* 0.00124 (send c0 :volume))) ;; PLA 1.24 g/cm3、中まで詰まっているとして
+    (send base :set-color #f(0.3 0.3 0.32))
+    (let ((l (kxr-bodyset-create (cons base bl) j
+				 (list (list "connect0" (float-vector 0 0 (/ wz -2.0)) :-z 3 8)))))
+      (send l :put :cameras cams)
+      l)))
+
 (defun M5stackFIRE-bodyset nil
   (let ((bf (make-fillet-cube 54 54 13 3))
 	(bf- (make-fillet-cube 52 52 13 3))
