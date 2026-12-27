@@ -1636,7 +1636,7 @@
      (:pry-cross
       (send self :push-joint l/r 0 :y -180 180 :parent-link (send self :torso-top-link) :parent-name parent-name
 	    :child-link (kxr-arm-base-link :from :y :to :x :l/r l/r :len 28 :sensor shoulder-p-sensor :horn horn
-					   :module joint-module))
+					   :module (kxr-joint-module-at joint-module :shoulder)))
       (send self :push-joint l/r 0 :x -110 110 :child-link ;;(kxr-shoulder-cross-p-link :l/r l/r))
 	    (kxr-cross-servo-link
 	     :l/r l/r :sensor shoulder-r-sensor :servo-flip (eq l/r :larm)
@@ -1853,7 +1853,7 @@
 	      (kxr-joint-base-link
 	       :l/r l/r :sensor (or wrist-sensor wrist-y-sensor)
 	       :apply-list `((:rotate ,pi/2 :y :world)(:rotate ,pi :x :world))
-	       :horn t :module joint-module ;; 手首とグリッパの間のモジュール
+	       :horn t :module (kxr-joint-module-at joint-module :wrist) ;; 手首とグリッパの間のモジュール
 	       )))
        (:wcross-pr ;; wide cross-frame in :cross-pr
 	;;(send self :add-link (kxr-arm-base-link :to :y :len 28))
@@ -1866,7 +1866,7 @@
 	      (kxr-joint-base-link
 	       :l/r l/r :sensor (or wrist-sensor wrist-y-sensor)
 	       :apply-list `((:rotate ,pi/2 :y :world)(:rotate ,pi :x :world))
-	       :horn t
+	       :horn t :module (kxr-joint-module-at joint-module :wrist) ;; 手首とグリッパの間のモジュール
 	       )))
        (:cross-rpy ;; semi2023 wrist :cross-pry
 	(send self :push-joint l/r 2 :x -135 135
@@ -2606,7 +2606,7 @@
 	  )
 	 ((not (memq bod '(:backpack :board)))
 	  (send self :push-joint l/r 0 z-axis -90 90 :parent-link body-link :parent-name l/r :child-link 
-		(kxr-arm-base-link :from :-z :to :x :l/r l/r :len 28 :module joint-module))
+		(kxr-arm-base-link :from :-z :to :x :l/r l/r :len 28 :module (kxr-joint-module-at joint-module :leg)))
 	  (cond
 	    ((eq-memq :crotch active-wheel)
 	     (send self :push-joint l/r 0 x-axis -170 170

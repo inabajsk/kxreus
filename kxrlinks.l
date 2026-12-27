@@ -2554,6 +2554,12 @@
 (defun kxr-sole-module (&optional (r 22) (h 10)) (kxr-screw-module r h))
 
 ;; module (t または (r h)) のモジュールを作る。nil なら nil。
+;; :joint-module の値から、場所 place (:shoulder :wrist :leg) にモジュールを付けるかを返す。
+;;   t → 3 か所すべて、(:shoulder :wrist) → 書いた場所だけ、(r h ...) のような数の並び → すべての場所にその寸法で
+;;   kxr-defun が返り値に :create-function-name を putprop するので、t / nil を返す関数にはせずマクロにする
+;;   (nil に属性が付くと、あとの make-prism などが壊れる)
+(defmacro kxr-joint-module-at (jm place)
+  `(let ((m ,jm)) (if (and (consp m) (keywordp (car m))) (if (memq ,place m) t nil) m)))
 (defun kxr-module-body (module)
   (cond ((consp module) (apply #'kxr-screw-module module))
         (module (kxr-screw-module))))
