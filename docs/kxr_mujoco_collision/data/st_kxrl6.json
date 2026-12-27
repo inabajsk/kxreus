@@ -1,0 +1,11 @@
+{
+ "name": "kxrl6-c",
+ "mjcf_collision": 108,
+ "mjcf_visual": 19,
+ "urdf_collision": 108,
+ "bodies": 19,
+ "nmesh": 127,
+ "mass": 1.0912142899999997,
+ "mesh_vert": 2974,
+ "hull_vert": 2036
+}

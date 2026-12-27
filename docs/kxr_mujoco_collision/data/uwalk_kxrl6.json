@@ -1,0 +1,10 @@
+{
+ "name": "kxrl6-c URDF",
+ "frames": 600,
+ "ncoll": 108,
+ "excluded_pairs": 0,
+ "floor_contacts_mean": 3.293333333333315,
+ "self_contact_frames": 0.0,
+ "self_pen_frames": 0.0,
+ "self_pairs": {}
+}

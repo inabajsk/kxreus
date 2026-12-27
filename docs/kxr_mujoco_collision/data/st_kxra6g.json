@@ -1,0 +1,11 @@
+{
+ "name": "kxra6g-s3",
+ "mjcf_collision": 161,
+ "mjcf_visual": 23,
+ "urdf_collision": 161,
+ "bodies": 23,
+ "nmesh": 184,
+ "mass": 1.5308454600000003,
+ "mesh_vert": 8234,
+ "hull_vert": 3078
+}

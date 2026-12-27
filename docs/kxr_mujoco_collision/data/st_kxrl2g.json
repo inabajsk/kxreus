@@ -1,0 +1,11 @@
+{
+ "name": "kxrl2g-s3",
+ "mjcf_collision": 154,
+ "mjcf_visual": 23,
+ "urdf_collision": 154,
+ "bodies": 23,
+ "nmesh": 177,
+ "mass": 1.32497971,
+ "mesh_vert": 4206,
+ "hull_vert": 2934
+}

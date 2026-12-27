@@ -1,0 +1,11 @@
+{
+ "name": "kxrl2s",
+ "mjcf_collision": 192,
+ "mjcf_visual": 31,
+ "urdf_collision": 192,
+ "bodies": 31,
+ "nmesh": 223,
+ "mass": 1.8106951400000002,
+ "mesh_vert": 5590,
+ "hull_vert": 3698
+}

@@ -1,0 +1,11 @@
+{
+ "name": "kxrl2s-40x80",
+ "mjcf_collision": 192,
+ "mjcf_visual": 31,
+ "urdf_collision": 192,
+ "bodies": 31,
+ "nmesh": 223,
+ "mass": 1.77790372,
+ "mesh_vert": 6722,
+ "hull_vert": 3742
+}

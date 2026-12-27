@@ -1,0 +1,11 @@
+{
+ "name": "kxrl4d-c",
+ "mjcf_collision": 150,
+ "mjcf_visual": 20,
+ "urdf_collision": 150,
+ "bodies": 20,
+ "nmesh": 170,
+ "mass": 1.19658761,
+ "mesh_vert": 4016,
+ "hull_vert": 2898
+}
