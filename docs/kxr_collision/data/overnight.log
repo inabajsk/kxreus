@@ -29,3 +29,15 @@
 12-27 21:32 :ina24 waiting for the link-collision jobs to finish
 12-27 21:32 :hatori start
 12-27 21:32 :hatori pb-l2s-50x60 started
+12-27 21:50 :spark1 start
+12-27 21:50 :spark1 pb-l6 started
+12-27 22:28 :hatori pb-l2s-50x60 evaluated
+12-27 22:28 :hatori pb-l2s-50x80 started
+12-27 22:45 :ina24 start
+12-27 22:45 :ina24 pb-l2s started
+12-27 23:23 :hatori pb-l2s-50x80 evaluated
+12-27 23:23 :hatori pb-l4d started
+12-27 23:34 :spark1 pb-l6 evaluated
+12-27 23:34 :spark1 pb-l2s-40x80 started
+12-27 23:48 :spark2 start
+12-27 23:48 :spark2 pb-l2g started
