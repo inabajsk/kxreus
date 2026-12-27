@@ -12370,6 +12370,30 @@ nil
             (append *kxr-body-config-alist*
                     (list (append (list (list (car v)) params) (cddr base))))))))
 
+;; バックパックに M5 を載せた派生: ("名前" "元のロボット" :backpack の値)
+;;   元の定義をそのまま写し、:backpack だけを変える (なければ足す)。
+;;   名前は <元の名前>-<載せるもの>: -c = M5StickC, -s3 = AtomS3
+(defparameter *kxr-backpack-variants*
+  '(("kxrl4t-c"  "kxrl4t" :m5stickc)
+    ("kxrl4t-s3" "kxrl4t" :m5atoms3)
+    ("kxrl4d-c"  "kxrl4d" :m5stickc)
+    ("kxrl4d-s3" "kxrl4d" :m5atoms3)
+    ("kxrl6-c"   "kxrl6"  :m5stickc)
+    ("kxrl6-s3"  "kxrl6"  :m5atoms3)
+    ("kxrl2g-c"  "kxrl2g" :m5stickc)   ;; kxrl2g = kxrl2l5a3h2gr
+    ("kxrl2g-s3" "kxrl2g" :m5atoms3)))
+
+(dolist (v *kxr-backpack-variants*)
+  (let* ((base (assoc (cadr v) *kxr-body-config-alist*
+                      :test #'(lambda (a b) (if (listp b) (member a b :test #'equal) (equal a b)))))
+         (params (copy-list (cadr base))))
+    (if (member :backpack params)
+        (setf (cadr (member :backpack params)) (caddr v))
+      (setq params (append params (list :backpack (caddr v)))))
+    (setq *kxr-body-config-alist*
+          (append *kxr-body-config-alist*
+                  (list (append (list (list (car v)) params) (cddr base)))))))
+
 (defun config-type? (x type)
   (let* ((mparam (cadr x))
 	 (alist (plist-to-alist mparam))

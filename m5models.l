@@ -1300,7 +1300,10 @@
 	(b- (make-cube 22 12 10))
 	(bb (make-cube 20 10 2))
 	(j (make-cascoords))
-	l holes)
+	l
+	;; 背面 (画面と反対の -x 側) の中ほどに取り付け穴。:backpack では connect0 を背中の uph1 に合わせる
+	(holes (list (list "connect0" (float-vector -7 0 24) :-x 3 8)
+		     (list "baseh0" (float-vector -7 0 0) :z 3 8))))
     (send b- :locate (float-vector -8 0 7) :world)
     (setq b (body- b b-))
     (send bb :locate (float-vector -8 0 5) :world)
