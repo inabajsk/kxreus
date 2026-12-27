@@ -74,6 +74,41 @@
     (dotimes (i n) (setq s (concatenate string s " ")))
     s))
 
+;; 学習用 MJCF の当たり判定を、リンクの部品 (body) ごとの凸包にする (2026-12-27)。
+;; リンク全体を 1 つの STL にすると MuJoCo はその凸包で当たりを取るので、サーボと金具のすき間まで
+;; 埋まった太い形になる (kxrl2g: 胴の凸包が腰の幅いっぱいに z=-3.6 cm まで埋まり、股の金具が 1.6 cm めり込む)。
+;; nil にすると前のリンク 1 個の当たり判定に戻す。
+(defvar *mjcf-collision-per-body* t)
+;; これより小さい部品 (外接箱の対角, mm) は当たり判定に入れない (ねじ・ナット・LED など)
+(defvar *mjcf-collision-min-size* 6.0)
+
+(defun mjcf-collision-bodies (link)
+  "当たり判定に使う link の部品の列。部品が 1 個以下ならリンク全体の 1 個 (nil を返す)"
+  (when *mjcf-collision-per-body*
+    (let ((bs (remove-if-not
+               #'(lambda (b) (let ((bx (send b :box))) (> (norm (v- (send bx :maxpoint) (send bx :minpoint))) *mjcf-collision-min-size*)))
+               (send link :bodies))))
+      (if (> (length bs) 1) bs nil))))
+
+(defun dump-link-collision-stls (link mesh-dir)
+  "部品ごとの <link>_c<k>.stl を書いて、その数を返す (0 = リンク全体の STL を使う)"
+  (let ((bs (mjcf-collision-bodies link)) (lname (eus-name-string link))
+        (link-inv (send (send link :worldcoords) :inverse-transformation)) (k 0))
+    (dolist (body bs)
+      (let* ((fine (and (find-method body :glvertices) (send body :glvertices)))
+             (glv (if fine (gl::make-glvertices-from-faces (send fine :faces) :material (send fine :get-meshinfo :material 0))
+                    (gl::make-glvertices-from-faceset body)))
+             faces)
+        (send glv :set-offset link-inv)
+        (setq faces (send glv :faces))
+        (with-open-file (f (format nil "~A/~A_c~A.stl" mesh-dir lname k) :direction :output :if-exists :supersede)
+          (geometry::write-stl-header f (length faces))
+          (dolist (face faces) (geometry::write-stl-face f face :scale 0.001)))
+        (incf k)))
+    k))
+
+(defvar *mjcf-collision-count* nil) ;; link 名 -> 部品の当たり判定の数
+
 (defun dump-mjcf-body (strm link incoming-joint children-alist indent mesh-relpath)
   (let* ((lname (eus-name-string link))
          (pad (make-indent-string indent)))
@@ -145,8 +180,13 @@
                  "0.7 0.7 0.7 1")))
         (format strm "~A  <geom name=\"~A_visual0\" type=\"mesh\" mesh=\"~A_mesh\" group=\"2\" contype=\"0\" conaffinity=\"0\" rgba=\"~A\"/>~%"
                 pad lname lname c)
-        (format strm "~A  <geom name=\"~A_collision0\" type=\"mesh\" mesh=\"~A_mesh\" group=\"3\" rgba=\"0.4 0.4 0.4 1\"/>~%"
-                pad lname lname))
+        (let ((n (or (cdr (assoc lname *mjcf-collision-count* :test #'string=)) 0)))
+          (if (> n 0)
+              (dotimes (k n)
+                (format strm "~A  <geom name=\"~A_collision~A\" type=\"mesh\" mesh=\"~A_c~A_mesh\" group=\"3\" rgba=\"0.4 0.4 0.4 1\"/>~%"
+                        pad lname k lname k))
+            (format strm "~A  <geom name=\"~A_collision0\" type=\"mesh\" mesh=\"~A_mesh\" group=\"3\" rgba=\"0.4 0.4 0.4 1\"/>~%"
+                    pad lname lname))))
       (if rgba
           (format strm "~A  <geom type=\"mesh\" mesh=\"~A_mesh\" rgba=\"~A ~A ~A ~A\"/>~%"
                   pad lname (fmt-f (elt rgba 0)) (fmt-f (elt rgba 1)) (fmt-f (elt rgba 2)) (fmt-f (elt rgba 3)))
@@ -188,6 +228,9 @@
          (root-link (car links))
          (children-alist (mjcf-children-alist joints)))
     (dolist (l links) (dump-link-mesh-stl l mesh-dir))
+    (setq *mjcf-collision-count*
+          (if *mjcf-train-style*
+              (mapcar #'(lambda (l) (cons (eus-name-string l) (dump-link-collision-stls l mesh-dir))) links)))
     (with-open-file (strm outfile :direction :output :if-exists :supersede)
      (if *mjcf-train-style*
       (progn
@@ -199,7 +242,9 @@
        (format strm "  <default>~%    <geom contype=\"2\" conaffinity=\"1\"/>~%  </default>~%")
        (format strm "  <asset>~%")
        (dolist (l links)
-         (format strm "    <mesh name=\"~A_mesh\" file=\"~A.stl\"/>~%" (eus-name-string l) (eus-name-string l)))
+         (format strm "    <mesh name=\"~A_mesh\" file=\"~A.stl\"/>~%" (eus-name-string l) (eus-name-string l))
+         (dotimes (k (or (cdr (assoc (eus-name-string l) *mjcf-collision-count* :test #'string=)) 0))
+           (format strm "    <mesh name=\"~A_c~A_mesh\" file=\"~A_c~A.stl\"/>~%" (eus-name-string l) k (eus-name-string l) k)))
        (format strm "  </asset>~%")
        (format strm "  <worldbody>~%")
        (dump-mjcf-body strm root-link nil children-alist 4 "assets")

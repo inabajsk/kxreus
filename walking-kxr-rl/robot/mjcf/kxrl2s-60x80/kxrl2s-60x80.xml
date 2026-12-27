@@ -8,36 +8,228 @@
   </default>
   <asset>
     <mesh name="torso-link-l2l6s_mesh" file="torso-link-l2l6s.stl"/>
+    <mesh name="torso-link-l2l6s_c0_mesh" file="torso-link-l2l6s_c0.stl"/>
+    <mesh name="torso-link-l2l6s_c1_mesh" file="torso-link-l2l6s_c1.stl"/>
+    <mesh name="torso-link-l2l6s_c2_mesh" file="torso-link-l2l6s_c2.stl"/>
+    <mesh name="torso-link-l2l6s_c3_mesh" file="torso-link-l2l6s_c3.stl"/>
+    <mesh name="torso-link-l2l6s_c4_mesh" file="torso-link-l2l6s_c4.stl"/>
+    <mesh name="torso-link-l2l6s_c5_mesh" file="torso-link-l2l6s_c5.stl"/>
+    <mesh name="torso-link-l2l6s_c6_mesh" file="torso-link-l2l6s_c6.stl"/>
+    <mesh name="torso-link-l2l6s_c7_mesh" file="torso-link-l2l6s_c7.stl"/>
+    <mesh name="torso-link-l2l6s_c8_mesh" file="torso-link-l2l6s_c8.stl"/>
+    <mesh name="torso-link-l2l6s_c9_mesh" file="torso-link-l2l6s_c9.stl"/>
+    <mesh name="torso-link-l2l6s_c10_mesh" file="torso-link-l2l6s_c10.stl"/>
+    <mesh name="torso-link-l2l6s_c11_mesh" file="torso-link-l2l6s_c11.stl"/>
+    <mesh name="torso-link-l2l6s_c12_mesh" file="torso-link-l2l6s_c12.stl"/>
+    <mesh name="torso-link-l2l6s_c13_mesh" file="torso-link-l2l6s_c13.stl"/>
+    <mesh name="torso-link-l2l6s_c14_mesh" file="torso-link-l2l6s_c14.stl"/>
+    <mesh name="torso-link-l2l6s_c15_mesh" file="torso-link-l2l6s_c15.stl"/>
+    <mesh name="torso-link-l2l6s_c16_mesh" file="torso-link-l2l6s_c16.stl"/>
+    <mesh name="torso-link-l2l6s_c17_mesh" file="torso-link-l2l6s_c17.stl"/>
+    <mesh name="torso-link-l2l6s_c18_mesh" file="torso-link-l2l6s_c18.stl"/>
+    <mesh name="torso-link-l2l6s_c19_mesh" file="torso-link-l2l6s_c19.stl"/>
+    <mesh name="torso-link-l2l6s_c20_mesh" file="torso-link-l2l6s_c20.stl"/>
+    <mesh name="torso-link-l2l6s_c21_mesh" file="torso-link-l2l6s_c21.stl"/>
+    <mesh name="torso-link-l2l6s_c22_mesh" file="torso-link-l2l6s_c22.stl"/>
+    <mesh name="torso-link-l2l6s_c23_mesh" file="torso-link-l2l6s_c23.stl"/>
+    <mesh name="torso-link-l2l6s_c24_mesh" file="torso-link-l2l6s_c24.stl"/>
+    <mesh name="torso-link-l2l6s_c25_mesh" file="torso-link-l2l6s_c25.stl"/>
+    <mesh name="torso-link-l2l6s_c26_mesh" file="torso-link-l2l6s_c26.stl"/>
+    <mesh name="torso-link-l2l6s_c27_mesh" file="torso-link-l2l6s_c27.stl"/>
+    <mesh name="torso-link-l2l6s_c28_mesh" file="torso-link-l2l6s_c28.stl"/>
+    <mesh name="torso-link-l2l6s_c29_mesh" file="torso-link-l2l6s_c29.stl"/>
+    <mesh name="torso-link-l2l6s_c30_mesh" file="torso-link-l2l6s_c30.stl"/>
+    <mesh name="torso-link-l2l6s_c31_mesh" file="torso-link-l2l6s_c31.stl"/>
     <mesh name="rarm-shoulder-p_mesh" file="rarm-shoulder-p.stl"/>
+    <mesh name="rarm-shoulder-p_c0_mesh" file="rarm-shoulder-p_c0.stl"/>
+    <mesh name="rarm-shoulder-p_c1_mesh" file="rarm-shoulder-p_c1.stl"/>
+    <mesh name="rarm-shoulder-p_c2_mesh" file="rarm-shoulder-p_c2.stl"/>
+    <mesh name="rarm-shoulder-p_c3_mesh" file="rarm-shoulder-p_c3.stl"/>
+    <mesh name="rarm-shoulder-p_c4_mesh" file="rarm-shoulder-p_c4.stl"/>
+    <mesh name="rarm-shoulder-p_c5_mesh" file="rarm-shoulder-p_c5.stl"/>
     <mesh name="rarm-shoulder-r_mesh" file="rarm-shoulder-r.stl"/>
+    <mesh name="rarm-shoulder-r_c0_mesh" file="rarm-shoulder-r_c0.stl"/>
+    <mesh name="rarm-shoulder-r_c1_mesh" file="rarm-shoulder-r_c1.stl"/>
+    <mesh name="rarm-shoulder-r_c2_mesh" file="rarm-shoulder-r_c2.stl"/>
+    <mesh name="rarm-shoulder-r_c3_mesh" file="rarm-shoulder-r_c3.stl"/>
     <mesh name="rarm-shoulder-y_mesh" file="rarm-shoulder-y.stl"/>
+    <mesh name="rarm-shoulder-y_c0_mesh" file="rarm-shoulder-y_c0.stl"/>
+    <mesh name="rarm-shoulder-y_c1_mesh" file="rarm-shoulder-y_c1.stl"/>
+    <mesh name="rarm-shoulder-y_c2_mesh" file="rarm-shoulder-y_c2.stl"/>
+    <mesh name="rarm-shoulder-y_c3_mesh" file="rarm-shoulder-y_c3.stl"/>
     <mesh name="rarm-elbow-p_mesh" file="rarm-elbow-p.stl"/>
+    <mesh name="rarm-elbow-p_c0_mesh" file="rarm-elbow-p_c0.stl"/>
+    <mesh name="rarm-elbow-p_c1_mesh" file="rarm-elbow-p_c1.stl"/>
+    <mesh name="rarm-elbow-p_c2_mesh" file="rarm-elbow-p_c2.stl"/>
+    <mesh name="rarm-elbow-p_c3_mesh" file="rarm-elbow-p_c3.stl"/>
+    <mesh name="rarm-elbow-p_c4_mesh" file="rarm-elbow-p_c4.stl"/>
     <mesh name="rarm-wrist-p_mesh" file="rarm-wrist-p.stl"/>
+    <mesh name="rarm-wrist-p_c0_mesh" file="rarm-wrist-p_c0.stl"/>
+    <mesh name="rarm-wrist-p_c1_mesh" file="rarm-wrist-p_c1.stl"/>
+    <mesh name="rarm-wrist-p_c2_mesh" file="rarm-wrist-p_c2.stl"/>
+    <mesh name="rarm-wrist-p_c3_mesh" file="rarm-wrist-p_c3.stl"/>
     <mesh name="rarm-wrist-r_mesh" file="rarm-wrist-r.stl"/>
+    <mesh name="rarm-wrist-r_c0_mesh" file="rarm-wrist-r_c0.stl"/>
+    <mesh name="rarm-wrist-r_c1_mesh" file="rarm-wrist-r_c1.stl"/>
+    <mesh name="rarm-wrist-r_c2_mesh" file="rarm-wrist-r_c2.stl"/>
+    <mesh name="rarm-wrist-r_c3_mesh" file="rarm-wrist-r_c3.stl"/>
+    <mesh name="rarm-wrist-r_c4_mesh" file="rarm-wrist-r_c4.stl"/>
+    <mesh name="rarm-wrist-r_c5_mesh" file="rarm-wrist-r_c5.stl"/>
+    <mesh name="rarm-wrist-r_c6_mesh" file="rarm-wrist-r_c6.stl"/>
+    <mesh name="rarm-wrist-r_c7_mesh" file="rarm-wrist-r_c7.stl"/>
     <mesh name="rarm-gripper-r_mesh" file="rarm-gripper-r.stl"/>
+    <mesh name="rarm-gripper-r_c0_mesh" file="rarm-gripper-r_c0.stl"/>
+    <mesh name="rarm-gripper-r_c1_mesh" file="rarm-gripper-r_c1.stl"/>
+    <mesh name="rarm-gripper-r_c2_mesh" file="rarm-gripper-r_c2.stl"/>
+    <mesh name="rarm-gripper-r_c3_mesh" file="rarm-gripper-r_c3.stl"/>
+    <mesh name="rarm-gripper-r_c4_mesh" file="rarm-gripper-r_c4.stl"/>
     <mesh name="rarm-gripper2-r_mesh" file="rarm-gripper2-r.stl"/>
+    <mesh name="rarm-gripper2-r_c0_mesh" file="rarm-gripper2-r_c0.stl"/>
+    <mesh name="rarm-gripper2-r_c1_mesh" file="rarm-gripper2-r_c1.stl"/>
+    <mesh name="rarm-gripper2-r_c2_mesh" file="rarm-gripper2-r_c2.stl"/>
+    <mesh name="rarm-gripper2-r_c3_mesh" file="rarm-gripper2-r_c3.stl"/>
+    <mesh name="rarm-gripper2-r_c4_mesh" file="rarm-gripper2-r_c4.stl"/>
     <mesh name="larm-shoulder-p_mesh" file="larm-shoulder-p.stl"/>
+    <mesh name="larm-shoulder-p_c0_mesh" file="larm-shoulder-p_c0.stl"/>
+    <mesh name="larm-shoulder-p_c1_mesh" file="larm-shoulder-p_c1.stl"/>
+    <mesh name="larm-shoulder-p_c2_mesh" file="larm-shoulder-p_c2.stl"/>
+    <mesh name="larm-shoulder-p_c3_mesh" file="larm-shoulder-p_c3.stl"/>
+    <mesh name="larm-shoulder-p_c4_mesh" file="larm-shoulder-p_c4.stl"/>
+    <mesh name="larm-shoulder-p_c5_mesh" file="larm-shoulder-p_c5.stl"/>
     <mesh name="larm-shoulder-r_mesh" file="larm-shoulder-r.stl"/>
+    <mesh name="larm-shoulder-r_c0_mesh" file="larm-shoulder-r_c0.stl"/>
+    <mesh name="larm-shoulder-r_c1_mesh" file="larm-shoulder-r_c1.stl"/>
+    <mesh name="larm-shoulder-r_c2_mesh" file="larm-shoulder-r_c2.stl"/>
+    <mesh name="larm-shoulder-r_c3_mesh" file="larm-shoulder-r_c3.stl"/>
     <mesh name="larm-shoulder-y_mesh" file="larm-shoulder-y.stl"/>
+    <mesh name="larm-shoulder-y_c0_mesh" file="larm-shoulder-y_c0.stl"/>
+    <mesh name="larm-shoulder-y_c1_mesh" file="larm-shoulder-y_c1.stl"/>
+    <mesh name="larm-shoulder-y_c2_mesh" file="larm-shoulder-y_c2.stl"/>
+    <mesh name="larm-shoulder-y_c3_mesh" file="larm-shoulder-y_c3.stl"/>
     <mesh name="larm-elbow-p_mesh" file="larm-elbow-p.stl"/>
+    <mesh name="larm-elbow-p_c0_mesh" file="larm-elbow-p_c0.stl"/>
+    <mesh name="larm-elbow-p_c1_mesh" file="larm-elbow-p_c1.stl"/>
+    <mesh name="larm-elbow-p_c2_mesh" file="larm-elbow-p_c2.stl"/>
+    <mesh name="larm-elbow-p_c3_mesh" file="larm-elbow-p_c3.stl"/>
+    <mesh name="larm-elbow-p_c4_mesh" file="larm-elbow-p_c4.stl"/>
     <mesh name="larm-wrist-p_mesh" file="larm-wrist-p.stl"/>
+    <mesh name="larm-wrist-p_c0_mesh" file="larm-wrist-p_c0.stl"/>
+    <mesh name="larm-wrist-p_c1_mesh" file="larm-wrist-p_c1.stl"/>
+    <mesh name="larm-wrist-p_c2_mesh" file="larm-wrist-p_c2.stl"/>
+    <mesh name="larm-wrist-p_c3_mesh" file="larm-wrist-p_c3.stl"/>
     <mesh name="larm-wrist-r_mesh" file="larm-wrist-r.stl"/>
+    <mesh name="larm-wrist-r_c0_mesh" file="larm-wrist-r_c0.stl"/>
+    <mesh name="larm-wrist-r_c1_mesh" file="larm-wrist-r_c1.stl"/>
+    <mesh name="larm-wrist-r_c2_mesh" file="larm-wrist-r_c2.stl"/>
+    <mesh name="larm-wrist-r_c3_mesh" file="larm-wrist-r_c3.stl"/>
+    <mesh name="larm-wrist-r_c4_mesh" file="larm-wrist-r_c4.stl"/>
+    <mesh name="larm-wrist-r_c5_mesh" file="larm-wrist-r_c5.stl"/>
+    <mesh name="larm-wrist-r_c6_mesh" file="larm-wrist-r_c6.stl"/>
+    <mesh name="larm-wrist-r_c7_mesh" file="larm-wrist-r_c7.stl"/>
     <mesh name="larm-gripper-r_mesh" file="larm-gripper-r.stl"/>
+    <mesh name="larm-gripper-r_c0_mesh" file="larm-gripper-r_c0.stl"/>
+    <mesh name="larm-gripper-r_c1_mesh" file="larm-gripper-r_c1.stl"/>
+    <mesh name="larm-gripper-r_c2_mesh" file="larm-gripper-r_c2.stl"/>
+    <mesh name="larm-gripper-r_c3_mesh" file="larm-gripper-r_c3.stl"/>
+    <mesh name="larm-gripper-r_c4_mesh" file="larm-gripper-r_c4.stl"/>
     <mesh name="larm-gripper2-r_mesh" file="larm-gripper2-r.stl"/>
+    <mesh name="larm-gripper2-r_c0_mesh" file="larm-gripper2-r_c0.stl"/>
+    <mesh name="larm-gripper2-r_c1_mesh" file="larm-gripper2-r_c1.stl"/>
+    <mesh name="larm-gripper2-r_c2_mesh" file="larm-gripper2-r_c2.stl"/>
+    <mesh name="larm-gripper2-r_c3_mesh" file="larm-gripper2-r_c3.stl"/>
+    <mesh name="larm-gripper2-r_c4_mesh" file="larm-gripper2-r_c4.stl"/>
     <mesh name="rleg-crotch-y_mesh" file="rleg-crotch-y.stl"/>
+    <mesh name="rleg-crotch-y_c0_mesh" file="rleg-crotch-y_c0.stl"/>
+    <mesh name="rleg-crotch-y_c1_mesh" file="rleg-crotch-y_c1.stl"/>
+    <mesh name="rleg-crotch-y_c2_mesh" file="rleg-crotch-y_c2.stl"/>
+    <mesh name="rleg-crotch-y_c3_mesh" file="rleg-crotch-y_c3.stl"/>
+    <mesh name="rleg-crotch-y_c4_mesh" file="rleg-crotch-y_c4.stl"/>
+    <mesh name="rleg-crotch-y_c5_mesh" file="rleg-crotch-y_c5.stl"/>
     <mesh name="rleg-crotch-r_mesh" file="rleg-crotch-r.stl"/>
+    <mesh name="rleg-crotch-r_c0_mesh" file="rleg-crotch-r_c0.stl"/>
+    <mesh name="rleg-crotch-r_c1_mesh" file="rleg-crotch-r_c1.stl"/>
+    <mesh name="rleg-crotch-r_c2_mesh" file="rleg-crotch-r_c2.stl"/>
+    <mesh name="rleg-crotch-r_c3_mesh" file="rleg-crotch-r_c3.stl"/>
     <mesh name="rleg-crotch-p_mesh" file="rleg-crotch-p.stl"/>
+    <mesh name="rleg-crotch-p_c0_mesh" file="rleg-crotch-p_c0.stl"/>
+    <mesh name="rleg-crotch-p_c1_mesh" file="rleg-crotch-p_c1.stl"/>
+    <mesh name="rleg-crotch-p_c2_mesh" file="rleg-crotch-p_c2.stl"/>
+    <mesh name="rleg-crotch-p_c3_mesh" file="rleg-crotch-p_c3.stl"/>
+    <mesh name="rleg-crotch-p_c4_mesh" file="rleg-crotch-p_c4.stl"/>
+    <mesh name="rleg-crotch-p_c5_mesh" file="rleg-crotch-p_c5.stl"/>
     <mesh name="rleg-knee-p_mesh" file="rleg-knee-p.stl"/>
+    <mesh name="rleg-knee-p_c0_mesh" file="rleg-knee-p_c0.stl"/>
+    <mesh name="rleg-knee-p_c1_mesh" file="rleg-knee-p_c1.stl"/>
+    <mesh name="rleg-knee-p_c2_mesh" file="rleg-knee-p_c2.stl"/>
+    <mesh name="rleg-knee-p_c3_mesh" file="rleg-knee-p_c3.stl"/>
+    <mesh name="rleg-knee-p_c4_mesh" file="rleg-knee-p_c4.stl"/>
     <mesh name="rleg-ankle-p_mesh" file="rleg-ankle-p.stl"/>
+    <mesh name="rleg-ankle-p_c0_mesh" file="rleg-ankle-p_c0.stl"/>
+    <mesh name="rleg-ankle-p_c1_mesh" file="rleg-ankle-p_c1.stl"/>
+    <mesh name="rleg-ankle-p_c2_mesh" file="rleg-ankle-p_c2.stl"/>
+    <mesh name="rleg-ankle-p_c3_mesh" file="rleg-ankle-p_c3.stl"/>
     <mesh name="rleg-ankle-r_mesh" file="rleg-ankle-r.stl"/>
+    <mesh name="rleg-ankle-r_c0_mesh" file="rleg-ankle-r_c0.stl"/>
+    <mesh name="rleg-ankle-r_c1_mesh" file="rleg-ankle-r_c1.stl"/>
+    <mesh name="rleg-ankle-r_c2_mesh" file="rleg-ankle-r_c2.stl"/>
+    <mesh name="rleg-ankle-r_c3_mesh" file="rleg-ankle-r_c3.stl"/>
+    <mesh name="rleg-ankle-r_c4_mesh" file="rleg-ankle-r_c4.stl"/>
+    <mesh name="rleg-ankle-r_c5_mesh" file="rleg-ankle-r_c5.stl"/>
     <mesh name="lleg-crotch-y_mesh" file="lleg-crotch-y.stl"/>
+    <mesh name="lleg-crotch-y_c0_mesh" file="lleg-crotch-y_c0.stl"/>
+    <mesh name="lleg-crotch-y_c1_mesh" file="lleg-crotch-y_c1.stl"/>
+    <mesh name="lleg-crotch-y_c2_mesh" file="lleg-crotch-y_c2.stl"/>
+    <mesh name="lleg-crotch-y_c3_mesh" file="lleg-crotch-y_c3.stl"/>
+    <mesh name="lleg-crotch-y_c4_mesh" file="lleg-crotch-y_c4.stl"/>
+    <mesh name="lleg-crotch-y_c5_mesh" file="lleg-crotch-y_c5.stl"/>
     <mesh name="lleg-crotch-r_mesh" file="lleg-crotch-r.stl"/>
+    <mesh name="lleg-crotch-r_c0_mesh" file="lleg-crotch-r_c0.stl"/>
+    <mesh name="lleg-crotch-r_c1_mesh" file="lleg-crotch-r_c1.stl"/>
+    <mesh name="lleg-crotch-r_c2_mesh" file="lleg-crotch-r_c2.stl"/>
+    <mesh name="lleg-crotch-r_c3_mesh" file="lleg-crotch-r_c3.stl"/>
     <mesh name="lleg-crotch-p_mesh" file="lleg-crotch-p.stl"/>
+    <mesh name="lleg-crotch-p_c0_mesh" file="lleg-crotch-p_c0.stl"/>
+    <mesh name="lleg-crotch-p_c1_mesh" file="lleg-crotch-p_c1.stl"/>
+    <mesh name="lleg-crotch-p_c2_mesh" file="lleg-crotch-p_c2.stl"/>
+    <mesh name="lleg-crotch-p_c3_mesh" file="lleg-crotch-p_c3.stl"/>
+    <mesh name="lleg-crotch-p_c4_mesh" file="lleg-crotch-p_c4.stl"/>
+    <mesh name="lleg-crotch-p_c5_mesh" file="lleg-crotch-p_c5.stl"/>
     <mesh name="lleg-knee-p_mesh" file="lleg-knee-p.stl"/>
+    <mesh name="lleg-knee-p_c0_mesh" file="lleg-knee-p_c0.stl"/>
+    <mesh name="lleg-knee-p_c1_mesh" file="lleg-knee-p_c1.stl"/>
+    <mesh name="lleg-knee-p_c2_mesh" file="lleg-knee-p_c2.stl"/>
+    <mesh name="lleg-knee-p_c3_mesh" file="lleg-knee-p_c3.stl"/>
+    <mesh name="lleg-knee-p_c4_mesh" file="lleg-knee-p_c4.stl"/>
     <mesh name="lleg-ankle-p_mesh" file="lleg-ankle-p.stl"/>
+    <mesh name="lleg-ankle-p_c0_mesh" file="lleg-ankle-p_c0.stl"/>
+    <mesh name="lleg-ankle-p_c1_mesh" file="lleg-ankle-p_c1.stl"/>
+    <mesh name="lleg-ankle-p_c2_mesh" file="lleg-ankle-p_c2.stl"/>
+    <mesh name="lleg-ankle-p_c3_mesh" file="lleg-ankle-p_c3.stl"/>
     <mesh name="lleg-ankle-r_mesh" file="lleg-ankle-r.stl"/>
+    <mesh name="lleg-ankle-r_c0_mesh" file="lleg-ankle-r_c0.stl"/>
+    <mesh name="lleg-ankle-r_c1_mesh" file="lleg-ankle-r_c1.stl"/>
+    <mesh name="lleg-ankle-r_c2_mesh" file="lleg-ankle-r_c2.stl"/>
+    <mesh name="lleg-ankle-r_c3_mesh" file="lleg-ankle-r_c3.stl"/>
+    <mesh name="lleg-ankle-r_c4_mesh" file="lleg-ankle-r_c4.stl"/>
+    <mesh name="lleg-ankle-r_c5_mesh" file="lleg-ankle-r_c5.stl"/>
     <mesh name="head-neck-y_mesh" file="head-neck-y.stl"/>
+    <mesh name="head-neck-y_c0_mesh" file="head-neck-y_c0.stl"/>
+    <mesh name="head-neck-y_c1_mesh" file="head-neck-y_c1.stl"/>
+    <mesh name="head-neck-y_c2_mesh" file="head-neck-y_c2.stl"/>
+    <mesh name="head-neck-y_c3_mesh" file="head-neck-y_c3.stl"/>
+    <mesh name="head-neck-y_c4_mesh" file="head-neck-y_c4.stl"/>
     <mesh name="head-neck-p_mesh" file="head-neck-p.stl"/>
+    <mesh name="head-neck-p_c0_mesh" file="head-neck-p_c0.stl"/>
+    <mesh name="head-neck-p_c1_mesh" file="head-neck-p_c1.stl"/>
+    <mesh name="head-neck-p_c2_mesh" file="head-neck-p_c2.stl"/>
+    <mesh name="head-neck-p_c3_mesh" file="head-neck-p_c3.stl"/>
+    <mesh name="head-neck-p_c4_mesh" file="head-neck-p_c4.stl"/>
+    <mesh name="head-neck-p_c5_mesh" file="head-neck-p_c5.stl"/>
+    <mesh name="head-neck-p_c6_mesh" file="head-neck-p_c6.stl"/>
+    <mesh name="head-neck-p_c7_mesh" file="head-neck-p_c7.stl"/>
+    <mesh name="head-neck-p_c8_mesh" file="head-neck-p_c8.stl"/>
+    <mesh name="head-neck-p_c9_mesh" file="head-neck-p_c9.stl"/>
+    <mesh name="head-neck-p_c10_mesh" file="head-neck-p_c10.stl"/>
   </asset>
   <worldbody>
     <body name="torso-link-l2l6s" pos="0 0 0">
@@ -45,56 +237,120 @@
         fullinertia="1.02250783e-03 7.50537998e-04 1.49287664e-03 -8.27377722e-06 -1.72710508e-06 1.42976956e-06"/>
       <freejoint name="floating_base"/>
       <geom name="torso-link-l2l6s_visual0" type="mesh" mesh="torso-link-l2l6s_mesh" group="2" contype="0" conaffinity="0" rgba="0.99609400 0.99609400 0.99609400 1.00000000"/>
-      <geom name="torso-link-l2l6s_collision0" type="mesh" mesh="torso-link-l2l6s_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision0" type="mesh" mesh="torso-link-l2l6s_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision1" type="mesh" mesh="torso-link-l2l6s_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision2" type="mesh" mesh="torso-link-l2l6s_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision3" type="mesh" mesh="torso-link-l2l6s_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision4" type="mesh" mesh="torso-link-l2l6s_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision5" type="mesh" mesh="torso-link-l2l6s_c5_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision6" type="mesh" mesh="torso-link-l2l6s_c6_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision7" type="mesh" mesh="torso-link-l2l6s_c7_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision8" type="mesh" mesh="torso-link-l2l6s_c8_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision9" type="mesh" mesh="torso-link-l2l6s_c9_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision10" type="mesh" mesh="torso-link-l2l6s_c10_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision11" type="mesh" mesh="torso-link-l2l6s_c11_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision12" type="mesh" mesh="torso-link-l2l6s_c12_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision13" type="mesh" mesh="torso-link-l2l6s_c13_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision14" type="mesh" mesh="torso-link-l2l6s_c14_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision15" type="mesh" mesh="torso-link-l2l6s_c15_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision16" type="mesh" mesh="torso-link-l2l6s_c16_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision17" type="mesh" mesh="torso-link-l2l6s_c17_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision18" type="mesh" mesh="torso-link-l2l6s_c18_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision19" type="mesh" mesh="torso-link-l2l6s_c19_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision20" type="mesh" mesh="torso-link-l2l6s_c20_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision21" type="mesh" mesh="torso-link-l2l6s_c21_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision22" type="mesh" mesh="torso-link-l2l6s_c22_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision23" type="mesh" mesh="torso-link-l2l6s_c23_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision24" type="mesh" mesh="torso-link-l2l6s_c24_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision25" type="mesh" mesh="torso-link-l2l6s_c25_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision26" type="mesh" mesh="torso-link-l2l6s_c26_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision27" type="mesh" mesh="torso-link-l2l6s_c27_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision28" type="mesh" mesh="torso-link-l2l6s_c28_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision29" type="mesh" mesh="torso-link-l2l6s_c29_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision30" type="mesh" mesh="torso-link-l2l6s_c30_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+      <geom name="torso-link-l2l6s_collision31" type="mesh" mesh="torso-link-l2l6s_c31_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
       <body name="rarm-shoulder-p" pos="-0.00725000 -0.04800000 0.03150000">
         <inertial pos="0.00000000 0.00000000 0.01919348" mass="0.03728360"
           fullinertia="5.86394339e-05 2.89843709e-05 6.55657858e-05 -2.05366000e-09 1.93423000e-09 2.68346000e-09"/>
         <joint name="rarm-shoulder-p" pos="0 0 0" axis="0.00000000 1.00000000 0.00000000" type="hinge" range="-3.14159265 3.14159265"/>
         <geom name="rarm-shoulder-p_visual0" type="mesh" mesh="rarm-shoulder-p_mesh" group="2" contype="0" conaffinity="0" rgba="0.7 0.7 0.7 1"/>
-        <geom name="rarm-shoulder-p_collision0" type="mesh" mesh="rarm-shoulder-p_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="rarm-shoulder-p_collision0" type="mesh" mesh="rarm-shoulder-p_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="rarm-shoulder-p_collision1" type="mesh" mesh="rarm-shoulder-p_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="rarm-shoulder-p_collision2" type="mesh" mesh="rarm-shoulder-p_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="rarm-shoulder-p_collision3" type="mesh" mesh="rarm-shoulder-p_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="rarm-shoulder-p_collision4" type="mesh" mesh="rarm-shoulder-p_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="rarm-shoulder-p_collision5" type="mesh" mesh="rarm-shoulder-p_c5_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
         <body name="rarm-shoulder-r" pos="0.00000000 -0.05030400 0.00000000">
           <inertial pos="-0.01314757 -0.00855648 0.00000000" mass="0.07837360"
             fullinertia="8.95126351e-05 5.11471039e-05 9.79950490e-05 -6.06237100e-08 1.11560100e-07 1.21717640e-07"/>
           <joint name="rarm-shoulder-r" pos="0 0 0" axis="1.00000000 0.00000000 0.00000000" type="hinge" range="-1.91986218 1.91986218"/>
           <geom name="rarm-shoulder-r_visual0" type="mesh" mesh="rarm-shoulder-r_mesh" group="2" contype="0" conaffinity="0" rgba="0.20000000 0.20000000 0.20000000 1.00000000"/>
-          <geom name="rarm-shoulder-r_collision0" type="mesh" mesh="rarm-shoulder-r_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="rarm-shoulder-r_collision0" type="mesh" mesh="rarm-shoulder-r_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="rarm-shoulder-r_collision1" type="mesh" mesh="rarm-shoulder-r_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="rarm-shoulder-r_collision2" type="mesh" mesh="rarm-shoulder-r_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="rarm-shoulder-r_collision3" type="mesh" mesh="rarm-shoulder-r_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
           <body name="rarm-shoulder-y" pos="0.00000000 0.00000000 -0.01500000">
             <inertial pos="0.00000000 0.00000000 0.01650842" mass="0.01286720"
               fullinertia="5.03981222e-05 1.09206415e-05 4.37208245e-05 -3.18804000e-09 3.84132000e-09 -4.70560000e-09"/>
             <joint name="rarm-shoulder-y" pos="0 0 0" axis="0.00000000 0.00000000 1.00000000" type="hinge" range="-2.35619449 2.35619449"/>
             <geom name="rarm-shoulder-y_visual0" type="mesh" mesh="rarm-shoulder-y_mesh" group="2" contype="0" conaffinity="0" rgba="0.7 0.7 0.7 1"/>
-            <geom name="rarm-shoulder-y_collision0" type="mesh" mesh="rarm-shoulder-y_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="rarm-shoulder-y_collision0" type="mesh" mesh="rarm-shoulder-y_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="rarm-shoulder-y_collision1" type="mesh" mesh="rarm-shoulder-y_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="rarm-shoulder-y_collision2" type="mesh" mesh="rarm-shoulder-y_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="rarm-shoulder-y_collision3" type="mesh" mesh="rarm-shoulder-y_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
             <body name="rarm-elbow-p" pos="0.00000000 0.00000000 -0.04100000">
               <inertial pos="0.01479195 0.00000000 -0.00547743" mass="0.05298010"
                 fullinertia="8.86738444e-05 3.83121261e-05 8.64964900e-05 5.66051341e-08 1.81381499e-08 -6.74218329e-07"/>
               <joint name="rarm-elbow-p" pos="0 0 0" axis="0.00000000 1.00000000 0.00000000" type="hinge" range="-2.96705973 2.96705973"/>
               <geom name="rarm-elbow-p_visual0" type="mesh" mesh="rarm-elbow-p_mesh" group="2" contype="0" conaffinity="0" rgba="0.20000000 0.20000000 0.20000000 1.00000000"/>
-              <geom name="rarm-elbow-p_collision0" type="mesh" mesh="rarm-elbow-p_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="rarm-elbow-p_collision0" type="mesh" mesh="rarm-elbow-p_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="rarm-elbow-p_collision1" type="mesh" mesh="rarm-elbow-p_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="rarm-elbow-p_collision2" type="mesh" mesh="rarm-elbow-p_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="rarm-elbow-p_collision3" type="mesh" mesh="rarm-elbow-p_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="rarm-elbow-p_collision4" type="mesh" mesh="rarm-elbow-p_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
               <body name="rarm-wrist-p" pos="-0.02350000 0.00000000 -0.04300000">
                 <inertial pos="-0.00000000 -0.01314757 -0.00855648" mass="0.07837360"
                   fullinertia="1.10404481e-04 7.21843899e-05 1.00734681e-04 -6.06237100e-08 1.11560100e-07 1.21717640e-07"/>
                 <joint name="rarm-wrist-p" pos="0 0 0" axis="0.00000000 1.00000000 0.00000000" type="hinge" range="-2.18166156 1.74532925"/>
                 <geom name="rarm-wrist-p_visual0" type="mesh" mesh="rarm-wrist-p_mesh" group="2" contype="0" conaffinity="0" rgba="0.20000000 0.20000000 0.20000000 1.00000000"/>
-                <geom name="rarm-wrist-p_collision0" type="mesh" mesh="rarm-wrist-p_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                <geom name="rarm-wrist-p_collision0" type="mesh" mesh="rarm-wrist-p_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                <geom name="rarm-wrist-p_collision1" type="mesh" mesh="rarm-wrist-p_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                <geom name="rarm-wrist-p_collision2" type="mesh" mesh="rarm-wrist-p_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                <geom name="rarm-wrist-p_collision3" type="mesh" mesh="rarm-wrist-p_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
                 <body name="rarm-wrist-r" pos="0.01500000 0.00000000 0.00000000">
                   <inertial pos="0.01427345 -0.09982094 -0.06750000" mass="0.06825392"
                     fullinertia="1.49296793e-04 7.72826224e-05 1.38760826e-04 -4.75256871e-22 8.61164000e-09 -5.25778000e-09"/>
                   <joint name="rarm-wrist-r" pos="0 0 0" axis="1.00000000 0.00000000 0.00000000" type="hinge" range="-2.35619449 2.35619449"/>
                   <geom name="rarm-wrist-r_visual0" type="mesh" mesh="rarm-wrist-r_mesh" group="2" contype="0" conaffinity="0" rgba="0.7 0.7 0.7 1"/>
-                  <geom name="rarm-wrist-r_collision0" type="mesh" mesh="rarm-wrist-r_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="rarm-wrist-r_collision0" type="mesh" mesh="rarm-wrist-r_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="rarm-wrist-r_collision1" type="mesh" mesh="rarm-wrist-r_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="rarm-wrist-r_collision2" type="mesh" mesh="rarm-wrist-r_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="rarm-wrist-r_collision3" type="mesh" mesh="rarm-wrist-r_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="rarm-wrist-r_collision4" type="mesh" mesh="rarm-wrist-r_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="rarm-wrist-r_collision5" type="mesh" mesh="rarm-wrist-r_c5_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="rarm-wrist-r_collision6" type="mesh" mesh="rarm-wrist-r_c6_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="rarm-wrist-r_collision7" type="mesh" mesh="rarm-wrist-r_c7_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
                   <body name="rarm-gripper-r" pos="0.05080400 -0.01050000 0.00000000" quat="0.50000000 0.50000000 0.50000000 -0.50000000">
                     <inertial pos="0.05260681 -0.01521169 0.00004201" mass="0.01805775"
                       fullinertia="9.74910223e-05 4.52686360e-05 9.19873965e-05 7.55422000e-09 4.21074000e-09 -1.55376580e-07"/>
                     <joint name="rarm-gripper-r" pos="0 0 0" axis="1.00000000 0.00000000 0.00000000" type="hinge" range="-1.74532925 1.74532925"/>
                     <geom name="rarm-gripper-r_visual0" type="mesh" mesh="rarm-gripper-r_mesh" group="2" contype="0" conaffinity="0" rgba="0.50000000 0.50000000 0.50000000 1.00000000"/>
-                    <geom name="rarm-gripper-r_collision0" type="mesh" mesh="rarm-gripper-r_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="rarm-gripper-r_collision0" type="mesh" mesh="rarm-gripper-r_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="rarm-gripper-r_collision1" type="mesh" mesh="rarm-gripper-r_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="rarm-gripper-r_collision2" type="mesh" mesh="rarm-gripper-r_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="rarm-gripper-r_collision3" type="mesh" mesh="rarm-gripper-r_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="rarm-gripper-r_collision4" type="mesh" mesh="rarm-gripper-r_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
                   </body>
                   <body name="rarm-gripper2-r" pos="0.05080400 0.01297871 0.00000000" quat="0.50000000 -0.50000000 -0.50000000 -0.50000000">
                     <inertial pos="0.04852268 0.01924224 0.00000000" mass="0.01326692"
                       fullinertia="6.09397015e-05 4.28502472e-05 5.38613387e-05 -2.54028000e-09 -2.35822000e-09 -1.52851400e-07"/>
                     <joint name="rarm-gripper2-r" pos="0 0 0" axis="1.00000000 0.00000000 0.00000000" type="hinge" range="-1.74532925 1.74532925"/>
                     <geom name="rarm-gripper2-r_visual0" type="mesh" mesh="rarm-gripper2-r_mesh" group="2" contype="0" conaffinity="0" rgba="0.50000000 0.50000000 0.50000000 1.00000000"/>
-                    <geom name="rarm-gripper2-r_collision0" type="mesh" mesh="rarm-gripper2-r_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="rarm-gripper2-r_collision0" type="mesh" mesh="rarm-gripper2-r_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="rarm-gripper2-r_collision1" type="mesh" mesh="rarm-gripper2-r_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="rarm-gripper2-r_collision2" type="mesh" mesh="rarm-gripper2-r_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="rarm-gripper2-r_collision3" type="mesh" mesh="rarm-gripper2-r_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="rarm-gripper2-r_collision4" type="mesh" mesh="rarm-gripper2-r_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
                   </body>
                 </body>
               </body>
@@ -107,50 +363,83 @@
           fullinertia="5.86394339e-05 2.89843709e-05 6.55657858e-05 -2.05366000e-09 1.93423000e-09 2.68346000e-09"/>
         <joint name="larm-shoulder-p" pos="0 0 0" axis="0.00000000 1.00000000 0.00000000" type="hinge" range="-3.14159265 3.14159265"/>
         <geom name="larm-shoulder-p_visual0" type="mesh" mesh="larm-shoulder-p_mesh" group="2" contype="0" conaffinity="0" rgba="0.7 0.7 0.7 1"/>
-        <geom name="larm-shoulder-p_collision0" type="mesh" mesh="larm-shoulder-p_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="larm-shoulder-p_collision0" type="mesh" mesh="larm-shoulder-p_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="larm-shoulder-p_collision1" type="mesh" mesh="larm-shoulder-p_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="larm-shoulder-p_collision2" type="mesh" mesh="larm-shoulder-p_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="larm-shoulder-p_collision3" type="mesh" mesh="larm-shoulder-p_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="larm-shoulder-p_collision4" type="mesh" mesh="larm-shoulder-p_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="larm-shoulder-p_collision5" type="mesh" mesh="larm-shoulder-p_c5_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
         <body name="larm-shoulder-r" pos="0.00000000 0.05030400 0.00000000">
           <inertial pos="-0.01314757 0.00855648 0.00000000" mass="0.07837360"
             fullinertia="8.95126351e-05 5.11471039e-05 9.79950490e-05 -6.06237100e-08 1.11560100e-07 1.21717640e-07"/>
           <joint name="larm-shoulder-r" pos="0 0 0" axis="1.00000000 0.00000000 0.00000000" type="hinge" range="-1.91986218 1.91986218"/>
           <geom name="larm-shoulder-r_visual0" type="mesh" mesh="larm-shoulder-r_mesh" group="2" contype="0" conaffinity="0" rgba="0.20000000 0.20000000 0.20000000 1.00000000"/>
-          <geom name="larm-shoulder-r_collision0" type="mesh" mesh="larm-shoulder-r_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="larm-shoulder-r_collision0" type="mesh" mesh="larm-shoulder-r_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="larm-shoulder-r_collision1" type="mesh" mesh="larm-shoulder-r_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="larm-shoulder-r_collision2" type="mesh" mesh="larm-shoulder-r_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="larm-shoulder-r_collision3" type="mesh" mesh="larm-shoulder-r_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
           <body name="larm-shoulder-y" pos="-0.00000000 0.00000000 -0.01500000">
             <inertial pos="0.00000000 0.00000000 0.01650842" mass="0.01286720"
               fullinertia="5.03981222e-05 1.09206415e-05 4.37208245e-05 -3.18804000e-09 3.84132000e-09 -4.70560000e-09"/>
             <joint name="larm-shoulder-y" pos="0 0 0" axis="0.00000000 0.00000000 1.00000000" type="hinge" range="-2.35619449 2.35619449"/>
             <geom name="larm-shoulder-y_visual0" type="mesh" mesh="larm-shoulder-y_mesh" group="2" contype="0" conaffinity="0" rgba="0.7 0.7 0.7 1"/>
-            <geom name="larm-shoulder-y_collision0" type="mesh" mesh="larm-shoulder-y_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="larm-shoulder-y_collision0" type="mesh" mesh="larm-shoulder-y_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="larm-shoulder-y_collision1" type="mesh" mesh="larm-shoulder-y_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="larm-shoulder-y_collision2" type="mesh" mesh="larm-shoulder-y_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="larm-shoulder-y_collision3" type="mesh" mesh="larm-shoulder-y_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
             <body name="larm-elbow-p" pos="0.00000000 0.00000000 -0.04100000">
               <inertial pos="0.01479195 0.00000000 -0.00547743" mass="0.05298010"
                 fullinertia="8.86738444e-05 3.83121261e-05 8.64964900e-05 5.66051341e-08 1.81381499e-08 -6.74218329e-07"/>
               <joint name="larm-elbow-p" pos="0 0 0" axis="0.00000000 1.00000000 0.00000000" type="hinge" range="-2.96705973 2.96705973"/>
               <geom name="larm-elbow-p_visual0" type="mesh" mesh="larm-elbow-p_mesh" group="2" contype="0" conaffinity="0" rgba="0.20000000 0.20000000 0.20000000 1.00000000"/>
-              <geom name="larm-elbow-p_collision0" type="mesh" mesh="larm-elbow-p_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="larm-elbow-p_collision0" type="mesh" mesh="larm-elbow-p_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="larm-elbow-p_collision1" type="mesh" mesh="larm-elbow-p_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="larm-elbow-p_collision2" type="mesh" mesh="larm-elbow-p_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="larm-elbow-p_collision3" type="mesh" mesh="larm-elbow-p_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="larm-elbow-p_collision4" type="mesh" mesh="larm-elbow-p_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
               <body name="larm-wrist-p" pos="-0.02350000 0.00000000 -0.04300000">
                 <inertial pos="-0.00000000 0.01314757 -0.00855648" mass="0.07837360"
                   fullinertia="1.10404481e-04 7.21843899e-05 1.00734681e-04 -6.06237100e-08 1.11560100e-07 1.21717640e-07"/>
                 <joint name="larm-wrist-p" pos="0 0 0" axis="0.00000000 1.00000000 0.00000000" type="hinge" range="-2.18166156 1.74532925"/>
                 <geom name="larm-wrist-p_visual0" type="mesh" mesh="larm-wrist-p_mesh" group="2" contype="0" conaffinity="0" rgba="0.20000000 0.20000000 0.20000000 1.00000000"/>
-                <geom name="larm-wrist-p_collision0" type="mesh" mesh="larm-wrist-p_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                <geom name="larm-wrist-p_collision0" type="mesh" mesh="larm-wrist-p_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                <geom name="larm-wrist-p_collision1" type="mesh" mesh="larm-wrist-p_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                <geom name="larm-wrist-p_collision2" type="mesh" mesh="larm-wrist-p_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                <geom name="larm-wrist-p_collision3" type="mesh" mesh="larm-wrist-p_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
                 <body name="larm-wrist-r" pos="0.01500000 0.00000000 0.00000000">
                   <inertial pos="0.01427345 0.09982094 -0.06750000" mass="0.06825392"
                     fullinertia="1.49296793e-04 7.72826224e-05 1.38760826e-04 -4.50728344e-22 8.61164000e-09 -5.25778000e-09"/>
                   <joint name="larm-wrist-r" pos="0 0 0" axis="1.00000000 0.00000000 0.00000000" type="hinge" range="-2.35619449 2.35619449"/>
                   <geom name="larm-wrist-r_visual0" type="mesh" mesh="larm-wrist-r_mesh" group="2" contype="0" conaffinity="0" rgba="0.7 0.7 0.7 1"/>
-                  <geom name="larm-wrist-r_collision0" type="mesh" mesh="larm-wrist-r_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="larm-wrist-r_collision0" type="mesh" mesh="larm-wrist-r_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="larm-wrist-r_collision1" type="mesh" mesh="larm-wrist-r_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="larm-wrist-r_collision2" type="mesh" mesh="larm-wrist-r_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="larm-wrist-r_collision3" type="mesh" mesh="larm-wrist-r_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="larm-wrist-r_collision4" type="mesh" mesh="larm-wrist-r_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="larm-wrist-r_collision5" type="mesh" mesh="larm-wrist-r_c5_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="larm-wrist-r_collision6" type="mesh" mesh="larm-wrist-r_c6_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="larm-wrist-r_collision7" type="mesh" mesh="larm-wrist-r_c7_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
                   <body name="larm-gripper-r" pos="0.05080400 0.01050000 0.00000000" quat="0.50000000 -0.50000000 -0.50000000 -0.50000000">
                     <inertial pos="0.05260681 0.01521169 -0.00004201" mass="0.01805775"
                       fullinertia="9.75115420e-05 4.52891558e-05 9.19873965e-05 7.55422000e-09 4.21074000e-09 -1.55376580e-07"/>
                     <joint name="larm-gripper-r" pos="0 0 0" axis="1.00000000 0.00000000 0.00000000" type="hinge" range="-1.74532925 1.74532925"/>
                     <geom name="larm-gripper-r_visual0" type="mesh" mesh="larm-gripper-r_mesh" group="2" contype="0" conaffinity="0" rgba="0.50000000 0.50000000 0.50000000 1.00000000"/>
-                    <geom name="larm-gripper-r_collision0" type="mesh" mesh="larm-gripper-r_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="larm-gripper-r_collision0" type="mesh" mesh="larm-gripper-r_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="larm-gripper-r_collision1" type="mesh" mesh="larm-gripper-r_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="larm-gripper-r_collision2" type="mesh" mesh="larm-gripper-r_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="larm-gripper-r_collision3" type="mesh" mesh="larm-gripper-r_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="larm-gripper-r_collision4" type="mesh" mesh="larm-gripper-r_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
                   </body>
                   <body name="larm-gripper2-r" pos="0.05080400 -0.01297871 0.00000000" quat="0.50000000 0.50000000 0.50000000 -0.50000000">
                     <inertial pos="0.04852268 -0.01924224 -0.00000000" mass="0.01326692"
                       fullinertia="6.09397015e-05 4.28502472e-05 5.38613387e-05 -2.54028000e-09 -2.35822000e-09 -1.52851400e-07"/>
                     <joint name="larm-gripper2-r" pos="0 0 0" axis="1.00000000 0.00000000 0.00000000" type="hinge" range="-1.74532925 1.74532925"/>
                     <geom name="larm-gripper2-r_visual0" type="mesh" mesh="larm-gripper2-r_mesh" group="2" contype="0" conaffinity="0" rgba="0.50000000 0.50000000 0.50000000 1.00000000"/>
-                    <geom name="larm-gripper2-r_collision0" type="mesh" mesh="larm-gripper2-r_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="larm-gripper2-r_collision0" type="mesh" mesh="larm-gripper2-r_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="larm-gripper2-r_collision1" type="mesh" mesh="larm-gripper2-r_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="larm-gripper2-r_collision2" type="mesh" mesh="larm-gripper2-r_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="larm-gripper2-r_collision3" type="mesh" mesh="larm-gripper2-r_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                    <geom name="larm-gripper2-r_collision4" type="mesh" mesh="larm-gripper2-r_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
                   </body>
                 </body>
               </body>
@@ -163,37 +452,62 @@
           fullinertia="3.83395777e-05 3.21840977e-05 4.20662028e-05 -2.05366000e-09 1.93423000e-09 2.68346000e-09"/>
         <joint name="rleg-crotch-y" pos="0 0 0" axis="0.00000000 0.00000000 1.00000000" type="hinge" range="-1.57079633 1.57079633"/>
         <geom name="rleg-crotch-y_visual0" type="mesh" mesh="rleg-crotch-y_mesh" group="2" contype="0" conaffinity="0" rgba="0.7 0.7 0.7 1"/>
-        <geom name="rleg-crotch-y_collision0" type="mesh" mesh="rleg-crotch-y_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="rleg-crotch-y_collision0" type="mesh" mesh="rleg-crotch-y_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="rleg-crotch-y_collision1" type="mesh" mesh="rleg-crotch-y_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="rleg-crotch-y_collision2" type="mesh" mesh="rleg-crotch-y_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="rleg-crotch-y_collision3" type="mesh" mesh="rleg-crotch-y_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="rleg-crotch-y_collision4" type="mesh" mesh="rleg-crotch-y_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="rleg-crotch-y_collision5" type="mesh" mesh="rleg-crotch-y_c5_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
         <body name="rleg-crotch-r" pos="0.00000000 -0.00000000 -0.05030400">
           <inertial pos="-0.01314757 -0.00000000 -0.00855648" mass="0.07837360"
             fullinertia="6.58658533e-05 6.94130972e-05 5.60822739e-05 -6.06237100e-08 1.11560100e-07 1.21717640e-07"/>
           <joint name="rleg-crotch-r" pos="0 0 0" axis="1.00000000 0.00000000 0.00000000" type="hinge" range="-1.65806279 1.65806279"/>
           <geom name="rleg-crotch-r_visual0" type="mesh" mesh="rleg-crotch-r_mesh" group="2" contype="0" conaffinity="0" rgba="0.20000000 0.20000000 0.20000000 1.00000000"/>
-          <geom name="rleg-crotch-r_collision0" type="mesh" mesh="rleg-crotch-r_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="rleg-crotch-r_collision0" type="mesh" mesh="rleg-crotch-r_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="rleg-crotch-r_collision1" type="mesh" mesh="rleg-crotch-r_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="rleg-crotch-r_collision2" type="mesh" mesh="rleg-crotch-r_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="rleg-crotch-r_collision3" type="mesh" mesh="rleg-crotch-r_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
           <body name="rleg-crotch-p" pos="0.00000000 0.00000000 0.00000000">
             <inertial pos="0.00000000 -0.00000000 -0.03373710" mass="0.02243400"
               fullinertia="8.42161743e-05 7.60033713e-05 1.63204790e-05 -4.33420600e-09 4.70761400e-09 6.89720000e-10"/>
             <joint name="rleg-crotch-p" pos="0 0 0" axis="0.00000000 1.00000000 0.00000000" type="hinge" range="-2.35619449 1.57079633"/>
             <geom name="rleg-crotch-p_visual0" type="mesh" mesh="rleg-crotch-p_mesh" group="2" contype="0" conaffinity="0" rgba="0.50000000 0.50000000 0.50000000 1.00000000"/>
-            <geom name="rleg-crotch-p_collision0" type="mesh" mesh="rleg-crotch-p_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="rleg-crotch-p_collision0" type="mesh" mesh="rleg-crotch-p_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="rleg-crotch-p_collision1" type="mesh" mesh="rleg-crotch-p_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="rleg-crotch-p_collision2" type="mesh" mesh="rleg-crotch-p_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="rleg-crotch-p_collision3" type="mesh" mesh="rleg-crotch-p_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="rleg-crotch-p_collision4" type="mesh" mesh="rleg-crotch-p_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="rleg-crotch-p_collision5" type="mesh" mesh="rleg-crotch-p_c5_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
             <body name="rleg-knee-p" pos="0.00000000 0.00000000 -0.05800000">
               <inertial pos="0.01096576 -0.00000000 -0.01228381" mass="0.05430010"
                 fullinertia="1.50481348e-04 1.39324790e-04 4.00469960e-05 5.54707591e-08 2.00452438e-08 -6.81607389e-07"/>
               <joint name="rleg-knee-p" pos="0 0 0" axis="0.00000000 1.00000000 0.00000000" type="hinge" range="-1.74532925 2.79252680"/>
               <geom name="rleg-knee-p_visual0" type="mesh" mesh="rleg-knee-p_mesh" group="2" contype="0" conaffinity="0" rgba="0.20000000 0.20000000 0.20000000 1.00000000"/>
-              <geom name="rleg-knee-p_collision0" type="mesh" mesh="rleg-knee-p_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="rleg-knee-p_collision0" type="mesh" mesh="rleg-knee-p_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="rleg-knee-p_collision1" type="mesh" mesh="rleg-knee-p_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="rleg-knee-p_collision2" type="mesh" mesh="rleg-knee-p_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="rleg-knee-p_collision3" type="mesh" mesh="rleg-knee-p_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="rleg-knee-p_collision4" type="mesh" mesh="rleg-knee-p_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
               <body name="rleg-ankle-p" pos="0.00000000 -0.00000000 -0.05797629">
                 <inertial pos="-0.01314757 0.00000000 0.00855648" mass="0.07837360"
                   fullinertia="1.62043771e-04 1.65591014e-04 5.60822739e-05 -6.06237100e-08 1.11560100e-07 1.21717640e-07"/>
                 <joint name="rleg-ankle-p" pos="0 0 0" axis="0.00000000 1.00000000 0.00000000" type="hinge" range="-1.83259571 1.83259571"/>
                 <geom name="rleg-ankle-p_visual0" type="mesh" mesh="rleg-ankle-p_mesh" group="2" contype="0" conaffinity="0" rgba="0.20000000 0.20000000 0.20000000 1.00000000"/>
-                <geom name="rleg-ankle-p_collision0" type="mesh" mesh="rleg-ankle-p_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                <geom name="rleg-ankle-p_collision0" type="mesh" mesh="rleg-ankle-p_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                <geom name="rleg-ankle-p_collision1" type="mesh" mesh="rleg-ankle-p_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                <geom name="rleg-ankle-p_collision2" type="mesh" mesh="rleg-ankle-p_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                <geom name="rleg-ankle-p_collision3" type="mesh" mesh="rleg-ankle-p_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
                 <body name="rleg-ankle-r" pos="0.00000000 0.00000000 0.00000000">
                   <inertial pos="0.00134174 -0.00340148 -0.03645878" mass="0.05540673"
                     fullinertia="3.94533368e-04 3.25991348e-04 1.04777423e-04 -2.05345781e-09 1.03610184e-08 1.97984233e-08"/>
                   <joint name="rleg-ankle-r" pos="0 0 0" axis="1.00000000 0.00000000 0.00000000" type="hinge" range="-2.96705973 2.96705973"/>
                   <geom name="rleg-ankle-r_visual0" type="mesh" mesh="rleg-ankle-r_mesh" group="2" contype="0" conaffinity="0" rgba="0.19921900 0.19921900 0.19921900 1.00000000"/>
-                  <geom name="rleg-ankle-r_collision0" type="mesh" mesh="rleg-ankle-r_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="rleg-ankle-r_collision0" type="mesh" mesh="rleg-ankle-r_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="rleg-ankle-r_collision1" type="mesh" mesh="rleg-ankle-r_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="rleg-ankle-r_collision2" type="mesh" mesh="rleg-ankle-r_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="rleg-ankle-r_collision3" type="mesh" mesh="rleg-ankle-r_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="rleg-ankle-r_collision4" type="mesh" mesh="rleg-ankle-r_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="rleg-ankle-r_collision5" type="mesh" mesh="rleg-ankle-r_c5_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
                 </body>
               </body>
             </body>
@@ -205,37 +519,62 @@
           fullinertia="3.83395777e-05 3.21840977e-05 4.20662028e-05 -2.05366000e-09 1.93423000e-09 2.68346000e-09"/>
         <joint name="lleg-crotch-y" pos="0 0 0" axis="0.00000000 0.00000000 1.00000000" type="hinge" range="-1.57079633 1.57079633"/>
         <geom name="lleg-crotch-y_visual0" type="mesh" mesh="lleg-crotch-y_mesh" group="2" contype="0" conaffinity="0" rgba="0.7 0.7 0.7 1"/>
-        <geom name="lleg-crotch-y_collision0" type="mesh" mesh="lleg-crotch-y_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="lleg-crotch-y_collision0" type="mesh" mesh="lleg-crotch-y_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="lleg-crotch-y_collision1" type="mesh" mesh="lleg-crotch-y_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="lleg-crotch-y_collision2" type="mesh" mesh="lleg-crotch-y_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="lleg-crotch-y_collision3" type="mesh" mesh="lleg-crotch-y_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="lleg-crotch-y_collision4" type="mesh" mesh="lleg-crotch-y_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="lleg-crotch-y_collision5" type="mesh" mesh="lleg-crotch-y_c5_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
         <body name="lleg-crotch-r" pos="0.00000000 -0.00000000 -0.05030400">
           <inertial pos="-0.01314757 -0.00000000 -0.00855648" mass="0.07837360"
             fullinertia="6.58658533e-05 6.94130972e-05 5.60822739e-05 -6.06237100e-08 1.11560100e-07 1.21717640e-07"/>
           <joint name="lleg-crotch-r" pos="0 0 0" axis="1.00000000 0.00000000 0.00000000" type="hinge" range="-1.65806279 1.65806279"/>
           <geom name="lleg-crotch-r_visual0" type="mesh" mesh="lleg-crotch-r_mesh" group="2" contype="0" conaffinity="0" rgba="0.20000000 0.20000000 0.20000000 1.00000000"/>
-          <geom name="lleg-crotch-r_collision0" type="mesh" mesh="lleg-crotch-r_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="lleg-crotch-r_collision0" type="mesh" mesh="lleg-crotch-r_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="lleg-crotch-r_collision1" type="mesh" mesh="lleg-crotch-r_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="lleg-crotch-r_collision2" type="mesh" mesh="lleg-crotch-r_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="lleg-crotch-r_collision3" type="mesh" mesh="lleg-crotch-r_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
           <body name="lleg-crotch-p" pos="0.00000000 0.00000000 0.00000000">
             <inertial pos="0.00000000 -0.00000000 -0.03373710" mass="0.02243400"
               fullinertia="8.42161743e-05 7.60033713e-05 1.63204790e-05 -4.33420600e-09 4.70761400e-09 6.89720000e-10"/>
             <joint name="lleg-crotch-p" pos="0 0 0" axis="0.00000000 1.00000000 0.00000000" type="hinge" range="-2.35619449 1.57079633"/>
             <geom name="lleg-crotch-p_visual0" type="mesh" mesh="lleg-crotch-p_mesh" group="2" contype="0" conaffinity="0" rgba="0.50000000 0.50000000 0.50000000 1.00000000"/>
-            <geom name="lleg-crotch-p_collision0" type="mesh" mesh="lleg-crotch-p_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="lleg-crotch-p_collision0" type="mesh" mesh="lleg-crotch-p_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="lleg-crotch-p_collision1" type="mesh" mesh="lleg-crotch-p_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="lleg-crotch-p_collision2" type="mesh" mesh="lleg-crotch-p_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="lleg-crotch-p_collision3" type="mesh" mesh="lleg-crotch-p_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="lleg-crotch-p_collision4" type="mesh" mesh="lleg-crotch-p_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+            <geom name="lleg-crotch-p_collision5" type="mesh" mesh="lleg-crotch-p_c5_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
             <body name="lleg-knee-p" pos="0.00000000 0.00000000 -0.05800000">
               <inertial pos="0.01096576 -0.00000000 -0.01228381" mass="0.05430010"
                 fullinertia="1.50481348e-04 1.39324790e-04 4.00469960e-05 5.54707591e-08 2.00452438e-08 -6.81607389e-07"/>
               <joint name="lleg-knee-p" pos="0 0 0" axis="0.00000000 1.00000000 0.00000000" type="hinge" range="-1.74532925 2.79252680"/>
               <geom name="lleg-knee-p_visual0" type="mesh" mesh="lleg-knee-p_mesh" group="2" contype="0" conaffinity="0" rgba="0.20000000 0.20000000 0.20000000 1.00000000"/>
-              <geom name="lleg-knee-p_collision0" type="mesh" mesh="lleg-knee-p_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="lleg-knee-p_collision0" type="mesh" mesh="lleg-knee-p_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="lleg-knee-p_collision1" type="mesh" mesh="lleg-knee-p_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="lleg-knee-p_collision2" type="mesh" mesh="lleg-knee-p_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="lleg-knee-p_collision3" type="mesh" mesh="lleg-knee-p_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+              <geom name="lleg-knee-p_collision4" type="mesh" mesh="lleg-knee-p_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
               <body name="lleg-ankle-p" pos="0.00000000 -0.00000000 -0.05797629">
                 <inertial pos="-0.01314757 0.00000000 0.00855648" mass="0.07837360"
                   fullinertia="1.62043771e-04 1.65591014e-04 5.60822739e-05 -6.06237100e-08 1.11560100e-07 1.21717640e-07"/>
                 <joint name="lleg-ankle-p" pos="0 0 0" axis="0.00000000 1.00000000 0.00000000" type="hinge" range="-1.83259571 1.83259571"/>
                 <geom name="lleg-ankle-p_visual0" type="mesh" mesh="lleg-ankle-p_mesh" group="2" contype="0" conaffinity="0" rgba="0.20000000 0.20000000 0.20000000 1.00000000"/>
-                <geom name="lleg-ankle-p_collision0" type="mesh" mesh="lleg-ankle-p_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                <geom name="lleg-ankle-p_collision0" type="mesh" mesh="lleg-ankle-p_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                <geom name="lleg-ankle-p_collision1" type="mesh" mesh="lleg-ankle-p_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                <geom name="lleg-ankle-p_collision2" type="mesh" mesh="lleg-ankle-p_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                <geom name="lleg-ankle-p_collision3" type="mesh" mesh="lleg-ankle-p_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
                 <body name="lleg-ankle-r" pos="0.00000000 0.00000000 0.00000000">
                   <inertial pos="0.00134174 0.00340148 -0.03645878" mass="0.05540673"
                     fullinertia="3.94533368e-04 3.25991348e-04 1.04777423e-04 -2.05345781e-09 1.03610184e-08 1.97984233e-08"/>
                   <joint name="lleg-ankle-r" pos="0 0 0" axis="1.00000000 0.00000000 0.00000000" type="hinge" range="-2.96705973 2.96705973"/>
                   <geom name="lleg-ankle-r_visual0" type="mesh" mesh="lleg-ankle-r_mesh" group="2" contype="0" conaffinity="0" rgba="0.19921900 0.19921900 0.19921900 1.00000000"/>
-                  <geom name="lleg-ankle-r_collision0" type="mesh" mesh="lleg-ankle-r_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="lleg-ankle-r_collision0" type="mesh" mesh="lleg-ankle-r_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="lleg-ankle-r_collision1" type="mesh" mesh="lleg-ankle-r_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="lleg-ankle-r_collision2" type="mesh" mesh="lleg-ankle-r_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="lleg-ankle-r_collision3" type="mesh" mesh="lleg-ankle-r_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="lleg-ankle-r_collision4" type="mesh" mesh="lleg-ankle-r_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+                  <geom name="lleg-ankle-r_collision5" type="mesh" mesh="lleg-ankle-r_c5_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
                 </body>
               </body>
             </body>
@@ -247,13 +586,27 @@
           fullinertia="3.40417989e-05 3.81250774e-05 2.54219223e-05 1.01400370e-24 8.61164000e-09 -5.25778000e-09"/>
         <joint name="head-neck-y" pos="0 0 0" axis="0.00000000 0.00000000 1.00000000" type="hinge" range="-2.96705973 2.96705973"/>
         <geom name="head-neck-y_visual0" type="mesh" mesh="head-neck-y_mesh" group="2" contype="0" conaffinity="0" rgba="0.7 0.7 0.7 1"/>
-        <geom name="head-neck-y_collision0" type="mesh" mesh="head-neck-y_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="head-neck-y_collision0" type="mesh" mesh="head-neck-y_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="head-neck-y_collision1" type="mesh" mesh="head-neck-y_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="head-neck-y_collision2" type="mesh" mesh="head-neck-y_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="head-neck-y_collision3" type="mesh" mesh="head-neck-y_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+        <geom name="head-neck-y_collision4" type="mesh" mesh="head-neck-y_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
         <body name="head-neck-p" pos="0.00000000 0.00000000 0.03600000">
           <inertial pos="-0.00790813 -0.00022350 0.11530609" mass="0.04905236"
             fullinertia="2.05326007e-04 1.91466134e-04 3.04342514e-05 7.65858543e-08 8.18905961e-07 -1.56729717e-06"/>
           <joint name="head-neck-p" pos="0 0 0" axis="0.00000000 1.00000000 0.00000000" type="hinge" range="-2.09439510 2.09439510"/>
           <geom name="head-neck-p_visual0" type="mesh" mesh="head-neck-p_mesh" group="2" contype="0" conaffinity="0" rgba="0.50000000 0.50000000 0.50000000 1.00000000"/>
-          <geom name="head-neck-p_collision0" type="mesh" mesh="head-neck-p_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="head-neck-p_collision0" type="mesh" mesh="head-neck-p_c0_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="head-neck-p_collision1" type="mesh" mesh="head-neck-p_c1_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="head-neck-p_collision2" type="mesh" mesh="head-neck-p_c2_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="head-neck-p_collision3" type="mesh" mesh="head-neck-p_c3_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="head-neck-p_collision4" type="mesh" mesh="head-neck-p_c4_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="head-neck-p_collision5" type="mesh" mesh="head-neck-p_c5_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="head-neck-p_collision6" type="mesh" mesh="head-neck-p_c6_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="head-neck-p_collision7" type="mesh" mesh="head-neck-p_c7_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="head-neck-p_collision8" type="mesh" mesh="head-neck-p_c8_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="head-neck-p_collision9" type="mesh" mesh="head-neck-p_c9_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
+          <geom name="head-neck-p_collision10" type="mesh" mesh="head-neck-p_c10_mesh" group="3" rgba="0.4 0.4 0.4 1"/>
         </body>
       </body>
     </body>

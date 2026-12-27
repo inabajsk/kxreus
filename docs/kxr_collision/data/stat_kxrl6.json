@@ -1,0 +1,21 @@
+{
+ "A": {
+  "active": 0.0,
+  "excl": 0.0,
+  "pairs": {}
+ },
+ "B": {
+  "active": 0.0,
+  "excl": 0.0,
+  "pairs": {}
+ },
+ "frames": 600,
+ "ncoll": [
+  19,
+  108
+ ],
+ "excl_pairs": [
+  0,
+  0
+ ]
+}

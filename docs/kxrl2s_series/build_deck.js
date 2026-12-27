@@ -608,6 +608,39 @@ for (const [t, n] of [["slope_up", "上り坂（約 15°）"], ["stairs_up", "�
     const e = M2[R].ter[t]; return e ? `前進 ${e.F.toFixed(2)} m/s・転倒 ${pc(e.fall)}` : "";
   }, "段 2（地形 2000＋3000 回）後の方策を、背中に AtomS3＋ベースを載せたモデルで評価。難しさ 0.8、指令列は平地と同じ");
 }
+// ---------- 段 3：地形に気づく方策（A+B）。データは ../kxr_terrain_aware/data/raw（tools/collect_all.sh） ----------
+{
+  const TA = (f) => path.join(W, "..", "kxr_terrain_aware", "data", "raw", f);
+  const TJ = (f) => (fs.existsSync(TA(f)) ? JSON.parse(fs.readFileSync(TA(f))) : null);
+  const fwdOf = (d) => { if (!d) return null; const g = d.segments.find((x) => x.segment === "FORWARD"); return { F: g ? g.achieved_mean[0] : null, fall: d.fall_rate_any }; };
+  const TS = {};
+  ROB7.forEach(([R]) => {
+    const e = { pre: {}, ab: {} };
+    ["rough", "slope_up", "stairs_up", "stairs_down"].forEach((t) => { e.pre[t] = fwdOf(TJ(`tr_${R}_pre_${t}.json`)); e.ab[t] = fwdOf(TJ(`tr_${R}_tsAB_3000_${t}.json`)); });
+    e.pre.flat = fwdOf(TJ(`sc_${R}_pre.json`)); e.ab.flat = fwdOf(TJ(`sc_${R}_tsAB_3000.json`));
+    TS[R] = e;
+  });
+  const anyAB = ROB7.some(([R]) => TS[R].ab.slope_up);
+  if (anyAB) {
+    const s = content("段 3 の結果：地形に気づく方策（A+B）で 3000 回追加学習（難しさ 0.8・16 体）");
+    const T = [["slope_up", "上り坂"], ["stairs_up", "上り階段"], ["stairs_down", "下り階段"], ["rough", "でこぼこ"], ["flat", "平地"]];
+    const cell = (a, b) => { const f = (e) => (e && e.F !== null ? `${e.F.toFixed(2)}・${pc(e.fall)}` : "—"); return `${f(a)} → ${f(b)}`; };
+    const rows = [["機種（学習前 → A+B）", ...T.map((t) => t[1])]];
+    ROB7.forEach(([R]) => rows.push([R, ...T.map(([t]) => cell(TS[R].pre[t], TS[R].ab[t]))]));
+    table(s, rows, 0.55, 1.3, 12.2, [2.2, 2.0, 2.0, 2.0, 2.0, 2.0], { fs: 11, rowH: 0.44 });
+    bullets(s, M2NOTE.ts_ab || [
+      "A+B = 方策の入力に直前 6 ステップの角速度・重力の向き・関節角を足し（101 → 317）、学習中の critic にだけ足元の高さ 77 点を見せる。段 2 の 5000 回後（rough-bp1）から、増えた入力の重みを 0 にして 3000 回追加学習",
+      "各マスは前進指令 0.24 m/s での前進速度 m/s・転倒率。学習前も A+B と同じ地形の設定・同じ評価で測り直した（前のページの表とは地形の設定が違う）",
+      "詳しい比較（今のまま追加学習・critic だけ B との違い、構成図）は docs/kxr_terrain_aware/kxr_terrain_aware.pptx",
+    ], 0.55, 5.0, 12.2, 1.95, 12);
+    for (const [t, n] of [["slope_up", "上り坂"], ["stairs_up", "上り階段"]]) {
+      vidGrid(`7 機種の地形歩行（A+B, 段 3）：${n}`, ROB7, (R) => `mj_${R}_tsab_${t}`, (R) => {
+        const a = TS[R].pre[t], b = TS[R].ab[t];
+        return b ? `前進 ${a && a.F !== null ? a.F.toFixed(2) : "—"} → ${b.F.toFixed(2)} m/s・転倒 ${pc(a ? a.fall : null)} → ${pc(b.fall)}` : "";
+      }, "段 3（A+B で 3000 回）後の方策。難しさ 0.8、背中に AtomS3＋ベースつき。キャプションは 学習前 → A+B");
+    }
+  }
+}
 vidGrid("irtviewer：EusLisp のモジュールつきモデルで同じ歩行を再生", ROB7, (R) => `irt_${R}_m2`, (R) => `models/${R}.l`,
   "MuJoCo の段 1 の歩行（関節角と胴の位置・姿勢）を models/kxrl2s*.l（ねじ込み脱着モジュールつき）に入れて再生。run_walk_irt.sh");
 

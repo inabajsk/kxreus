@@ -1,0 +1,21 @@
+{
+ "link": {
+  "geoms": 31,
+  "hull_verts": 1737,
+  "excludes": 0,
+  "forward_us_median": 54.5344955753535,
+  "forward_us_mean": 54.96919784086963,
+  "contacts_mean": 1.8533333333333333,
+  "self_pen_frames": 0.0
+ },
+ "part": {
+  "geoms": 192,
+  "hull_verts": 4634,
+  "excludes": 0,
+  "forward_us_median": 67.46849976480007,
+  "forward_us_mean": 68.08476955888585,
+  "contacts_mean": 1.655,
+  "self_pen_frames": 0.0
+ },
+ "speedup": 0.8082956604261927
+}

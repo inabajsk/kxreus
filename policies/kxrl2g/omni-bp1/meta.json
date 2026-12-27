@@ -1,0 +1,39 @@
+{
+  "name": "omni-bp1",
+  "robot": "kxrl2g",
+  "model": "kxrl2g-s3",
+  "mode": "walk",
+  "checkpoint": "model_15992.pt",
+  "host": "spark1",
+  "run": "walking-kxr-rl/logs/rsl_rl/kxrl2g_walk/2026-12-27_17-25-08_l2g-bp3",
+  "job": "l2g-bp3",
+  "env": {
+    "KXR_OMNI_RANGE": "0.3",
+    "KXR_NJMAX": "3000",
+    "KXR_PROGRESS_W": "0.5"
+  },
+  "resume_from": "l2g-bp2",
+  "archived": "2026-12-27 18:50:06",
+  "note": "For kxrl2g-s3 (backpack AtomS3 + M5StickV head), 2026-12-27. Mainly forward/backward: fwd 0.184, back -0.205 m/s, but lateral only 0.04-0.08 m/s and turn 0.02-0.05 rad/s (cmd 0.24 / 0.24). No falls (MuJoCo, self-collision ON, flat, 16 envs). The distributed omni-v4 falls 100% on the new body. omni-free 11495 + 1500 + 1000 + 2000 it (last: default kernels, PROGRESS_W 0.5). The 100% torso/crotch-p penetration in the selfcol JSON is a pair that is excluded in training (it overlaps in the home stance).",
+  "control": {
+    "sim_dt_s": 0.005,
+    "decimation": 4,
+    "control_dt_s": 0.02,
+    "control_hz": 50.0,
+    "obs_delay_steps": [
+      0,
+      0
+    ],
+    "action_delay_steps": [
+      0,
+      0
+    ],
+    "actuator": {
+      "stiffness": 25.0,
+      "damping": 1.0,
+      "effort_limit": 0.656248,
+      "armature": 0.005
+    },
+    "note": "control_hz = 1 / (sim_dt * decimation). Delays are in control steps; [0, 0] = trained without latency. The M5 .bin holds only the normaliser and weights: the firmware runs it at its own POLICY_*_CONTROL_HZ (policy_spec_*.h), which must match control_hz."
+  }
+}

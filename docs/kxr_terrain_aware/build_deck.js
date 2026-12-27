@@ -301,26 +301,29 @@ const M2 = (T) => {
 
 // 地形ごとの結果
 {
-  const s = content("3000 回後の地形ごとの結果（難しさ 0.8・16 台・前進 0.24 m/s の指令）");
+  const s = content("3000 回後の地形ごとの結果（難しさ 0.8・16 台）");
   const rows = [["", ...TER.map((t) => t[1])]];
-  rows.push(["学習前（m2rough2 9997）", ...TER.map((t) => { const m = M2(t[0]); return m ? `${f2(m.fwd)} / ${pc(m.fall)}` : "—"; })]);
+  // 学習前は同じ地形の設定で測り直した値（tools/pre_eval.sh → data/raw/{sc,tr}_<R>_pre*.json）があるときだけ
+  const PJ = (f) => { const q = path.join(W, "data", "raw", f); return fs.existsSync(q) ? JSON.parse(fs.readFileSync(q)) : null; };
+  const pre = (T) => { const d = PJ(T === "flat" ? `sc_kxrl2s-50x60_pre.json` : `tr_kxrl2s-50x60_pre_${T}.json`); return d ? { fwd: d.segments.find((g) => g.segment === "FORWARD").achieved_mean[0], fall: d.fall_rate_any } : null; };
+  if (pre("slope_up")) rows.push(["学習前（rough-bp1）", ...TER.map((t) => { const m = pre(t[0]); return m ? `${f2(m.fwd)} / ${pc(m.fall)}` : "—"; })]);
   RUNS.forEach((r) => { const k = lastK(r.k); rows.push([r.name + (k ? `（+${k}）` : ""), ...TER.map((t) => (k ? `${f2(at(r.k, k, t[0], "fwd"))} / ${pc(at(r.k, k, t[0], "fall"))}` : "—"))]); });
   table(s, rows, 0.6, 1.3, 12.1, [3.6, 1.7, 1.7, 1.7, 1.7, 1.7], { fs: 13 });
-  txt(s, "各欄 = 前進の速さ m/s / 転倒率。平地は自己衝突ありの全方向評価の前進と転倒", 0.6, 3.55, 12, 0.3, { fontSize: 11, color: HEX.accent6 });
+  txt(s, "各欄 = 前進の速さ m/s / 転倒率。平地は自己衝突ありの全方向評価の前進と転倒。グラフの線: 灰 = 今のまま、青 = B、橙 = A+B", 0.6, 3.55, 12, 0.3, { fontSize: 11, color: HEX.accent6 });
   // 500 回ごとの上り坂・上り階段の転倒率
   const ks = [500, 1000, 1500, 2000, 2500, 3000];
-  const ch = (T, x, title) => {
-    const ser = RUNS.filter((r) => lastK(r.k)).map((r) => ({ name: r.name, labels: ks.map(String), values: ks.map((k) => { const v = at(r.k, k, T, "fwd"); return v === null ? null : v; }) }));
+  const ch = (T, x, title, fld = "fwd") => {
+    const ser = RUNS.filter((r) => lastK(r.k)).map((r) => ({ name: r.name, labels: ks.map(String), values: ks.map((k) => { const v = at(r.k, k, T, fld); return v === null ? null : (fld === "fall" ? Math.round(v * 100) : v); }) }));
     if (!ser.length) return;
     s.addChart(pres.charts.LINE, ser, {
       x, y: 3.9, w: 6.0, h: 3.05, chartColors: RUNS.filter((r) => lastK(r.k)).map((r) => r.color), lineSize: 2, lineDataSymbolSize: 5,
       showTitle: true, title, titleFontSize: 12, titleFontFace: "+mn-lt", showLegend: false,
       catAxisLabelFontSize: 10, valAxisLabelFontSize: 10, catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt",
-      valAxisMinVal: 0, valGridLine: { color: "D9DEE5", size: 0.5 }, catGridLine: { style: "none" }, objectName: nm("chart-" + T),
+      valAxisMinVal: 0, valGridLine: { color: "D9DEE5", size: 0.5 }, catGridLine: { style: "none" }, objectName: nm("chart-" + T + fld),
     });
   };
-  ch("slope_up", 0.5, "上り坂の前進の速さ m/s（500 回ごと）");
-  ch("stairs_up", 6.75, "上り階段の前進の速さ m/s（500 回ごと）");
+  ch("slope_up", 0.5, "上り坂の転倒率 %（500 回ごと）", "fall");
+  ch("slope_up", 6.75, "上り坂の前進の速さ m/s（500 回ごと）");
 }
 
 // 動画
