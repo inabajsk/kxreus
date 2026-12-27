@@ -23,6 +23,7 @@ ap.add_argument("robot"); ap.add_argument("out"); ap.add_argument("motions")
 ap.add_argument("--mjcf", default=None)
 ap.add_argument("--json", default=None)
 ap.add_argument("--title", default="")
+ap.add_argument("--name", default="", help="name shown in the footer (default: robot), e.g. kxrl4t-c")
 ap.add_argument("--w", type=int, default=640); ap.add_argument("--h", type=int, default=480)
 ap.add_argument("--fps", type=int, default=30)
 ap.add_argument("--tau", type=float, default=0.656)
@@ -60,6 +61,15 @@ xml = xml.replace("<worldbody>", '<worldbody><light pos="0.3 -0.5 1.5" dir="-0.2
 # visual meshes: KXR-ish two-tone (servo cases dark, frames light) by mesh index parity is
 # meaningless, so colour by geom size later; here give all visuals the light material
 xml = re.sub(r'(group="2" contype="0" conaffinity="0" type="mesh")', r'\1 material="body"', xml)
+# Body pairs already touching in the home pose are excluded from self-collision, as in
+# training (robot_cfg.self_collision_plan): written into the XML before compiling.
+if not a.no_selfcol:
+  sys.path.insert(0, os.path.join(KXR, "walking-kxr-rl"))
+  from kxr_rl.robot_cfg import self_collision_plan
+  _bits, _excl = self_collision_plan(a.robot)
+  if _excl:
+    xml = xml.replace("</mujoco>", "<contact>%s</contact></mujoco>" % "".join(
+      '<exclude body1="%s" body2="%s"/>' % p for p in _excl), 1)
 m = mujoco.MjModel.from_xml_string(xml)
 # Self-collision exactly as walking-kxr-rl trains (kxr_rl.robot_cfg.self_collision_plan):
 # geoms of different limbs (and limb vs torso) collide, as real parts do.
@@ -67,7 +77,7 @@ if not a.no_selfcol:
   sys.path.insert(0, os.path.join(KXR, "walking-kxr-rl"))
   from kxr_rl.robot_cfg import self_collision_plan
   bits, excludes = self_collision_plan(a.robot)
-  assert not excludes, "home-pose exclusions not supported here: %s" % (excludes,)
+  if excludes: print("self-collision: excluded home-pose pairs %s" % (excludes,))
   nset = 0
   for g in range(m.ngeom):
     gname = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, g) or ""
@@ -162,7 +172,7 @@ def render(label):
   dr = ImageDraw.Draw(img)
   dr.rectangle([0, 0, a.w, 34], fill=(20, 24, 30))
   dr.text((10, 4), label, font=font, fill=(255, 255, 255))
-  dr.text((10, a.h - 24), "%s  MuJoCo physics  t=%.1fs  (position servo %.2f N·m)" % (a.robot, data.time, a.tau),
+  dr.text((10, a.h - 24), "%s  MuJoCo physics  t=%.1fs  (position servo %.2f N·m)" % (a.name or a.robot, data.time, a.tau),
           font=font_s, fill=(40, 40, 40))
   img.save(os.path.join(tmp, "f%05d.png" % nfr))
   nfr += 1

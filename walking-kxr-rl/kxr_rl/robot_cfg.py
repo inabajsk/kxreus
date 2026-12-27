@@ -203,7 +203,16 @@ def get_spec(name: str) -> mujoco.MjSpec:
   path = home_path(name)
   if path.exists():
     with path.open() as f:
-      offsets = json.load(f).get("foot_offsets") or {}
+      home = json.load(f)
+    offsets = home.get("foot_offsets") or {}
+    # KXR_FOOT_SITE=centre: put the site at the middle of the sole instead.
+    # measure_home.py's lowest collision vertex is an arbitrary CORNER of a
+    # flat sole -- on kxrl2s front-inner for the left foot and rear-inner for
+    # the right, 8 cm apart fore-aft -- so every foot-site reward (clearance,
+    # slip, lateral gap, stride lead) read the two feet asymmetrically. The
+    # policy it trained walked with the left foot always ahead (2026-12-26).
+    if os.environ.get("KXR_FOOT_SITE", "") == "centre":
+      offsets = home.get("foot_offsets_sole_centre") or offsets
   for limb_key, limb in robot.support.items():
     body = spec.body(limb.foot_link)
     body.add_site(name=foot_site_name(limb_key),

@@ -1,0 +1,213 @@
+{
+  "base_height": 0.098800,
+  "base_quat": [
+    0.999449,
+    0.0,
+    -0.033184,
+    5e-06
+  ],
+  "expected_support": [
+    "larm",
+    "lleg",
+    "rarm",
+    "rleg"
+  ],
+  "foot_offsets": {
+    "larm": [
+      0.0485,
+      0.0115,
+      -0.013
+    ],
+    "lleg": [
+      -0.0525,
+      -0.0105,
+      -0.031
+    ],
+    "rarm": [
+      0.0485,
+      -0.0115,
+      -0.013
+    ],
+    "rleg": [
+      -0.0525,
+      0.0105,
+      -0.031
+    ]
+  },
+  "fully_footed": true,
+  "gait_joints": {
+    "larm-elbow-p": {
+      "range_rad": 5.340708,
+      "span_x_m": 0.275161,
+      "span_z_m": 0.275121,
+      "stride_m": 0.090142
+    },
+    "larm-gripper-r": {
+      "range_rad": 3.141594,
+      "span_x_m": 0.0,
+      "span_z_m": 0.0,
+      "stride_m": 0.0
+    },
+    "larm-gripper2-r": {
+      "range_rad": 3.141594,
+      "span_x_m": 0.081587,
+      "span_z_m": 0.089412,
+      "stride_m": 0.059026
+    },
+    "larm-shoulder-p": {
+      "range_rad": 5.654862,
+      "span_x_m": 0.384353,
+      "span_z_m": 0.384023,
+      "stride_m": 0.107213
+    },
+    "larm-shoulder-r": {
+      "range_rad": 3.455748,
+      "span_x_m": 0.073053,
+      "span_z_m": 0.218085,
+      "stride_m": 0.003193
+    },
+    "larm-shoulder-y": {
+      "range_rad": 4.241142,
+      "span_x_m": 0.062925,
+      "span_z_m": 0.02112,
+      "stride_m": 0.028661
+    },
+    "larm-wrist-p": {
+      "range_rad": 4.241142,
+      "span_x_m": 0.219025,
+      "span_z_m": 0.252395,
+      "stride_m": 0.091519
+    },
+    "larm-wrist-r": {
+      "range_rad": 4.241142,
+      "span_x_m": 0.020694,
+      "span_z_m": 0.047184,
+      "stride_m": 0.004261
+    },
+    "lleg-crotch-r": {
+      "range_rad": 3.455748,
+      "span_x_m": 0.003181,
+      "span_z_m": 0.047839,
+      "stride_m": 0.000652
+    },
+    "lleg-crotch-y": {
+      "range_rad": 3.455748,
+      "span_x_m": 0.071939,
+      "span_z_m": 0.004782,
+      "stride_m": 0.071939
+    },
+    "rarm-elbow-p": {
+      "range_rad": 5.340708,
+      "span_x_m": 0.275161,
+      "span_z_m": 0.275121,
+      "stride_m": 0.090142
+    },
+    "rarm-gripper-r": {
+      "range_rad": 3.141594,
+      "span_x_m": 0.0,
+      "span_z_m": 0.0,
+      "stride_m": 0.0
+    },
+    "rarm-gripper2-r": {
+      "range_rad": 3.141594,
+      "span_x_m": 0.081587,
+      "span_z_m": 0.089412,
+      "stride_m": 0.059026
+    },
+    "rarm-shoulder-p": {
+      "range_rad": 5.654862,
+      "span_x_m": 0.384353,
+      "span_z_m": 0.384023,
+      "stride_m": 0.107213
+    },
+    "rarm-shoulder-r": {
+      "range_rad": 3.455748,
+      "span_x_m": 0.073049,
+      "span_z_m": 0.218085,
+      "stride_m": 0.003195
+    },
+    "rarm-shoulder-y": {
+      "range_rad": 4.241142,
+      "span_x_m": 0.062924,
+      "span_z_m": 0.02112,
+      "stride_m": 0.028661
+    },
+    "rarm-wrist-p": {
+      "range_rad": 4.241142,
+      "span_x_m": 0.219025,
+      "span_z_m": 0.252395,
+      "stride_m": 0.091519
+    },
+    "rarm-wrist-r": {
+      "range_rad": 4.241142,
+      "span_x_m": 0.020694,
+      "span_z_m": 0.047184,
+      "stride_m": 0.004261
+    },
+    "rleg-crotch-r": {
+      "range_rad": 3.455748,
+      "span_x_m": 0.003181,
+      "span_z_m": 0.047839,
+      "stride_m": 0.000652
+    },
+    "rleg-crotch-y": {
+      "range_rad": 3.455748,
+      "span_x_m": 0.071938,
+      "span_z_m": 0.004782,
+      "stride_m": 0.071938
+    }
+  },
+  "joint_pos": {
+    "head-neck-p": -0.000804,
+    "head-neck-y": 0.0,
+    "larm-elbow-p": 0.393632,
+    "larm-gripper-r": -0.000661,
+    "larm-gripper2-r": -0.003488,
+    "larm-shoulder-p": -0.256838,
+    "larm-shoulder-r": -0.001597,
+    "larm-shoulder-y": 0.000438,
+    "larm-wrist-p": 0.342662,
+    "larm-wrist-r": -0.001289,
+    "lleg-crotch-r": 0.000449,
+    "lleg-crotch-y": -3.3e-05,
+    "rarm-elbow-p": 0.393632,
+    "rarm-gripper-r": -0.000661,
+    "rarm-gripper2-r": -0.003488,
+    "rarm-shoulder-p": -0.256838,
+    "rarm-shoulder-r": 0.001597,
+    "rarm-shoulder-y": -0.000438,
+    "rarm-wrist-p": 0.342662,
+    "rarm-wrist-r": 0.001289,
+    "rleg-crotch-r": -0.000449,
+    "rleg-crotch-y": 3.3e-05
+  },
+  "limb_reach_m": {
+    "larm": 0.162852,
+    "lleg": 0.112754,
+    "rarm": 0.162852,
+    "rleg": 0.112754
+  },
+  "residual_speed": 0.000282,
+  "self_penetration_mm": 0.0,
+  "settled_seconds": 2.0,
+  "stance_band_m": 0.009818,
+  "stands": true,
+  "stride_span_m": 0.107213,
+  "support_limbs": [
+    "larm",
+    "lleg",
+    "rarm",
+    "rleg"
+  ],
+  "support_load_n": {
+    "larm": 2.5715,
+    "lleg": 4.5524,
+    "rarm": 2.5715,
+    "rleg": 4.5525
+  },
+  "tilt_deg": 3.803,
+  "tip_load_frac": 1.0,
+  "torso_load_frac": 0.0,
+  "well_footed": true,
+  "base_height_source": "kxr-train-model.l from kxra6g-s3: lowest mesh vertex at z=0 in the home pose"
+}

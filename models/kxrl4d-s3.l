@@ -21,8 +21,8 @@
        (setq torso-link-l4d_lk (instance bodyset-link :init (make-cascoords)
                              :bodies geom-lst
                              :name "torso-link-l4d"))
-       (send torso-link-l4d_lk :weight  4.449547900e+02)
-       (setq (torso-link-l4d_lk . acentroid) #f(  8.121135336e-01 -2.098098047e-07  9.060706468e+00))
+       (send torso-link-l4d_lk :weight  4.569610665e+02)
+       (setq (torso-link-l4d_lk . acentroid) #f( -1.578855723e-01  5.425793624e-04  1.052156035e+01))
        (setq (torso-link-l4d_lk . inertia-tensor) (let ((mat (make-matrix 3 3))) (fvector-replace (array-entity mat) #f(  1.398068862e+06 -8.282130103e+03 -1.658783440e+03 -8.282130103e+03  1.293216904e+06  1.420862564e+03 -1.658783440e+03  1.420862564e+03  2.292038779e+06)) mat))
        (send torso-link-l4d_lk :transform (make-coords :pos #f(  0.000000000e+00  0.000000000e+00  0.000000000e+00) :rot (let ((mat (make-matrix 3 3))) (fvector-replace (array-entity mat) #f(  1.000000000e+00  0.000000000e+00  0.000000000e+00  0.000000000e+00  1.000000000e+00  0.000000000e+00  0.000000000e+00  0.000000000e+00  1.000000000e+00)) mat)))
        )

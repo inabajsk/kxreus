@@ -86,10 +86,18 @@
 ;; ここに実体が必要。)
 (defvar *eus-name-string-table* (make-hash-table :test #'eq))
 (defvar *eus-name-string-used* nil)
+;; t のときは、ジョイントとリンクを別々の名前空間として一意化する
+;; (URDF・MJCF ではジョイントとリンクが同じ名前でもよいので、リンクに "_2" を付けない)。
+(defvar *eus-name-string-by-kind* nil)
 
 (defun reset-eus-name-string-table ()
   (setq *eus-name-string-table* (make-hash-table :test #'eq))
   (setq *eus-name-string-used* nil))
+
+(defun eus-name-string-key (obj name)
+  (if *eus-name-string-by-kind*
+      (format nil "~A:~A" (if (derivedp obj joint) "j" "l") name)
+    name))
 
 (defun eus-name-string (obj)
   ;; リンクの:nameは文字列、ジョイントの:nameはキーワード(大文字)を返す
@@ -97,10 +105,10 @@
   (or (gethash obj *eus-name-string-table*)
       (let* ((base (string-downcase (string (send obj :name))))
              (name base) (i 2))
-        (while (member name *eus-name-string-used* :test #'string=)
+        (while (member (eus-name-string-key obj name) *eus-name-string-used* :test #'string=)
           (setq name (format nil "~A_~A" base i))
           (incf i))
-        (push name *eus-name-string-used*)
+        (push (eus-name-string-key obj name) *eus-name-string-used*)
         (setf (gethash obj *eus-name-string-table*) name)
         name)))
 

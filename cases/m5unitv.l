@@ -212,7 +212,6 @@
 		     (- (/ wy -2) 10)
 		     (- (/ wz -2) 0.6 (/ 23 2) -8)) :world)
   (setq c0 (body+ c0 c0+))
-  (objects (list c0))
   c0)
 
 
@@ -220,7 +219,8 @@
   (setq holder (m5unitv-holder reverse)))
 
 (defun show-head ()
-  (setq head (m5unitv-kxrl4d-head)))
+  (setq head (m5unitv-kxrl4d-head))
+  (objects (list head)))
 
 (defun save-holder (&optional (save t))
   (setq holder (m5unitv-holder))

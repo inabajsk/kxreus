@@ -1,5 +1,5 @@
 {
-  "base_height": 0.085581,
+  "base_height": 0.085745,
   "base_quat": [
     0.999999,
     -9e-05,
@@ -210,5 +210,6 @@
   "tilt_deg": 0.152,
   "tip_load_frac": 1.0,
   "torso_load_frac": 0.0,
-  "well_footed": true
+  "well_footed": true,
+  "base_height_source": "kxr-train-model.l from kxrl6-c: lowest mesh vertex at z=0 in the home pose"
 }

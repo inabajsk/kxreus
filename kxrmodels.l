@@ -747,7 +747,7 @@
      (push (cons :tail (reverse jlst)) jlst-alist)
      ))
   (:setup-neck ;; kxr-robot
-   (&rest args &key stand neck-jf ((:body bod)) torso neck-p-sensor horn
+   (&rest args &key stand neck-jf ((:body bod)) torso neck-p-sensor horn neck-camera
 	  (neck :y-p) head-b (neck-axis :p) (head-length 26) ((:head hd)) m5stack &allow-other-keys)
    (let (n)
      (setq lst nil jlst nil)
@@ -866,7 +866,7 @@
 	  (pop lst) (pop jlst) (pop lst) (pop jlst)
 	  (send self :push-joint :head "neck" :y -120 120 :parent-link (send self :torso-top-link)
 		:parent-name :neck
-		:child-link (kxr-l4d-neck-link :long t))
+		:child-link (kxr-l4d-neck-link :long t :camera neck-camera))
 	  ;;(send self :add-link (kxr-l4d-neck-link :long t))
 	  )
 	 (:d1
@@ -1251,6 +1251,8 @@
 	 (setq m5 (m5stackGRAY-bodyset)))
 	((:m5stickc) ;; cases/m5stickc.l のベースに固定した M5StickC
 	 (setq m5 (m5stickc-base-bodyset)))
+	((:m5stickv-l6) ;; kxrl6: cases/m5stickv.l の m5stickv-kxrl6-head に M5StickV、板の後ろに M5StickC
+	 (setq m5 (m5stickv-kxrl6-head-bodyset)))
 	((:m5atom :m5atoms3) ;; cases/atoms3-holder.l の atoms3-base に入れた AtomS3
 	 (setq m5 (m5atoms3-base-bodyset)))
 	((:m5atomecho)
@@ -1260,7 +1262,14 @@
 	 (send m5 :move-named-coords "connect0" bp "uph1") 
 	 (setq bds (send body-link :bodies))
 	 (dolist (b (cdr bds)) (send (car bds) :assoc b))
-	 (setq (body-link . geo::bodies) (append bds (send m5 :bodies))))
+	 (setq (body-link . geo::bodies) (append bds (send m5 :bodies)))
+	 ;; 背中の M5 (とベース) の重さ・重心をリンクに入れる (慣性はあとで部品から計算される)
+	 (let ((mc #f(0 0 0)) (m 0))
+	   (dolist (b (send body-link :bodies))
+	     (setq mc (v+ mc (scale (send b :weight) (send b :centroid))))
+	     (setq m (+ m (send b :weight))))
+	   (setq (body-link . acentroid) (send body-link :inverse-transform-vector (scale (/ 1.0 m) mc)))
+	   (setq (body-link . weight) m)))
        ))
    
    (when wing

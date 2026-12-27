@@ -330,7 +330,7 @@ def kxr_env_cfg(
   # once too, not just its feet. 300 (the hand's flat-terrain value)
   # overflowed at "njmax must be >= 1212" on kxrl4d's first fall; 900 clears
   # comfortably with room to spare.
-  cfg.sim.njmax = 2000
+  cfg.sim.njmax = int(os.environ.get("KXR_NJMAX", "2000"))  # $KXR_NJMAX: more headroom for bigger meshes (backpack M5)
   cfg.sim.nconmax = None
   cfg.sim.mujoco.ccd_iterations = 50
   cfg.sim.contact_sensor_maxmatch = 128
@@ -462,6 +462,15 @@ def kxr_env_cfg(
     cfg.curriculum.pop("command_vel", None)
     cfg.curriculum["terrain_levels"] = CurriculumTermCfg(
       func=terrain_levels_survive, params={})
+    # Terrain contacts can blow a single environment up (kxrl2s on 3.5 cm
+    # stairs, 2026-12-26: NaN observations killed the run at iteration ~330).
+    # Reset such an environment instead of letting it poison the batch.
+    cfg.terminations["nan_detection"] = TerminationTermCfg(
+      func=envs_mdp.nan_detection, params={})
+    # ... and NaN can still reach an observation group without a NaN in the
+    # physics state (critic group, same run, iteration ~1570): sanitize it.
+    for group in ("actor", "critic"):
+      cfg.observations[group].nan_policy = "sanitize"
 
   cfg.events["reset_base"].params["pose_range"] = {
     "x": (-0.1, 0.1), "y": (-0.1, 0.1), "z": (0.0, 0.0), "yaw": (-3.14, 3.14),
@@ -548,6 +557,25 @@ def kxr_env_cfg(
     "threshold": 0.55,
     "command_threshold": 0.05,
   })
+  # Bipeds, opt-in ($KXR_STRIDE_W > 0): each foot in front in turn, on the
+  # gait clock above (see rewards.feet_stride_lead). Off by default so every
+  # policy trained before it keeps its reward set.
+  stride_w = opt.num("KXR_STRIDE_W", 0.0)
+  if stride_w > 0.0 and set(gait_limbs) == {"lleg", "rleg"}:
+    keys = list(gait_limbs)
+    offs = robot.gait_offsets(gait_limbs)
+    cfg.rewards["feet_stride_lead"] = RewardTermCfg(
+      func=mdp.feet_stride_lead,
+      weight=stride_w,
+      params={"period": GAIT_PERIOD,
+              "offset": [offs[keys.index("lleg")], offs[keys.index("rleg")]],
+              "threshold": 0.55, "command_name": "twist",
+              "amp_gain": opt.num("KXR_STRIDE_GAIN", 0.5),
+              "amp_max": opt.num("KXR_STRIDE_MAX", 0.07),
+              "sigma": opt.num("KXR_STRIDE_SIGMA", 0.025),
+              "asset_cfg": SceneEntityCfg(
+                "robot", site_names=(foot_site_name("lleg"), foot_site_name("rleg")))},
+    )
   if wheels and not foot_sites:
     # Wheels only: nothing steps, so no gait clock or foot-tip terms at all.
     for term in ("foot_gait", "foot_clearance", "foot_slip", "soft_landing"):
@@ -601,6 +629,23 @@ def kxr_env_cfg(
     func=mdp.illegal_contact,
     params={"sensor_name": torso_ground_cfg.name, "force_threshold": 3.0},
   )
+  # Limbs that must never touch the ground (home.json "no_ground_limbs", written
+  # by kxreus kxr-train-stance): e.g. kxra6g walking on its legs alone because
+  # the arms are usually carrying something. Any ground contact ends the episode.
+  no_ground = list(home.get("no_ground_limbs") or [])
+  if no_ground:
+    limb_ground_cfg = ContactSensorCfg(
+      name="limb_ground_contact",
+      primary=ContactMatch(mode="body", entity="robot",
+                           pattern=r"^({})-.*$".format("|".join(re.escape(k) for k in no_ground))),
+      secondary=ContactMatch(mode="body", pattern="terrain"),
+      fields=("found", "force"), reduce="netforce", num_slots=1,
+    )
+    cfg.scene.sensors = tuple(cfg.scene.sensors or ()) + (limb_ground_cfg,)
+    cfg.terminations["limb_down"] = TerminationTermCfg(
+      func=mdp.illegal_contact,
+      params={"sensor_name": limb_ground_cfg.name, "force_threshold": 1.0},
+    )
 
   # ---- GET-UP task ($KXR_GETUP=1) ----------------------------------------
   # Instead of STARTING in the standing home pose, can the robot RISE into it
@@ -626,6 +671,7 @@ def kxr_env_cfg(
     # The robot starts ON the floor; that termination would end every episode
     # at step 0.
     cfg.terminations.pop("torso_down", None)
+    cfg.terminations.pop("limb_down", None)
     # Lying flat puts every link in contact with the floor simultaneously --
     # even more contacts than a mid-walk fall, so this needs MORE headroom
     # than the walk preset's 900, not less. contact_sensor_maxmatch needs the
@@ -649,6 +695,22 @@ def kxr_env_cfg(
         "roll": (-tilt, tilt), "pitch": (-tilt, tilt), "yaw": (-math.pi, math.pi),
       })
       cfg.terminations.pop("fell_over", None)
+
+  # Terrain-stage anti-collapse knobs (opt-in, 2026-12-26). kxrl2s's terrain
+  # run ended stepping in place: pose 0.33 -> 0.87 and foot_gait 0.16 -> 0.41
+  # while track_linear_velocity stayed ~0.15, forward 0.18 -> 0.00 m/s.
+  #   $KXR_PROGRESS_W  weight of rewards.command_progress (linear, never flat)
+  #   $KXR_POSE_SCALE  multiplies the pose reward weight (<1: home pose pays less)
+  #   $KXR_GAIT_SCALE  multiplies the foot_gait reward weight
+  progress_w = opt.num("KXR_PROGRESS_W", 0.0)
+  if progress_w > 0.0:
+    cfg.rewards["command_progress"] = RewardTermCfg(
+      func=mdp.command_progress, weight=progress_w,
+      params={"command_name": "twist", "min_cmd": 0.05, "clip": 1.2})
+  for key, term in (("KXR_POSE_SCALE", "pose"), ("KXR_GAIT_SCALE", "foot_gait")):
+    k = opt.num(key, 1.0)
+    if k != 1.0 and term in cfg.rewards:
+      cfg.rewards[term].weight *= k
 
   if play:
     cfg.episode_length_s = int(1e9)

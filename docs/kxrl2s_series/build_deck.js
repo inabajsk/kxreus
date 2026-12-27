@@ -196,9 +196,9 @@ function leadOf(R, st) {
 const alt = (l) => l && l.min < -30 && l.max > 30 && l.sc >= 6;
 const M2 = {};
 ROB7.forEach(([R]) => {
-  const fsg = fs.existsSync(D(`m2/sc_${R}_m2alt2.json`)) ? "m2alt2" : "m2alt";
+  const fsg = ["m2altbp", "m2alt2", "m2alt"].find((st) => fs.existsSync(D(`m2/sc_${R}_${st}.json`))) || "m2alt";
   const ter = {}, ter1 = {};
-  const ts = fs.existsSync(D(`m2/sc_${R}_m2rough2.json`)) ? "m2rough2" : "m2rough";
+  const ts = ["m2r2bp", "m2rough2", "m2rough"].find((st) => fs.existsSync(D(`m2/sc_${R}_${st}.json`))) || "m2rough";
   ["rough", "slope_up", "stairs_up", "stairs_down"].forEach((t) => {
     const d1 = J(`m2/tr_${R}_m2rough_${t}.json`);
     if (d1) { const g = d1.segments.find((x) => x.segment === "FORWARD"); ter1[t] = { F: g ? g.achieved_mean[0] : null, fall: d1.fall_rate_any }; }
@@ -564,17 +564,21 @@ vidGrid("7 機種の交互歩行（MuJoCo・同じ指令列）", ROB7, (R) => `m
   const rows = [["機種", ...T.map((t) => t[1]), "平地 前進", "地形学習後も交互"]];
   ROB7.forEach(([R]) => {
     const m = M2[R];
-    rows.push([R, ...T.map(([t]) => { const e = m.ter[t]; return e ? `${e.F === null ? "—" : e.F.toFixed(2)} m/s・${pc(e.fall)}` : "—"; }),
+    const mixed = ROB7.some(([q]) => M2[q].ts !== "m2r2bp");
+    rows.push([R + (mixed && m.ts === "m2r2bp" ? "†" : ""), ...T.map(([t]) => { const e = m.ter[t]; return e ? `${e.F === null ? "—" : e.F.toFixed(2)} m/s・${pc(e.fall)}` : "—"; }),
       m.flatT ? f2(m.flatT.F) + " m/s" : "—", m.leadT ? `${alt(m.leadT) ? "○" : "×"}（${m.leadT.min.toFixed(0)}〜+${m.leadT.max.toFixed(0)} mm）` : "—"]);
   });
   table(s, rows, 0.55, 1.35, 12.2, [1.75, 1.75, 1.75, 1.75, 1.75, 1.2, 2.25], { fs: 11.5, rowH: 0.47 });
+  const nbp = ROB7.filter(([R]) => M2[R].ts === "m2r2bp").length;
+  if (nbp && nbp < ROB7.length) txt(s, `† 背中の AtomS3＋ベースつきモデルで評価し直した ${nbp} 機種（地形学習を 3000 回延ばした後の方策）。ほかは前のモデル・段 2 の 2000 回後`,
+    0.55, 5.18, 12.2, 0.3, { fontSize: 11, color: HEX.dk2 });
   bullets(s, M2NOTE.terrain || [
     "各マスは前進指令 0.24 m/s のときの前進速度・その地形で 1 回でも転んだ体の割合（16 体, 前・後・左・右・旋回など全区間を通して）",
     "地形の難しさ 0.8：坂 約 15°、階段の段差 2.8 cm・踏面 12 cm、でこぼこ 3.2 cm",
-  ], 0.55, 5.35, 12.2, 1.6, 12.5);
+  ], 0.55, 5.55, 12.2, 1.45, 12);
 }
 {
-  const s = content("kxrl2s の地形歩行（段 2 の 2000 回後）");
+  const s = content("kxrl2s の地形歩行（段 2 の 5000 回後）");
   [["flat", "平地"], ["rough", "でこぼこ"], ["slope_up", "上り坂"], ["stairs_up", "上り階段"], ["stairs_down", "下り階段"]].forEach(([t, n], i) => {
     const x = 0.45 + i * 2.5;
     pill(s, n, x + 0.1, 1.3, 2.25, HEX.accent6);
@@ -586,7 +590,7 @@ vidGrid("7 機種の交互歩行（MuJoCo・同じ指令列）", ROB7, (R) => `m
 for (const [t, n] of [["slope_up", "上り坂（約 15°）"], ["stairs_up", "上り階段（2.8 cm）"]]) {
   vidGrid(`7 機種の地形歩行：${n}`, ROB7, (R) => `mj_${R}_m2t_${t}`, (R) => {
     const e = M2[R].ter[t]; return e ? `前進 ${e.F.toFixed(2)} m/s・転倒 ${pc(e.fall)}` : "";
-  }, "段 2（地形 2000 回）後の方策。難しさ 0.8、指令列は平地と同じ");
+  }, "段 2（地形 2000＋3000 回）後の方策を、背中に AtomS3＋ベースを載せたモデルで評価。難しさ 0.8、指令列は平地と同じ");
 }
 vidGrid("irtviewer：EusLisp のモジュールつきモデルで同じ歩行を再生", ROB7, (R) => `irt_${R}_m2`, (R) => `models/${R}.l`,
   "MuJoCo の段 1 の歩行（関節角と胴の位置・姿勢）を models/kxrl2s*.l（ねじ込み脱着モジュールつき）に入れて再生。run_walk_irt.sh");

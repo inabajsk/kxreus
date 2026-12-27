@@ -1,5 +1,5 @@
 {
-  "base_height": 0.193017,
+  "base_height": 0.231549,
   "base_quat": [
     0.999994,
     -0.000233,
@@ -14,12 +14,12 @@
     "lleg": [
       0.042,
       -0.021,
-      -0.0312
+      -0.0502
     ],
     "rleg": [
       -0.042,
       0.021,
-      -0.0312
+      -0.0502
     ]
   },
   "fully_footed": true,
@@ -203,12 +203,15 @@
     "lleg": [
       0.004,
       0.01,
-      -0.0312
+      -0.0502
     ],
     "rleg": [
       0.004,
       -0.01,
-      -0.0312
+      -0.0502
     ]
-  }
+  },
+  "base_height_premodule": 0.193017,
+  "note_module": "2026-12-26: screw modules (r22 x 10 mm) at shoulder pitch, wrist-gripper, leg yaw and sole; same joint_pos, base_height and foot offsets shifted by the geometry change (old values: base_height_premodule)",
+  "base_height_source": "kxr-train-model.l from kxrl2s-60x80: lowest mesh vertex at z=0 in the home pose"
 }

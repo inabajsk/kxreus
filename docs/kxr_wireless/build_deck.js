@@ -31,6 +31,23 @@ const MONO = "BIZ UDGothic";
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5
+// スライドに書くロボット名は、背中に M5 を載せたモデルの名前にする（2026-12-27）。
+// ファイル名・コマンド（kxrl4t_irt.mp4, echo-kxrl4t.l, dist/kxrl4t/...）はそのまま。
+const RENAME = { kxrl4t: "kxrl4t-c", kxrl4d: "kxrl4d-c", kxrl6: "kxrl6-c", kxrl2g: "kxrl2g-s3", kxra6g: "kxra6g-s3" };
+const RENAME_RE = /(?<![\w.-])(?<!(?<!kxrl4t|kxrl4d|kxrl6|kxrl2g|kxra6g)\/)(kxrl4t|kxrl4d|kxrl6|kxrl2g|kxra6g)(?![\w.-]|\/[\w.-]*[\/.])/g;
+const rn = (t) => (typeof t === "string" ? t.replace(RENAME_RE, (m) => RENAME[m]) : t);
+const rnText = (t) => (Array.isArray(t) ? t.map((r) => (r && typeof r === "object" ? { ...r, text: rn(r.text) } : rn(r))) : rn(t));
+{
+  const addSlide0 = pres.addSlide.bind(pres);
+  pres.addSlide = (...a) => {
+    const sl = addSlide0(...a);
+    const at = sl.addText.bind(sl), tb = sl.addTable.bind(sl), nt = sl.addNotes.bind(sl);
+    sl.addText = (t, o) => at(rnText(t), o);
+    sl.addTable = (rows, o) => tb(rows.map((row) => row.map((c) => (c && typeof c === "object" ? { ...c, text: rnText(c.text) } : rn(c)))), o);
+    sl.addNotes = (t) => nt(rn(t));
+    return sl;
+  };
+}
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 pres.title = "KXR ロボットをスマホ・PC から無線で動かす";
 pres.author = "Masayuki Inaba";
@@ -602,15 +619,15 @@ sectionSlide("インストール", "必要なもの・書き込み・ペアリ�
 sectionSlide("ロボットごとのデモと動き", "モデル・操縦画面・irtviewer（運動学）・MuJoCo（物理）", "05");
 
 const ROBOTS = [
-  { r: "kxrl4d", title: "kxrl4d（4 足・恐竜型）", board: "M5StickC + M5StickV", fw: "m5stack/m5stickc_m5stickv_kxrms/m5stickc",
+  { r: "kxrl4d", title: "kxrl4d（4 足・恐竜型）", board: "M5StickC + M5UnitV", fw: "m5stack/m5stickc_m5stickv_kxrms/m5stickc",
     phone: ["スティック: 歩行方策（全方向）", "rise: 起き上がり方策（getup）", "call motion: RC歩行・挨拶・威嚇・ものを掴む・放り投げる …（30 個）"],
     expect: "RC歩行前は 3 周で約 17 cm 前進、左旋回はその場で向きを変える。全方向方策 omni-v3（自己衝突ありで追加学習）は 前 0.19・後 0.19・横 0.19〜0.20 m/s・旋回 0.21 rad/s でついてくる（指令 0.23 m/s・0.24 rad/s、転倒なし、脚と胴体の接触 0%。omni-v2 は 9% のステップで股・肩が胴体に触れていた）",
     v: ["kxrl4d_irt", "kxrl4d_motion", has("kxrl4d_omni_free.mp4") ? "kxrl4d_omni_free" : "kxrl4d_omni_v2"] },
-  { r: "kxrl4t", title: "kxrl4t（4 足・亀型）", board: "M5StickC + M5StickV（UnitV）", fw: "m5stack/m5stickc_m5stickv_kxrms/m5stickc",
+  { r: "kxrl4t", title: "kxrl4t（4 足・亀型）", board: "M5StickC + M5StickV（頭）", fw: "m5stack/m5stickc_m5stickv_kxrms/m5stickc",
     phone: ["スティック: 歩行方策（4 本の肢でトロット）", "call motion: 一定歩行・旋回・手を振る・バタバタ・首を振る（17 個）", "PC: echo-kxrl4t.l で実機角度と IMU 姿勢"],
     expect: "脚が股 2 軸だけなので一歩が小さい。RCB-4 の前進モーションは 1 周約 4 cm。全方向方策（M5 に配布済みの omni-v1）は 前後 0.08・横 0.07 m/s・旋回 0.17〜0.19 rad/s（指令 0.15 m/s・0.24 rad/s、転倒なし）→ ゆっくりだが全方向に進むはず。追加学習しても速さは頭打ちで、前進中にまっすぐ進む omni-v2-straight を追加配布",
     v: ["kxrl4t_irt", "kxrl4t_motion", has("kxrl4t_omni_v1.mp4") ? "kxrl4t_omni_v1" : "kxrl4t_omni"] },
-  { r: "kxrl6", title: "kxrl6（6 脚）", board: "M5StickC + M5StickV", fw: "m5stack/m5stickc_m5stickv_kxrms/m5stickc",
+  { r: "kxrl6", title: "kxrl6（6 脚）", board: "M5StickC + M5StickV（背中のヘッド）", fw: "m5stack/m5stickc_m5stickv_kxrms/m5stickc",
     phone: ["スティック: 歩行方策（トライポッド）", "call motion: RC歩行・高姿勢歩行・手を振る・バタバタ・威嚇（24 個）"],
     expect: "6 本足なので倒れにくい。RC歩行前 4 周で約 20 cm 前進。全方向方策（M5 に配布済みの omni-v1）は 前 0.19・後 0.17・横 0.20 m/s・旋回 0.23 rad/s（指令 0.24、転倒なし）",
     v: ["kxrl6_irt", "kxrl6_motion", has("kxrl6_omni_v1.mp4") ? "kxrl6_omni_v1" : "kxrl6_omni"] },
@@ -622,7 +639,7 @@ const ROBOTS = [
     phone: ["脚 6 軸 ×2・腕 8 軸 ×2（グリッパ付き）・首 2 軸、30 関節", "全方向方策は新しく学習（M5 用 .bin は未配布）"],
     expect: "自己衝突ありで新規 4000 回 → 追加学習 7 段（計 20000 回）。立ち姿勢で腕が太もものすぐ横にあり前に踏み出すと当たるので、腕を 0.3 rad 外に開いた立ち姿勢にし、前進だけを先に学習してから全方向に戻した。結果: 前 0.19・後 0.19・横 0.22 m/s・旋回 0.21〜0.23 rad/s（指令 0.24）、転倒なし、腕・脚どうしの接触 0%。斜め指令では前方向がまだ 0.05 m/s と弱い",
     v: ["kxrl2s_omni"] },
-  { r: "kxra6g", title: "kxra6g（腕付け替え型）", board: "M5StickC / AtomS3", fw: "m5stack/m5stickc_m5stickv_kxrms/m5stickc（POLICY = モーション表）",
+  { r: "kxra6g", title: "kxra6g（腕付け替え型）", board: "AtomS3 + M5StickV ×2", fw: "m5stack/m5stickc_m5stickv_kxrms/m5stickc（POLICY = モーション表）",
     phone: ["POLICY モードは今は脚の種類（l2l2・l2l5・l2l6・mw4）に合わせて RCB-4 のモーション表 0〜3 を呼ぶ（全方向方策は MuJoCo で学習済み・M5 には未配布）", "call motion: 高速歩行・挨拶・パンチ・逆立ち …（63 個）"],
     expect: "irtviewer で見ると XL2G のモーションが腕 6 軸の体でも破綻なく動く。MuJoCo では両腕を前足にした 4 点の這い歩きで全方向方策を新しく学習した（自己衝突あり、4000 回 + 前進を強める追加学習 2000 回）: 前 0.12・後 0.13・横 0.15〜0.16 m/s・旋回 0.24 rad/s（指令 0.20 m/s・0.24 rad/s）、転倒なし、腕・脚どうしの接触 0%。腕の 6 軸を歩行に使うので、グリッパで物を持ったままは歩けない",
     v: ["kxra6g_irt", "kxra6g_omni"] },

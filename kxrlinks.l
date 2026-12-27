@@ -207,7 +207,7 @@
       (send bs :rotate -pi/2 :y :world))
     (kxr-link-create bs)))
 
-(defun kxr-l4d-neck-link (&key (l/r :head) long sensor)
+(defun kxr-l4d-neck-link (&key (l/r :head) long sensor camera)
   (let* ((b0 (kxr-servo-frame-base-a-bodyset :sensor sensor))
 	 (g (kxr-gripper-servo-bodyset :l/r l/r)) ;; :sensor sensor))
 	 b s blist
@@ -230,6 +230,24 @@
       (setq blist (append (send b :bodies) blist)))
      (t 
       (send b0 :rotate (deg2rad -135) :y :world)))
+    ;; camera :m5unitv: 頭部グリッパの付け根の joint-base (グリッパ用サーボの joint-base) の側面のうち、
+    ;; 上を向く面 (joint-base の +y) に M5UnitV の頭 (m5unitv-kxrl4d-head) を垂直に立てて付ける。
+    ;; 部品のホーン留め面 (法線 -y, 穴の中心 (0 -34 -9.1)) を joint-base の側面に当て、部品の +y を面の法線へ、
+    ;; カメラ (部品の +z) をグリッパの向き (joint-base の -z) へ向ける。グリッパのピッチ軸より根元なので首と一緒に動く
+    (when (eq camera :m5unitv)
+      (let* ((hb (m5unitv-kxrl4d-head-bodyset))
+	     (jb (car (send g :bodies)))
+	     (jr (send jb :worldrot))
+	     (n (matrix-column jr 1))            ;; 側面の法線 (上向き)
+	     (d (scale -1 (matrix-column jr 2))) ;; グリッパの向き
+	     (x (v* n d))
+	     (r (transpose (make-matrix 3 3 (list x n d))))
+	     (pf (v+ (send jb :worldpos) (scale 13.5 n)))
+	     (top (make-cascoords)))
+	(dolist (bd (send hb :bodies)) (send top :assoc bd))
+	(send top :transform (make-coords :rot r :pos (v- pf (transform r (float-vector 0 -34 -9.1)))) :world)
+	(send-all (send hb :bodies) :worldcoords)
+	(setq blist (append blist (send hb :bodies)))))
     (kxr-link-create blist :joint-coord c)))
 
 (defun kxr-mamoru-body-link (&key head torso base-b)

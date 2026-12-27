@@ -1,0 +1,115 @@
+{
+  "base_height": 0.095000,
+  "base_quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "expected_support": [
+    "lleg",
+    "rleg"
+  ],
+  "foot_offsets": {
+    "lleg": [
+      0.000000,
+      0.012600,
+      -0.031000
+    ],
+    "rleg": [
+      0.000000,
+      -0.012600,
+      -0.031000
+    ]
+  },
+  "fully_footed": true,
+  "gait_joints": {
+    "lleg-crotch-r": {
+      "range_rad": 3.455748,
+      "span_x_m": 0.003181,
+      "span_z_m": 0.047839,
+      "stride_m": 0.000652
+    },
+    "lleg-crotch-y": {
+      "range_rad": 3.455748,
+      "span_x_m": 0.071939,
+      "span_z_m": 0.004782,
+      "stride_m": 0.071939
+    },
+    "rleg-crotch-r": {
+      "range_rad": 3.455748,
+      "span_x_m": 0.003181,
+      "span_z_m": 0.047839,
+      "stride_m": 0.000652
+    },
+    "rleg-crotch-y": {
+      "range_rad": 3.455748,
+      "span_x_m": 0.071938,
+      "span_z_m": 0.004782,
+      "stride_m": 0.071938
+    }
+  },
+  "joint_pos": {
+    "head-neck-p": 0.000000,
+    "head-neck-y": 0.000000,
+    "larm-elbow-p": 0.000000,
+    "larm-gripper-r": 0.000000,
+    "larm-gripper2-r": 0.000000,
+    "larm-shoulder-p": 0.000000,
+    "larm-shoulder-r": 0.000000,
+    "larm-shoulder-y": 0.000000,
+    "larm-wrist-p": 0.000000,
+    "larm-wrist-r": 0.000000,
+    "lleg-crotch-r": 0.000000,
+    "lleg-crotch-y": 0.000000,
+    "rarm-elbow-p": 0.000000,
+    "rarm-gripper-r": 0.000000,
+    "rarm-gripper2-r": 0.000000,
+    "rarm-shoulder-p": 0.000000,
+    "rarm-shoulder-r": 0.000000,
+    "rarm-shoulder-y": 0.000000,
+    "rarm-wrist-p": 0.000000,
+    "rarm-wrist-r": 0.000000,
+    "rleg-crotch-r": 0.000000,
+    "rleg-crotch-y": 0.000000
+  },
+  "limb_reach_m": {
+    "lleg": 0.112754,
+    "rleg": 0.112754
+  },
+  "residual_speed": 0.000282,
+  "self_penetration_mm": 0.0,
+  "settled_seconds": 2.0,
+  "stance_band_m": 0.009818,
+  "stands": true,
+  "stride_span_m": 0.071939,
+  "support_limbs": [
+    "lleg",
+    "rleg"
+  ],
+  "support_load_n": {
+    "lleg": 4.5524,
+    "rleg": 4.5525
+  },
+  "tilt_deg": 3.803,
+  "tip_load_frac": 1.0,
+  "torso_load_frac": 0.0,
+  "well_footed": true,
+  "base_height_source": "kxr-train-stance (kxr-train-model.l) from kxra6g / kxra6g-s3: support (lleg rleg), no ground (larm rarm)",
+  "no_ground_limbs": [
+    "larm",
+    "rarm"
+  ],
+  "foot_offsets_sole_centre": {
+    "lleg": [
+      0.000000,
+      0.012600,
+      -0.031000
+    ],
+    "rleg": [
+      0.000000,
+      -0.012600,
+      -0.031000
+    ]
+  }
+}

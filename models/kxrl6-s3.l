@@ -21,8 +21,8 @@
        (setq torso-link-l6_lk (instance bodyset-link :init (make-cascoords)
                              :bodies geom-lst
                              :name "torso-link-l6"))
-       (send torso-link-l6_lk :weight  3.800140300e+02)
-       (setq (torso-link-l6_lk . acentroid) #f(  3.268919874e+00  2.450148066e-07  4.928520472e+00))
+       (send torso-link-l6_lk :weight  3.920203065e+02)
+       (setq (torso-link-l6_lk . acentroid) #f(  4.274617293e+00 -6.324618567e-04  6.558856217e+00))
        (setq (torso-link-l6_lk . inertia-tensor) (let ((mat (make-matrix 3 3))) (fvector-replace (array-entity mat) #f(  1.320579997e+06 -8.273777223e+03 -1.727105080e+03 -8.273777223e+03  1.174165429e+06  1.446824384e+03 -1.727105080e+03  1.446824384e+03  2.202786401e+06)) mat))
        (send torso-link-l6_lk :transform (make-coords :pos #f(  0.000000000e+00  0.000000000e+00  0.000000000e+00) :rot (let ((mat (make-matrix 3 3))) (fvector-replace (array-entity mat) #f(  1.000000000e+00  0.000000000e+00  0.000000000e+00  0.000000000e+00  1.000000000e+00  0.000000000e+00  0.000000000e+00  0.000000000e+00  1.000000000e+00)) mat)))
        )

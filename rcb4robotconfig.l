@@ -12373,15 +12373,21 @@ nil
 ;; バックパックに M5 を載せた派生: ("名前" "元のロボット" :backpack の値)
 ;;   元の定義をそのまま写し、:backpack だけを変える (なければ足す)。
 ;;   名前は <元の名前>-<載せるもの>: -c = M5StickC, -s3 = AtomS3
+;;   4 つ目からは上書きする設定 (plist)。:head :m5 = 頭を M5StickV (kxr-m5head, kxrl2s と同じ) に
 (defparameter *kxr-backpack-variants*
-  '(("kxrl4t-c"  "kxrl4t" :m5stickc)
+  '(("kxrl4t-c"  "kxrl4t" :m5stickc :head :m5)
     ("kxrl4t-s3" "kxrl4t" :m5atoms3)
-    ("kxrl4d-c"  "kxrl4d" :m5stickc)
+    ("kxrl4d-c"  "kxrl4d" :m5stickc :neck-camera :m5unitv)  ;; 首の横に M5UnitV (m5unitv-kxrl4d-head)
     ("kxrl4d-s3" "kxrl4d" :m5atoms3)
-    ("kxrl6-c"   "kxrl6"  :m5stickc)
+    ("kxrl6-c"   "kxrl6"  :m5stickv-l6)  ;; 頭 = m5stickv-kxrl6-head + M5StickV、その板の後ろに M5StickC
     ("kxrl6-s3"  "kxrl6"  :m5atoms3)
     ("kxrl2g-c"  "kxrl2g" :m5stickc)   ;; kxrl2g = kxrl2l5a3h2gr
-    ("kxrl2g-s3" "kxrl2g" :m5atoms3)))
+    ("kxrl2g-s3" "kxrl2g" :m5atoms3 :head :m5)
+    ;; kxra6g の頭は磁石型脱着モジュールで交換できる: 双眼 (M5StickV 2 個, 三つ目のマウント) と単眼 (M5StickV 1 個, kxrl2s と同じ)
+    ;; AtomS3 のファームは M5StickV 2 個に対応しているので、kxra6g-s3 は双眼を既定にする
+    ("kxra6g-s3" "kxra6g" :m5atoms3)              ;; 双眼 (= kxra6g-v2)
+    ("kxra6g-v2" "kxra6g" :m5atoms3)              ;; 双眼
+    ("kxra6g-v1" "kxra6g" :m5atoms3 :head :m5)))  ;; 単眼
 
 (dolist (v *kxr-backpack-variants*)
   (let* ((base (assoc (cadr v) *kxr-body-config-alist*
@@ -12390,6 +12396,10 @@ nil
     (if (member :backpack params)
         (setf (cadr (member :backpack params)) (caddr v))
       (setq params (append params (list :backpack (caddr v)))))
+    (do ((kv (cdddr v) (cddr kv))) ((null kv))
+      (if (member (car kv) params)
+          (setf (cadr (member (car kv) params)) (cadr kv))
+        (setq params (append params (list (car kv) (cadr kv))))))
     (setq *kxr-body-config-alist*
           (append *kxr-body-config-alist*
                   (list (append (list (list (car v)) params) (cddr base)))))))

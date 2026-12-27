@@ -33,6 +33,13 @@
 
 (provide :eus2mujoco)
 
+;; t のとき walking-kxr-rl (mjlab) の学習用 MJCF の形で書き出す (native-robot-to-mujoco-file の :train t):
+;;   ルートは <freejoint name="floating_base"/>、関節は range だけ (減衰・摩擦は書かない。
+;;   アクチュエータは学習側が付ける)、リンクごとに見た目用 (group 2・接触なし, <link>_visual0) と
+;;   当たり判定用 (group 3, <link>_collision0) の 2 つの geom、メッシュは assets/<link>.stl、
+;;   既定の geom は contype 2 / conaffinity 1 (自己衝突なし・床とは接触)、床とアクチュエータは書かない。
+(defvar *mjcf-train-style* nil)
+
 ;; ---- ツリー構造の構築 ----
 
 (defun mjcf-children-alist (joints)
@@ -53,6 +60,12 @@
         (t (error "eus2mujoco: unsupported joint class ~A" (class joint)))))
 
 ;; ---- <body>1個ぶん(再帰) ----
+
+(defun mjcf-path-dirname (path)
+  ;; "a/b/c.xml" -> "a/b" (この EusLisp の position には :from-end が無いので後ろから探す)
+  (let ((i (1- (length path))))
+    (while (and (>= i 0) (not (= (elt path i) #\/))) (decf i))
+    (if (< i 0) "." (subseq path 0 i))))
 
 (defun make-indent-string (n)
   ;; make-stringの:initial-elementがEusLispでは正しく動かない
@@ -105,22 +118,39 @@
     (if (and incoming-joint
              (> (- (send incoming-joint :max-angle) (send incoming-joint :min-angle)) 1e-6))
         (let ((rotationalp (derivedp incoming-joint rotational-joint)))
+         (if *mjcf-train-style*
+          (format strm "~A  <joint name=\"~A\" pos=\"0 0 0\" axis=\"~A ~A ~A\" type=\"~A\" range=\"~A ~A\"/>~%"
+                  pad (eus-name-string incoming-joint)
+                  (fmt-f (elt (incoming-joint . axis) 0)) (fmt-f (elt (incoming-joint . axis) 1)) (fmt-f (elt (incoming-joint . axis) 2))
+                  (mjcf-joint-type incoming-joint)
+                  (fmt-f (if rotationalp (deg2rad (send incoming-joint :min-angle)) (mm2m (send incoming-joint :min-angle))))
+                  (fmt-f (if rotationalp (deg2rad (send incoming-joint :max-angle)) (mm2m (send incoming-joint :max-angle)))))
+          (progn
           (format strm "~A  <joint name=\"~A\" type=\"~A\" pos=\"0 0 0\" axis=\"~A ~A ~A\"~%"
                   pad (eus-name-string incoming-joint) (mjcf-joint-type incoming-joint)
                   (fmt-f (elt (incoming-joint . axis) 0)) (fmt-f (elt (incoming-joint . axis) 1)) (fmt-f (elt (incoming-joint . axis) 2)))
           (format strm "~A    limited=\"true\" range=\"~A ~A\" damping=\"0.2\"/>~%"
                   pad
                   (fmt-f (if rotationalp (deg2rad (send incoming-joint :min-angle)) (mm2m (send incoming-joint :min-angle))))
-                  (fmt-f (if rotationalp (deg2rad (send incoming-joint :max-angle)) (mm2m (send incoming-joint :max-angle))))))
-      (unless incoming-joint (format strm "~A  <freejoint/>~%" pad)))
+                  (fmt-f (if rotationalp (deg2rad (send incoming-joint :max-angle)) (mm2m (send incoming-joint :max-angle))))))))
+      (unless incoming-joint
+        (if *mjcf-train-style* (format strm "~A  <freejoint name=\"floating_base\"/>~%" pad)
+          (format strm "~A  <freejoint/>~%" pad))))
     ;; geom(メッシュ)
     ;; link-material-rgba: eus2urdf.lで定義(:material diffuse色を読む
     ;; だけの汎用ヘルパーなので、URDF/MJCFどちら向けでも共用する)。
     (let ((rgba (link-material-rgba link)))
+     (if *mjcf-train-style*
+      (let ((c (if rgba (format nil "~A ~A ~A ~A" (fmt-f (elt rgba 0)) (fmt-f (elt rgba 1)) (fmt-f (elt rgba 2)) (fmt-f (elt rgba 3)))
+                 "0.7 0.7 0.7 1")))
+        (format strm "~A  <geom name=\"~A_visual0\" type=\"mesh\" mesh=\"~A_mesh\" group=\"2\" contype=\"0\" conaffinity=\"0\" rgba=\"~A\"/>~%"
+                pad lname lname c)
+        (format strm "~A  <geom name=\"~A_collision0\" type=\"mesh\" mesh=\"~A_mesh\" group=\"3\" rgba=\"0.4 0.4 0.4 1\"/>~%"
+                pad lname lname))
       (if rgba
           (format strm "~A  <geom type=\"mesh\" mesh=\"~A_mesh\" rgba=\"~A ~A ~A ~A\"/>~%"
                   pad lname (fmt-f (elt rgba 0)) (fmt-f (elt rgba 1)) (fmt-f (elt rgba 2)) (fmt-f (elt rgba 3)))
-        (format strm "~A  <geom type=\"mesh\" mesh=\"~A_mesh\"/>~%" pad lname)))
+        (format strm "~A  <geom type=\"mesh\" mesh=\"~A_mesh\"/>~%" pad lname))))
     ;; 子リンク(再帰)
     (dolist (j (cdr (assoc lname children-alist :test #'string=)))
       (dump-mjcf-body strm (send j :child-link) j children-alist (+ indent 2) mesh-relpath))
@@ -129,7 +159,14 @@
 ;; ---- メイン ----
 
 (defun native-robot-to-mujoco-file
-    (name-str &key (robot nil) (outfile nil) (mesh-dir nil))
+    (name-str &key (robot nil) (outfile nil) (mesh-dir nil) (train nil))
+  ;; train: t で walking-kxr-rl の学習用 MJCF (*mjcf-train-style* の説明を参照) を書く。
+  ;;   メッシュは outfile と同じディレクトリの assets/ (mesh-dir を与えればそこ)。
+  ;;   リンク名はジョイントと同じ名前のまま (リンクに "_2" を付けない)。
+  (let ((*mjcf-train-style* train) (*eus-name-string-by-kind* train))
+    (native-robot-to-mujoco-file-1 name-str robot outfile mesh-dir)))
+
+(defun native-robot-to-mujoco-file-1 (name-str robot outfile mesh-dir)
   (reset-eus-name-string-table)
   (unless robot
     (setq robot (make-kxr-robot name-str :model nil :viewer nil :ri nil)))
@@ -139,6 +176,9 @@
     ;; (eus2mjcf.l由来)とは別ディレクトリにする。
     (rcb4eus-mkdir "eusmjcf")
     (setq outfile (rcb4eus-file (format nil "eusmjcf/~A.xml" name-str))))
+  (when (and *mjcf-train-style* (null mesh-dir))
+    (setq mesh-dir (format nil "~A/assets" (mjcf-path-dirname outfile)))
+    (unix:mkdir mesh-dir))
   (unless mesh-dir
     (rcb4eus-mkdir "eusmjcf/meshes")
     (rcb4eus-mkdir (format nil "eusmjcf/meshes/~A" name-str))
@@ -149,6 +189,23 @@
          (children-alist (mjcf-children-alist joints)))
     (dolist (l links) (dump-link-mesh-stl l mesh-dir))
     (with-open-file (strm outfile :direction :output :if-exists :supersede)
+     (if *mjcf-train-style*
+      (progn
+       (format strm "<mujoco model=\"~A\">~%" name-str)
+       (format strm "  <!-- auto-generated by eus2mujoco.l (training style) from a native robot-model. -->~%")
+       (format strm "  <!-- do not edit by hand; regenerate with (native-robot-to-mujoco-file ~S :train t) -->~%" name-str)
+       (format strm "  <compiler angle=\"radian\" autolimits=\"true\" meshdir=\"assets\" balanceinertia=\"true\"/>~%")
+       (format strm "  <option gravity=\"0 0 -9.81\"/>~%")
+       (format strm "  <default>~%    <geom contype=\"2\" conaffinity=\"1\"/>~%  </default>~%")
+       (format strm "  <asset>~%")
+       (dolist (l links)
+         (format strm "    <mesh name=\"~A_mesh\" file=\"~A.stl\"/>~%" (eus-name-string l) (eus-name-string l)))
+       (format strm "  </asset>~%")
+       (format strm "  <worldbody>~%")
+       (dump-mjcf-body strm root-link nil children-alist 4 "assets")
+       (format strm "  </worldbody>~%")
+       (format strm "</mujoco>~%"))
+     (progn
       (format strm "<mujoco model=\"~A\">~%" name-str)
       (format strm "  <!-- auto-generated by eus2mujoco.l from a native robot-model. -->~%")
       (format strm "  <!-- do not edit by hand; regenerate with (native-robot-to-mujoco-file ~S) -->~%" name-str)
@@ -171,7 +228,7 @@
       (format strm "  <worldbody>~%")
       (dump-mjcf-body strm root-link nil children-alist 4 (format nil "meshes/~A" name-str))
       (format strm "  </worldbody>~%")
-      (format strm "</mujoco>~%"))
+      (format strm "</mujoco>~%"))))
     (format t ";; native-robot-to-mujoco-file: wrote ~A (~A links, ~A joints)~%"
             outfile (length links) (length joints))
     outfile))

@@ -1,0 +1,104 @@
+{
+ "session": "$ cd ~/kxreus; irteusgl kxr-rl.l\n(kxr-rl-status '(:hatori :spark1))\n  == :hatori   GPU0: 空き  使用率 2%  メモリ 0.0/16.0 GB\n  == :spark1   0, 0 %   （nvidia-smi）\n(kxr-rl-prepare \"kxrl4t\" :from \"kxrl4t-c\" :host :hatori)     ;; kxr-rl-push: kxrl4t -> :hatori\n(kxr-rl-train \"l4t-demo1\" \"kxrl4t\" :host :hatori :iterations 1500)\n  ;; kxr-rl-train: l4t-demo1 started on :hatori GPU0 (kxrl4t walk, 1500 it)      ← gpu-ledger #127\n(kxr-rl-progress \"l4t-demo1\")\n  ;; l4t-demo1 [RUNNING] it 762/1500  reward 62.81  episode 1000.00  ETA 10 min\n(kxr-rl-eval \"l4t-demo1\" :eval-host :spark1)                 ;; 学習中の model_700 を spark1 で\n  ;;   FORWARD  achieved (0.022 0.003 0.026)   TURN LEFT achieved (0.007 -0.002 0.136)   fall rate 0.0\n(kxr-rl-play \"l4t-demo1\" :record \"rl/l4t-demo1/irt_mid\" :step 2)\n  ;; kxr-rl-play: model_700_qpos.json on kxrl4t-c (600 frames, joints 10/10) → irt_mid.mp4\n(kxr-rl-eval \"l4t-demo1\")                                    ;; 学習後: FORWARD 0.037  TURN LEFT 0.152\n(kxr-rl-finetune \"l4t-demo1\" \"l4t-demo2\" :iterations 500 :env (list (cons \"KXR_PROGRESS_W\" \"1.0\")))\n  ;; kxr-rl-train: l4t-demo2 started on :hatori GPU0 (kxrl4t walk, 500 it)      ← model_1499 から\n(kxr-rl-wait \"l4t-demo2\" :interval 30)  (kxr-rl-eval \"l4t-demo2\")\n  ;;   FORWARD  achieved (0.072 0.014 -0.016)  TURN LEFT achieved (0.004 0.031 0.180)  fall rate 0.0625\n(kxr-rl-jobs)\n  l4t-demo2    kxrl4t   :hatori  walk   500   it DONE  (from l4t-demo1)\n  l4t-demo1    kxrl4t   :hatori  walk   1500  it DONE",
+ "curve": [
+  "l4t-demo1: hatori の RTX 4080 SUPER で 4096 体・1500 回、21 分（1 回 0.85 秒）",
+  "平均報酬は 300 回あたりで 60 前後に上がり、そのあとはほぼ横ばい",
+  "l4t-demo2: 1500 回目のチェックポイントから、進んだ距離の報酬（KXR_PROGRESS_W=1.0）を足して 500 回、7 分",
+  "報酬の式が変わるので 1500 回目で値が段になる。再開直後の約 40 回（エピソードがまだ短い）はグラフから外した",
+  "kxr-rl-curve が train.log の各反復の値を読んで rl/<id>/curve.csv に書く"
+ ],
+ "result": [
+  "追加学習で前後の速度が約 2 倍（0.04 → 0.07 m/s）、旋回も上がった",
+  "転倒が 16 体中 1 体（6%）出たので、次は転倒を見ながら追加学習を続ける",
+  "どの評価も kxr-rl-eval 1 回（1 分弱）"
+ ],
+ "models": [
+  [
+   "kxrl4t",
+   "kxrl4t-c",
+   "M5StickC＋m5stickc-base",
+   "617 → 641 g"
+  ],
+  [
+   "kxrl4d",
+   "kxrl4d-c",
+   "M5StickC＋m5stickc-base",
+   "1154 → 1177 g"
+  ],
+  [
+   "kxrl6",
+   "kxrl6-c",
+   "M5StickC＋m5stickc-base",
+   "1030 → 1053 g"
+  ],
+  [
+   "kxrl2g",
+   "kxrl2g-s3",
+   "AtomS3＋atoms3-base",
+   "1421 → 1432 g"
+  ],
+  [
+   "kxra6g",
+   "kxra6g-s3",
+   "AtomS3＋atoms3-base",
+   "1452 → 1531 g（＊）"
+  ],
+  [
+   "kxrl2s",
+   "kxrl2s",
+   "AtomS3＋atoms3-base",
+   "1799 → 1811 g"
+  ],
+  [
+   "kxrl2s-60x80",
+   "kxrl2s-60x80",
+   "〃",
+   "1781 → 1793 g"
+  ],
+  [
+   "kxrl2s-70x100",
+   "kxrl2s-70x100",
+   "〃",
+   "1804 → 1816 g"
+  ],
+  [
+   "kxrl2s-50x80",
+   "kxrl2s-50x80",
+   "〃",
+   "1772 → 1784 g"
+  ],
+  [
+   "kxrl2s-40x80",
+   "kxrl2s-40x80",
+   "〃",
+   "1766 → 1778 g"
+  ],
+  [
+   "kxrl2s-50x60",
+   "kxrl2s-50x60",
+   "〃",
+   "1768 → 1780 g"
+  ],
+  [
+   "kxrl2s-40x50",
+   "kxrl2s-40x50",
+   "〃",
+   "1761 → 1773 g"
+  ]
+ ],
+ "models_note": [
+  "(kxr-train-model-all) で 12 機種を EusLisp だけで作り直した（1 分 50 秒）",
+  "M5StickC と AtomS3 は、背中の 4 つの留め穴に印刷したベースを付け、その上に載せた形",
+  "重さの差は M5 とベースの分（M5StickC＋ベース 24 g、AtomS3＋ベース 12 g）。kxrmodels.l が胴のリンクの重さに足すようになった",
+  "＊ kxra6g は肩・手首のモジュールが磁石型からねじ込み型に変わった分も入っている",
+  "胴の当たり判定が大きくなり、坂の評価で接触の数が上限（njmax 2000）を超えた → KXR_NJMAX 環境変数で上げられるようにした（評価は 3000）"
+ ],
+ "todo": [
+  "学習そのものは Python（walking-kxr-rl）のまま。kxr-rl.l は ssh・rsync・gpu-ledger で動かすだけ",
+  "新しいロボットの立ち姿勢（home.json の関節角）は measure_home.py で一度作る必要がある（MuJoCo で実際に立たせて探す）",
+  "学習中の GPU は gpu-ledger で「使用中」になるので、途中の評価は空いている別のマシンで（:eval-host）。同じ GPU で評価するなら :force（GPU の持ち主の了承が要る）",
+  "ジョブの記録は手元の rl/jobs.l。別の PC から続けるときはこのファイルを持っていく",
+  "ssh で始めた学習は ( … &) で切り離している。学習の終わりは kxr-rl-wait か kxr-rl-progress で見る（通知はしない）",
+  "今後: 地形（:preset \"rough\"）の学習・評価をこのセッションの流れで回す、irtviewer の窓で再生しながら指令を変えて評価する"
+ ]
+}

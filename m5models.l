@@ -1355,6 +1355,82 @@
 			;; ベースの留め穴 (x = -21 と 0) がバックパックの 4 つの留め穴にそろう位置: 中央から 1 穴 (10.5 mm) 後ろ
 			(list (list "connect0" (float-vector -10.5 0 -4) :-z 3 8)))))
 
+;; kxrl4d の首用: cases/m5unitv.l の m5unitv-kxrl4d-head (M5UnitV の枠 + サーボホーンに留めるブロック) に
+;;   M5UnitV を入れたもの。部品の座標のまま: 枠の窓は +z (カメラは +z を向く)、ホーンに留める面は y=-34
+;;   (面の法線 -y)、ホーンの穴の中心は (0 -34 -9.1)。
+(defun m5unitv-kxrl4d-head-bodyset ()
+  (require :cases/m5unitv)
+  (let* ((c0 (let ((*coplanar-threshold* *coplanar-threshold*)
+		   (*contact-threshold* *contact-threshold*) (*parallel-threshold* *parallel-threshold*))
+	       (m5unitv-kxrl4d-head)))
+	 (base (progn (send c0 :worldcoords) (kxr-make-kxr-body "m5unitv-kxrl4d-head" c0 c0 nil)))
+	 (u (M5UnitV-bodyset))
+	 (fr (find "m5unitv-frame" (send u :bodies) :key #'(lambda (x) (send x :name)) :test #'equal))
+	 (j (make-cascoords)) bx)
+    (send base :put :weight (* 0.00124 (send c0 :volume))) ;; PLA 1.24 g/cm3
+    (send base :set-color #f(0.3 0.3 0.32))
+    ;; M5UnitV: 長い辺 (z) を x へ、カメラの面 (-x) を +z (窓の側) へ。背面を枠の底 (z=-3) に、xy は枠の中央に
+    (send u :rotate pi/2 :y :world)
+    (send u :worldcoords)
+    (setq bx (make-bounding-box (send fr :vertices)))
+    (send u :translate (float-vector (* -0.5 (+ (elt (send bx :minpoint) 0) (elt (send bx :maxpoint) 0)))
+				     (* -0.5 (+ (elt (send bx :minpoint) 1) (elt (send bx :maxpoint) 1)))
+				     (- -3 (elt (send bx :minpoint) 2)))
+	  :world)
+    (let ((l (kxr-bodyset-create (append (list base) (send u :bodies)) j
+				 (list (list "horn" (float-vector 0 -34 -9.1) :-y 3 8)))))
+      (send l :put :camera (get u :camera))
+      l)))
+
+;; kxrl6 の背中用: cases/m5stickv.l の m5stickv-kxrl6-head (前に M5StickV の枠、後ろへのびる板) に
+;;   M5StickV を入れ、板の後ろの端の M5StickC 用の穴の上に M5StickC を画面を上にして寝かせたもの。
+;;   板の 4 つの留め穴 (±10.5 mm) の中心・底面の connect0 を背中の uph1 に合わせる。
+(defun m5stickv-kxrl6-head-bodyset (&key (m5stickc t))
+  (require :cases/m5stickv)
+  (let* ((c0 (let ((*coplanar-threshold* *coplanar-threshold*)
+		   (*contact-threshold* *contact-threshold*) (*parallel-threshold* *parallel-threshold*))
+	       (m5stickv-kxrl6-head)))
+	 (base (progn (send c0 :worldcoords) (kxr-make-kxr-body "m5stickv-kxrl6-head" c0 c0 nil)))
+	 (v (m5stickv-bodyset))
+	 (j (make-cascoords)) bds)
+    (send base :put :weight (* 0.00124 (send c0 :volume))) ;; PLA 1.24 g/cm3
+    (send base :set-color #f(0.3 0.3 0.32))
+    ;; 枠 (幅 51.6 mm が y、高さ 27.6 mm が z、奥行き 10 mm が x = -10.5..-0.5、中心 z=21.5) に
+    ;; M5StickV を横にして入れる: 長い辺を y、カメラ (+x 面) を前 (+x) へ、背面を枠の後ろの面にそろえる
+    (send v :rotate -pi/2 :x :world)
+    ;; ロール軸 (x) まわりに 180 度: 液晶を後ろから見て右側に (リセットスイッチを押しやすい向き)
+    (send v :rotate pi :x :world)
+    (send v :worldcoords)
+    (let ((bx (make-bounding-box (flatten (send-all (send v :bodies) :vertices)))))
+      (send v :translate (v- (float-vector (+ -10.5 (* 0.5 (- (elt (send bx :maxpoint) 0) (elt (send bx :minpoint) 0)))) 0 21.5)
+			     (scale 0.5 (v+ (send bx :minpoint) (send bx :maxpoint))))
+	    :world))
+    (setq bds (append (list base) (send v :bodies)))
+    (when m5stickc
+      (let* ((m (M5stickC-bodyset))
+	     (b (find "m5stickc" (send m :bodies) :key #'(lambda (x) (send x :name)) :test #'equal))
+	     (bb (find "m5stickc-b" (send m :bodies) :key #'(lambda (x) (send x :name)) :test #'equal))
+	     bx)
+	(send m :dissoc b) (send m :dissoc bb) (send b :assoc bb)
+	;; m5stickc-base-bodyset と同じ向き (画面を上・Grove 側を -x)
+	(send b :rotate -pi/2 :y :world)
+	(send b :rotate pi :z :world)
+	(send b :worldcoords)
+	(setq bx (make-bounding-box (flatten (send-all (list b bb) :vertices))))
+	;; 背面を板の上面 (z=4.2) に密着させ、幅は中央に、前の端面を板の盛り上がりの段 (x=-14.5) に当てる
+	;; (後ろの端は板の後ろの端 x=-56.5 から 6 mm ほどはみ出す)
+	(send b :translate (float-vector (- -14.5 (elt (send bx :maxpoint) 0))
+					 (* -0.5 (+ (elt (send bx :minpoint) 1) (elt (send bx :maxpoint) 1)))
+					 (- 4.2 (elt (send bx :minpoint) 2)))
+	      :world)
+	(setq bds (append bds (list b bb)))))
+    (dolist (b (cdr bds)) (send base :assoc b))
+    ;; 背中の uph1 は前後が逆向きなので、全体を z まわりに 180 度回す (M5StickV が前を向く)。留め穴の中心は (1 0)
+    (send base :rotate pi :z :world)
+    (let ((l (kxr-bodyset-create bds j (list (list "connect0" (float-vector 1 0 0.2) :-z 3 8)))))
+      (send l :put :cameras (get v :cameras))
+      l)))
+
 ;; バックパック用: cases/atoms3-holder.l の atoms3-base (深さ 7 mm) のくぼみに AtomS3 を入れたもの。
 ;;   ベースの底面中央 (4 つの留め穴 ±10.5 mm の中心) の connect0 を背中の uph1 に合わせると、
 ;;   ベースの留め穴がバックパックの 4 つの留め穴にそろう。AtomS3 の USB-C 側はバックパックの蝶番の側へ向ける。
