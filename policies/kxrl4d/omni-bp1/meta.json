@@ -1,0 +1,38 @@
+{
+  "name": "omni-bp1",
+  "robot": "kxrl4d",
+  "model": "kxrl4d-c",
+  "mode": "walk",
+  "checkpoint": "model_3498.pt",
+  "host": "spark1",
+  "run": "walking-kxr-rl/logs/rsl_rl/kxrl4d_walk/2026-12-27_15-39-22_l4d-bp",
+  "job": "l4d-bp",
+  "env": {
+    "KXR_OMNI_RANGE": "0.3",
+    "KXR_NJMAX": "3000"
+  },
+  "resume_from": "l4d-free",
+  "archived": "2026-12-27 16:49:41",
+  "note": "For kxrl4d-c (backpack M5StickC + M5UnitV on the head gripper), 2026-12-27. Fine-tuned 1500 it from omni-free (model_1999) on the new model (KXR_OMNI_RANGE=0.3). The old policy fell 100% on the new body. MuJoCo self-collision ON, flat, 16 envs, cmd 0.23 m/s / 0.24 rad/s: fwd 0.197, back -0.186, left 0.184, right -0.189 m/s, turn 0.215/-0.234 rad/s, no falls.",
+  "control": {
+    "sim_dt_s": 0.005,
+    "decimation": 4,
+    "control_dt_s": 0.02,
+    "control_hz": 50.0,
+    "obs_delay_steps": [
+      0,
+      0
+    ],
+    "action_delay_steps": [
+      0,
+      0
+    ],
+    "actuator": {
+      "stiffness": 25.0,
+      "damping": 1.0,
+      "effort_limit": 0.656248,
+      "armature": 0.005
+    },
+    "note": "control_hz = 1 / (sim_dt * decimation). Delays are in control steps; [0, 0] = trained without latency. The M5 .bin holds only the normaliser and weights: the firmware runs it at its own POLICY_*_CONTROL_HZ (policy_spec_*.h), which must match control_hz."
+  }
+}

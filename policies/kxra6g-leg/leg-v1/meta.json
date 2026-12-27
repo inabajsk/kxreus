@@ -1,0 +1,41 @@
+{
+  "name": "leg-v1",
+  "robot": "kxra6g-leg",
+  "model": "kxra6g-s3",
+  "mode": "walk",
+  "checkpoint": "model_2999.pt",
+  "host": "hatori",
+  "run": "walking-kxr-rl/logs/rsl_rl/kxra6g-leg_walk/2026-12-27_14-23-06_a6g-leg3",
+  "job": "a6g-leg3",
+  "env": {
+    "KXR_NJMAX": "3000",
+    "KXR_FEET_GAP_W": "0",
+    "KXR_STRIDE_W": "2.0",
+    "KXR_STRIDE_MAX": "0.03",
+    "KXR_PROGRESS_W": "1.0"
+  },
+  "resume_from": "",
+  "archived": "2026-12-27 16:07:54",
+  "note": "kxra6g-s3 (AtomS3 + M5StickV x2) walking on its legs only: arms never touch the ground (no_ground_limbs). 3000 it from scratch with stride + progress rewards. Flat 16 envs: fwd 0.128, back -0.153, left 0.115, right -0.128 m/s of 0.13; turn 0.08/-0.11 rad/s; fall 6% (0% with self-collision eval).",
+  "control": {
+    "sim_dt_s": 0.005,
+    "decimation": 4,
+    "control_dt_s": 0.02,
+    "control_hz": 50.0,
+    "obs_delay_steps": [
+      0,
+      0
+    ],
+    "action_delay_steps": [
+      0,
+      0
+    ],
+    "actuator": {
+      "stiffness": 25.0,
+      "damping": 1.0,
+      "effort_limit": 0.656248,
+      "armature": 0.005
+    },
+    "note": "control_hz = 1 / (sim_dt * decimation). Delays are in control steps; [0, 0] = trained without latency. The M5 .bin holds only the normaliser and weights: the firmware runs it at its own POLICY_*_CONTROL_HZ (policy_spec_*.h), which must match control_hz."
+  }
+}

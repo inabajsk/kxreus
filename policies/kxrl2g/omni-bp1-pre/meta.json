@@ -1,0 +1,41 @@
+{
+  "name": "omni-bp1-pre",
+  "robot": "kxrl2g",
+  "model": "kxrl2g-s3",
+  "mode": "walk",
+  "checkpoint": "model_13993.pt",
+  "host": "spark1",
+  "run": "walking-kxr-rl/logs/rsl_rl/kxrl2g_walk/2026-12-27_16-40-16_l2g-bp2",
+  "job": "l2g-bp2",
+  "env": {
+    "KXR_OMNI_RANGE": "0.3",
+    "KXR_OMNI_WSTD": "0.15",
+    "KXR_NJMAX": "3000",
+    "KXR_OMNI_STD": "0.1",
+    "KXR_PROGRESS_W": "1.0"
+  },
+  "resume_from": "l2g-bp",
+  "archived": "2026-12-27 17:25:43",
+  "note": "PROVISIONAL, not distributed. For kxrl2g-s3 (backpack AtomS3 + M5StickV head), 2026-12-27. The distributed omni-free falls 100% on the new body. omni-free 11495 + 1500 it (stood still) + 1000 it with OMNI_STD 0.1 + PROGRESS_W 1.0: fwd 0.085, back -0.288 m/s, no lateral motion, turn 0.05/-0.02 rad/s, no falls. A further fine-tune l2g-bp3 is running.",
+  "control": {
+    "sim_dt_s": 0.005,
+    "decimation": 4,
+    "control_dt_s": 0.02,
+    "control_hz": 50.0,
+    "obs_delay_steps": [
+      0,
+      0
+    ],
+    "action_delay_steps": [
+      0,
+      0
+    ],
+    "actuator": {
+      "stiffness": 25.0,
+      "damping": 1.0,
+      "effort_limit": 0.656248,
+      "armature": 0.005
+    },
+    "note": "control_hz = 1 / (sim_dt * decimation). Delays are in control steps; [0, 0] = trained without latency. The M5 .bin holds only the normaliser and weights: the firmware runs it at its own POLICY_*_CONTROL_HZ (policy_spec_*.h), which must match control_hz."
+  }
+}

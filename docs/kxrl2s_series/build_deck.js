@@ -170,6 +170,7 @@ function summ(d) {
   d.segments.forEach((g) => (S[g.segment] = g.achieved_mean));
   const a = d.selfcol_all || [];
   return { F: S.FORWARD[0], B: S.BACKWARD[0], L: S.LEFT[1], R: S.RIGHT[1], TL: S["TURN LEFT"][2], TR: S["TURN RIGHT"][2],
+    DX: S.DIAGONAL ? S.DIAGONAL[0] : null, DY: S.DIAGONAL ? S.DIAGONAL[1] : null, SX: S.STOP ? Math.hypot(S.STOP[0], S.STOP[1]) : null,
     fall: d.fall_rate_any, contact: a.length ? a.filter((x) => x < 0).length / a.length : 0 };
 }
 const RES = {
@@ -558,6 +559,21 @@ vidGrid("7 機種の交互歩行（MuJoCo・同じ指令列）", ROB7, (R) => `m
   const m = M2[R], r = m.flat, l = m.lead;
   return r ? `前進 ${f2(r.F)} m/s・前後差 ${l ? l.min.toFixed(0) + "〜+" + l.max.toFixed(0) + " mm" : "—"}` : "";
 }, "どれも同じ指令列（前・後・左・右・斜め・左旋回・右旋回・停止 各 3 秒, 0.24 m/s・0.24 rad/s）で、斜め上の同じカメラから撮影");
+{
+  const s = content("全方向の歩行：8 つの指令での速度（平地・16 体）");
+  const rows = [["機種", "前進", "後退", "左", "右", "斜め（前, 左）", "左旋回", "右旋回", "停止", "転倒"]];
+  ROB7.forEach(([R]) => {
+    const r = M2[R].flat;
+    rows.push(r ? [R, f2(r.F), f2(r.B), f2(r.L), f2(r.R), `${f2(r.DX)}, ${f2(r.DY)}`, f2(r.TL), f2(r.TR), f2(r.SX), pc(r.fall)] : [R, "—", "—", "—", "—", "—", "—", "—", "—", "—"]);
+  });
+  rows.push(["指令", "0.24", "−0.24", "0.24", "−0.24", "0.17, 0.17", "0.24", "−0.24", "0", ""]);
+  table(s, rows, 0.55, 1.35, 12.2, [1.75, 1.05, 1.05, 1.05, 1.05, 1.75, 1.15, 1.15, 1.0, 1.2], { fs: 12, rowH: 0.42 });
+  bullets(s, [
+    "速度は m/s、旋回は rad/s。各指令 3 秒の平均（omni_eval.py・腕や脚どうしの衝突あり）。背中に AtomS3＋ベースを載せたモデル、段 1 の方策",
+    "前後は指令の 8 割強（0.19〜0.21 m/s）、旋回はほぼ指令どおり（0.16〜0.24 rad/s）。7 機種とも全区間で転倒 0",
+    "横は指令の半分ほど（0.09〜0.16 m/s）で、足の小さい 50x60・40x50 が遅め。斜めは横の成分が 0.06〜0.09 m/s と弱く、ほぼ前に進む",
+  ], 0.55, 5.4, 12.2, 1.6, 12.5);
+}
 {
   const s = content("段 2 の結果：地形での前進（難しさ 0.8・16 体）");
   const T = [["rough", "でこぼこ"], ["slope_up", "上り坂"], ["stairs_up", "上り階段"], ["stairs_down", "下り階段"]];

@@ -1,0 +1,40 @@
+{
+  "name": "omni-bp1",
+  "robot": "kxrl4t",
+  "model": "kxrl4t-c",
+  "mode": "walk",
+  "checkpoint": "model_1498.pt",
+  "host": "spark2",
+  "run": "walking-kxr-rl/logs/rsl_rl/kxrl4t_walk/2026-12-27_07-40-21_l4t-bp2",
+  "job": "l4t-bp2",
+  "env": {
+    "KXR_OMNI_RANGE": "0.3",
+    "KXR_NJMAX": "3000",
+    "KXR_OMNI_STD": "0.08",
+    "KXR_PROGRESS_W": "1.0"
+  },
+  "resume_from": "l4t-bp",
+  "archived": "2026-12-27 17:25:19",
+  "note": "For kxrl4t-c (backpack M5StickC + M5StickV head), 2026-12-27. From the distributed omni-v1: 500 it on the new model (learned to stand still), then 1000 it with OMNI_STD 0.08 + PROGRESS_W 1.0. MuJoCo self-collision ON, flat, 16 envs: fwd 0.119, back -0.122, left 0.070, right -0.084 m/s, turn 0.083/-0.108 rad/s, no falls. Faster forward than omni-v1 (0.08) but weaker turning (omni-v1 0.17-0.19).",
+  "control": {
+    "sim_dt_s": 0.005,
+    "decimation": 4,
+    "control_dt_s": 0.02,
+    "control_hz": 50.0,
+    "obs_delay_steps": [
+      0,
+      0
+    ],
+    "action_delay_steps": [
+      0,
+      0
+    ],
+    "actuator": {
+      "stiffness": 25.0,
+      "damping": 1.0,
+      "effort_limit": 0.656248,
+      "armature": 0.005
+    },
+    "note": "control_hz = 1 / (sim_dt * decimation). Delays are in control steps; [0, 0] = trained without latency. The M5 .bin holds only the normaliser and weights: the firmware runs it at its own POLICY_*_CONTROL_HZ (policy_spec_*.h), which must match control_hz."
+  }
+}

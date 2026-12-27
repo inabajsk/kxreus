@@ -129,6 +129,13 @@
 
 (defun kxr-rl-save-jobs ()
   (unless (probe-file *kxr-rl-dir*) (unix:mkdir *kxr-rl-dir*))
+  ;; ほかの irteusgl が書き足したジョブを消さないよう、ファイルにしかないジョブを残す
+  (let ((f (format nil "~A/jobs.l" *kxr-rl-dir*)) (mine *kxr-rl-jobs*))
+    (when (probe-file f)
+      (load f)
+      (dolist (j *kxr-rl-jobs*)
+        (unless (assoc (car j) mine :test #'equal) (setq mine (append mine (list j))))))
+    (setq *kxr-rl-jobs* mine))
   (with-open-file (f (format nil "~A/jobs.l" *kxr-rl-dir*) :direction :output :if-exists :supersede)
     (format f ";; kxr-rl.l のジョブの記録 (kxr-rl-save-jobs が書く)~%(setq *kxr-rl-jobs* '~S)~%" *kxr-rl-jobs*)))
 
@@ -540,6 +547,126 @@ host を変えるときは、学習のディレクトリを手元経由でコピ
       (kxr-rl-ssh h (format nil "mkdir -p walking-kxr-rl/logs/rsl_rl/~A_~A/~A && cp ~A walking-kxr-rl/logs/rsl_rl/~A_~A/~A/" robot pre run ck robot pre run))))
     (kxr-rl-train id robot :host h :preset pre :iterations iterations :env env2 :num-envs (kxr-rl-jget from-id :num-envs)
                   :resume-run run :resume-ckpt ckname :resume-from from-id :note note :force force)))
+
+;; ---------------------------------------------------------------------
+;; 方策の保存 (policies/<robot>/<name>/)
+;; ---------------------------------------------------------------------
+(defvar *kxr-rl-policies-dir* (format nil "~A/kxreus/policies" (unix:getenv "HOME")))
+;; 機種ごとの M5 ファーム (downloadable_policies/<robot>/ に .bin と manifest.json を足す先)
+(defparameter *kxr-rl-firmware-dirs*
+  '(("kxrl4t" "m5stack/m5stickc_m5stickv_kxrms") ("kxrl4d" "m5stack/m5stickc_m5stickv_kxrms")
+    ("kxrl6" "m5stack/m5stickc_m5stickv_kxrms") ("kxrl2g" "m5stack/atoms3_m5stickv_kxrms")
+    ("kxrl2s" "m5stack/atoms3_m5stickv_kxrl2s") ("kxrl2s-60x80" "m5stack/atoms3_m5stickv_kxrl2s")
+    ("kxrl2s-70x100" "m5stack/atoms3_m5stickv_kxrl2s") ("kxrl2s-50x80" "m5stack/atoms3_m5stickv_kxrl2s")
+    ("kxrl2s-40x80" "m5stack/atoms3_m5stickv_kxrl2s") ("kxrl2s-50x60" "m5stack/atoms3_m5stickv_kxrl2s")
+    ("kxrl2s-40x50" "m5stack/atoms3_m5stickv_kxrl2s")))
+
+(defun kxr-rl-lastn (l n) (nthcdr (max 0 (- (length l) n)) l))
+
+;; params/env.yaml から、方策の周期・観測と指令の遅れ・サーボのモデルを meta.json の "control" に書き足す
+;; (env.yaml には !!python タグがあるので yaml では読まず、正規表現で拾う)
+(defun kxr-rl-meta-control (dst)
+  (unix:system (format nil "python3 - ~A <<'PYEOF'
+import json, re, sys
+d = sys.argv[1]; y = open(d + '/params/env.yaml').read()
+num = lambda k: [float(v) for v in re.findall(r'^\\s*' + k + r':\\s*([-0-9.eE]+)\\s*$', y, re.M)]
+dt = (num('timestep') or [None])[0]; dec = (num('decimation') or [None])[0]
+lag = num('delay_max_lag') or [0]; lagmin = num('delay_min_lag') or [0]
+c = {'sim_dt_s': dt, 'decimation': int(dec) if dec else None,
+     'control_dt_s': round(dt * dec, 6) if dt and dec else None,
+     'control_hz': round(1.0 / (dt * dec), 3) if dt and dec else None,
+     'obs_delay_steps': [int(min(lagmin)), int(max(lag))],
+     'action_delay_steps': [0, 0],
+     'actuator': {k: (num(k) or [None])[0] for k in ('stiffness', 'damping', 'effort_limit', 'armature')},
+     'note': 'control_hz = 1 / (sim_dt * decimation). Delays are in control steps; [0, 0] = trained without latency. The M5 .bin holds only the normaliser and weights: the firmware runs it at its own POLICY_*_CONTROL_HZ (policy_spec_*.h), which must match control_hz.'}
+p = d + '/meta.json'; m = json.load(open(p)); m['control'] = c
+json.dump(m, open(p, 'w'), ensure_ascii=False, indent=2); open(p, 'a').write('\\n')
+print(';; control:', c['control_hz'], 'Hz, obs delay', c['obs_delay_steps'], 'steps')
+PYEOF" dst)))
+
+(defun kxr-rl-json-str (s)
+  (let ((o (make-string-output-stream)))
+    (dotimes (i (length s))
+      (let ((c (elt s i)))
+        (cond ((= c #\") (format o "\\\"")) ((= c #\\) (format o "\\\\"))
+              ((= c 10) (format o "\\n")) (t (write-byte c o)))))
+    (format nil "\"~A\"" (get-output-stream-string o))))
+
+(defun kxr-rl-archive (name &key job host checkpoint robot (mode "walk") (note "") eval-files
+                            (export-host :spark1) (firmware t) (manifest-name name))
+  "学習した方策を policies/<robot>/<name>/ に保存する: 追加学習を続けられる .pt、学習の設定 params/、
+policy.onnx (export-host で .pt から書き出す)、M5 用の .bin (int16)、評価の json、meta.json。
+firmware が t なら、機種の M5 ファームの downloadable_policies/<robot>/ に .bin を置き manifest.json に足す。
+job を渡すと host・robot・最後のチェックポイントをそこから取る (checkpoint で途中のものも選べる)。
+追加学習は (kxr-rl-finetune-archived \"<robot>/<name>\" id :host h) で、ここから始められる。"
+  (let* ((h (or host (kxr-rl-jget job :host)))
+         (robot (or robot (kxr-rl-jget job :robot)))
+         (ck (or checkpoint (car (last (kxr-rl-checkpoints job)))))
+         (rundir (subseq ck 0 (kxr-rl-last-pos #\/ ck)))
+         (ckname (subseq ck (1+ (kxr-rl-last-pos #\/ ck))))
+         (dst (format nil "~A/~A/~A" *kxr-rl-policies-dir* robot name))
+         (bin (format nil "~A/~A_~A.bin" dst robot name))
+         (xdir (format nil "kxrrl/export"))
+         (fw (cadr (assoc robot *kxr-rl-firmware-dirs* :test #'string=))))
+    (unix:system (format nil "mkdir -p ~A" dst))
+    (format t ";; kxr-rl-archive: ~A ~A:~A -> ~A~%" name h ck dst)
+    (kxr-rl-rsync h ck (format nil "~A/" dst) :to-host nil)
+    (kxr-rl-rsync h (format nil "~A/params" rundir) (format nil "~A/" dst) :to-host nil)
+    ;; .pt -> policy.onnx (mjlab の書き出しをそのまま使う)
+    (kxr-rl-prepare robot :host export-host :generate nil)
+    (kxr-rl-ssh export-host (format nil "mkdir -p ~A" xdir))
+    (kxr-rl-rsync export-host (format nil "~A/~A" dst ckname) (format nil "~A/~A_~A.pt" xdir robot name))
+    (kxr-rl-print-lines
+     (kxr-rl-lastn (kxr-rl-ssh export-host
+                       (format nil "cd walking-kxr-rl && export PATH=$HOME/.local/bin:$PATH MUJOCO_GL=egl KXREUS_ROOT=$HOME/~A/kxreus_assets KXR_EXTRA_ROBOTS=~A && uv run tools/export_onnx_from_pt.py ~A ~A ../~A/~A_~A.pt ../~A/~A_~A.onnx 2>&1 | tail -2"
+                               (kxr-rl-hget export-host :base) robot robot mode xdir robot name xdir robot name)) 2))
+    (kxr-rl-rsync export-host (format nil "~A/~A_~A.onnx" xdir robot name) (format nil "~A/policy.onnx" dst) :to-host nil)
+    ;; policy.onnx -> M5 用 .bin (int16)
+    (kxr-rl-print-lines
+     (kxr-rl-lastn (kxr-rl-sh (format nil "cd ~A && walking-kxr-rl/.venv/bin/python m5stack/atoms3_m5stickv_kxrl2s/tools/export_policy_upload.py --onnx ~A/policy.onnx --out ~A 2>&1 | tail -2"
+                              *kxr-train-kxreus-dir* dst bin)) 2))
+    (dolist (f eval-files) (unix:system (format nil "cp ~A ~A/ 2>/dev/null" f dst)))
+    ;; meta.json
+    (with-open-file (o (format nil "~A/meta.json" dst) :direction :output :if-exists :supersede)
+      (format o "{~%  \"name\": ~A,~%  \"robot\": ~A,~%  \"model\": ~A,~%  \"mode\": ~A,~%  \"checkpoint\": ~A,~%  \"host\": ~A,~%  \"run\": ~A,~%  \"job\": ~A,~%  \"env\": {~A},~%  \"resume_from\": ~A,~%  \"archived\": ~A,~%  \"note\": ~A~%}~%"
+              (kxr-rl-json-str name) (kxr-rl-json-str robot) (kxr-rl-json-str (or (kxr-rl-model-of robot) robot))
+              (kxr-rl-json-str mode) (kxr-rl-json-str ckname) (kxr-rl-json-str (string-downcase (string h)))
+              (kxr-rl-json-str rundir) (kxr-rl-json-str (or job ""))
+              (let ((ss (mapcar #'(lambda (kv) (format nil "~A: ~A" (kxr-rl-json-str (car kv)) (kxr-rl-json-str (cdr kv)))) (and job (kxr-rl-jget job :env)))))
+                (if ss (reduce #'(lambda (x y) (concatenate string x ", " y)) ss) ""))
+              (kxr-rl-json-str (or (and job (kxr-rl-jget job :resume-from)) ""))
+              (kxr-rl-json-str (car (kxr-rl-sh "date '+%F %T'"))) (kxr-rl-json-str note)))
+    (kxr-rl-meta-control dst)
+    ;; M5 ファームの downloadable_policies へ
+    (when (and firmware fw (probe-file bin))
+      (let* ((dd (format nil "~A/~A/downloadable_policies/~A" *kxr-train-kxreus-dir* fw robot)))
+        (unix:system (format nil "mkdir -p ~A && cp ~A ~A/" dd bin dd))
+        (unix:system (format nil "python3 - ~A ~A ~A ~A ~A <<'PYEOF'
+import json, os, sys
+d, f, n, note = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+p = os.path.join(d, 'manifest.json')
+m = json.load(open(p)) if os.path.exists(p) else []
+m = [e for e in m if e.get('file') != f]
+hz = json.load(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[5])), 'meta.json'))).get('control', {}).get('control_hz')
+m.insert(0, {'name': n[:16], 'file': f, 'control_hz': hz, 'note': note})
+json.dump(m, open(p, 'w'), ensure_ascii=False, indent=2); open(p, 'a').write('\\n')
+PYEOF" dd (subseq bin (1+ (kxr-rl-last-pos #\/ bin))) (kxr-rl-sq manifest-name) (kxr-rl-sq note) bin))
+        (format t ";; kxr-rl-archive: ~A -> ~A/~%" (subseq bin (1+ (kxr-rl-last-pos #\/ bin))) dd)))
+    (kxr-rl-print-lines (kxr-rl-sh (format nil "ls -la ~A | tail -n +4" dst)))
+    dst))
+
+(defun kxr-rl-finetune-archived (rname id &key host (iterations 500) env (preset "walk") (note "") force)
+  "policies/<rname>/ (例 \"kxrl4t/kxrl4t-c-bp1\") に保存した .pt から、ジョブ id として host で追加学習する"
+  (let* ((dir (format nil "~A/~A" *kxr-rl-policies-dir* rname))
+         (robot (subseq rname 0 (position #\/ rname)))
+         (pt (car (kxr-rl-sh (format nil "ls ~A/model_*.pt | head -1" dir))))
+         (ckname (subseq pt (1+ (kxr-rl-last-pos #\/ pt))))
+         (run (format nil "archived-~A" (substitute #\- #\/ rname))))
+    (kxr-rl-prepare robot :host host :generate nil)
+    (kxr-rl-ssh host (format nil "mkdir -p walking-kxr-rl/logs/rsl_rl/~A_~A/~A" robot preset run))
+    (kxr-rl-rsync host pt (format nil "walking-kxr-rl/logs/rsl_rl/~A_~A/~A/" robot preset run))
+    (kxr-rl-train id robot :host host :preset preset :iterations iterations :env env
+                  :resume-run run :resume-ckpt ckname :resume-from rname :note note :force force)))
 
 ;; ---------------------------------------------------------------------
 ;; スライド

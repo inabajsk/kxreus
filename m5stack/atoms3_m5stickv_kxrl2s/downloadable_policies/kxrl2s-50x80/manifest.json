@@ -1,0 +1,14 @@
+[
+  {
+    "name": "rough-bp1",
+    "file": "kxrl2s-50x80_rough-bp1.bin",
+    "control_hz": 50.0,
+    "note": "kxrl2s-50x80 with the backpack AtomS3 + base, 2026-12-27. Stage 2 terrain (2000+3000 it from stage 1; slope/stairs/rough curriculum, d=0.8 eval): rough 0.21 m/s 0% fall; slope_up 0.05 m/s 6% fall; stairs_up 0.15 m/s 0% fall; stairs_down 0.32 m/s 0% fall. Flat: fwd 0.21 back -0.23 left 0.25 right -0.23 m/s, turn 0.20/-0.08 rad/s (cmd 0.24), falls 0%."
+  },
+  {
+    "name": "alt-bp1",
+    "file": "kxrl2s-50x80_alt-bp1.bin",
+    "control_hz": 50.0,
+    "note": "kxrl2s-50x80 with the backpack AtomS3 + base, 2026-12-27. Stage 1 alternating gait from scratch (5000 it, stride reward), self-collision ON. Flat 16 envs: fwd 0.20 back -0.21 left 0.12 right -0.12 m/s, turn 0.23/-0.21 rad/s (cmd 0.24), falls 0%. Feet alternate (left/right lead +-55..63 mm)."
+  }
+]

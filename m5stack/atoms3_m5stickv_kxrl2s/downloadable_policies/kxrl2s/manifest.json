@@ -1,5 +1,17 @@
 [
   {
+    "name": "rough-bp1",
+    "file": "kxrl2s_rough-bp1.bin",
+    "control_hz": 50.0,
+    "note": "kxrl2s with the backpack AtomS3 + base, 2026-12-27. Stage 2 terrain (2000+3000 it from stage 1; slope/stairs/rough curriculum, d=0.8 eval): rough 0.22 m/s 6% fall; slope_up 0.08 m/s 31% fall; stairs_up 0.17 m/s 0% fall; stairs_down 0.27 m/s 6% fall. Flat: fwd 0.21 back -0.20 left 0.21 right -0.24 m/s, turn 0.13/-0.17 rad/s (cmd 0.24), falls 0%."
+  },
+  {
+    "name": "alt-bp1",
+    "file": "kxrl2s_alt-bp1.bin",
+    "control_hz": 50.0,
+    "note": "kxrl2s with the backpack AtomS3 + base, 2026-12-27. Stage 1 alternating gait from scratch (5000 it, stride reward), self-collision ON. Flat 16 envs: fwd 0.21 back -0.21 left 0.12 right -0.16 m/s, turn 0.20/-0.16 rad/s (cmd 0.24), falls 0%. Feet alternate (left/right lead +-55..63 mm)."
+  },
+  {
     "name": "omni-v1",
     "file": "kxrl2s_walk_omni_v1.bin",
     "note": "First kxrl2s omnidirectional walk, 2026-12-25 (ina-24, walking-kxr-rl, self-collision on). Arms abducted 0.3 rad in the home pose; trained scratch -> ft1..ft7 (forward-only stage ft6, then omni again) to model_19994. omni_eval with self-collision ON (flat, 16 envs, this quantized .bin reloaded): forward/back 0.18/-0.19, left/right 0.23/-0.21 m/s of 0.24, turn 0.23/-0.23 rad/s of 0.24, no falls. Same network as the firmware's compiled-in actor. Simulation only, not yet run on the real robot."

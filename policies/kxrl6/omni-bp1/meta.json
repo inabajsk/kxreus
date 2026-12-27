@@ -1,0 +1,38 @@
+{
+  "name": "omni-bp1",
+  "robot": "kxrl6",
+  "model": "kxrl6-c",
+  "mode": "walk",
+  "checkpoint": "model_1499.pt",
+  "host": "spark2",
+  "run": "walking-kxr-rl/logs/rsl_rl/kxrl6_walk/2026-12-27_06-39-23_l6-bp",
+  "job": "l6-bp",
+  "env": {
+    "KXR_OMNI_RANGE": "0.3",
+    "KXR_NJMAX": "3000"
+  },
+  "resume_from": "l6-v1",
+  "archived": "2026-12-27 16:50:09",
+  "note": "For kxrl6-c (m5stickv-kxrl6-head: M5StickV + M5StickC on the back), 2026-12-27. Fine-tuned 1500 it from the distributed omni-v1 on the new model (KXR_OMNI_RANGE=0.3). MuJoCo self-collision ON, flat, 16 envs, cmd 0.24: fwd 0.137, back -0.182, left 0.166, right -0.207 m/s, turn 0.185/-0.178 rad/s, no falls.",
+  "control": {
+    "sim_dt_s": 0.005,
+    "decimation": 4,
+    "control_dt_s": 0.02,
+    "control_hz": 50.0,
+    "obs_delay_steps": [
+      0,
+      0
+    ],
+    "action_delay_steps": [
+      0,
+      0
+    ],
+    "actuator": {
+      "stiffness": 25.0,
+      "damping": 1.0,
+      "effort_limit": 0.656248,
+      "armature": 0.005
+    },
+    "note": "control_hz = 1 / (sim_dt * decimation). Delays are in control steps; [0, 0] = trained without latency. The M5 .bin holds only the normaliser and weights: the firmware runs it at its own POLICY_*_CONTROL_HZ (policy_spec_*.h), which must match control_hz."
+  }
+}

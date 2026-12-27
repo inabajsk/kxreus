@@ -1,5 +1,11 @@
 [
   {
+    "name": "omni-bp1",
+    "file": "kxrl4t_omni-bp1.bin",
+    "control_hz": 50.0,
+    "note": "For kxrl4t-c (backpack M5StickC + M5StickV head), 2026-12-27. From the distributed omni-v1: 500 it on the new model (learned to stand still), then 1000 it with OMNI_STD 0.08 + PROGRESS_W 1.0. MuJoCo self-collision ON, flat, 16 envs: fwd 0.119, back -0.122, left 0.070, right -0.084 m/s, turn 0.083/-0.108 rad/s, no falls. Faster forward than omni-v1 (0.08) but weaker turning (omni-v1 0.17-0.19)."
+  },
+  {
     "name": "omni-v2-straight",
     "file": "kxrl4t_walk_omni_v2_straight.bin",
     "note": "Straighter omni fine-tune, 2026-12-24 (ina-24). Two resumed rounds from the omni-payload model_900: (1) linear tracking-reward std 0.19 -> 0.08 to 2900 it, (2) + yaw tracking std 0.707 -> 0.25 and entropy_coef 0.005 -> 0.002 to 5900 it (KXR_OMNI_RANGE=0.3, capped at this robot's v_max 0.19). omni_eval (flat, 16 envs): forward/back 0.070/-0.088, sideways 0.058/-0.065 m/s of 0.15, turn 0.17/-0.20 rad/s of 0.24, no falls -- about the same speed as omni-v1 (0.075 m/s) but it keeps its heading while walking forward (yaw drift -0.002 rad/s vs omni-v1 -0.021). Translation looks capped near 0.07-0.09 m/s for kxrl4t (forward-only policies reach ~0.09 too). Simulation only, not yet run on the real robot. Quantized .bin itself not re-evaluated (max quantization error 0.0004)."

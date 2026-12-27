@@ -712,6 +712,50 @@ def kxr_env_cfg(
     if k != 1.0 and term in cfg.rewards:
       cfg.rewards[term].weight *= k
 
+  # ---- terrain awareness experiments (2026-12-27, both default OFF) ----
+  # $KXR_ACTOR_HIST=N (N >= 2): the actor also sees the last N steps of the
+  #   IMU angular velocity, the gravity direction and the joint positions, as
+  #   NEW terms appended at the END of the actor group (the original terms keep
+  #   their place, so a checkpoint trained without them can be widened with
+  #   zero weights by tools/widen_ckpt.py and starts out acting identically).
+  #   With a short history a blind policy can notice a slope (gravity keeps
+  #   tilting) or a step (a foot stopped early) and adapt its gait. Small
+  #   enough for the M5: 36 * N more inputs.
+  # $KXR_CRITIC_HEIGHT=1: the critic (training only, never deployed) also gets
+  #   a height scan of the ground around the robot (asymmetric actor-critic),
+  #   appended at the END of the critic group. The actor stays blind; only the
+  #   value estimate knows "a stair is coming", which sharpens the advantage.
+  #   Also added on the flat preset (the plane is scanned too) so a checkpoint
+  #   with the wider critic loads in every eval.
+  hist = int(opt.num("KXR_ACTOR_HIST", 0))
+  if hist >= 2:
+    import copy
+    # the group's own history_length (1) would override every term's: let
+    # each term use its own instead (the original terms stay at one step)
+    cfg.observations["actor"].history_length = None
+    at = cfg.observations["actor"].terms
+    for new, old in (("hist_ang_vel", "base_ang_vel"), ("hist_gravity", "projected_gravity"),
+                     ("hist_joint_pos", "joint_pos")):
+      t = copy.deepcopy(at[old])
+      t.history_length = hist
+      t.flatten_history_dim = True
+      at[new] = t
+  if opt.flag("KXR_CRITIC_HEIGHT"):
+    from mjlab.sensor import GridPatternCfg, ObjRef
+    from mjlab.managers.observation_manager import ObservationTermCfg
+    scan_size = (opt.num("KXR_SCAN_X", 0.40), opt.num("KXR_SCAN_Y", 0.24))
+    scan = RayCastSensorCfg(
+      name="terrain_scan",
+      frame=ObjRef(type="body", name=robot.torso_link, entity="robot"),
+      ray_alignment="yaw",
+      pattern=GridPatternCfg(size=scan_size, resolution=opt.num("KXR_SCAN_RES", 0.04)),
+      max_distance=1.0,
+      exclude_parent_body=True,
+    )
+    cfg.scene.sensors = tuple(cfg.scene.sensors or ()) + (scan,)
+    cfg.observations["critic"].terms["height_scan"] = ObservationTermCfg(
+      func=envs_mdp.height_scan, params={"sensor_name": "terrain_scan"}, scale=1.0)
+
   if play:
     cfg.episode_length_s = int(1e9)
     cfg.observations["actor"].enable_corruption = False

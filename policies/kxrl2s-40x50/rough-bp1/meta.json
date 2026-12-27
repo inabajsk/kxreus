@@ -1,0 +1,35 @@
+{
+  "name": "rough-bp1",
+  "robot": "kxrl2s-40x50",
+  "model": "kxrl2s-40x50",
+  "mode": "walk",
+  "checkpoint": "model_9997.pt",
+  "host": "spark2",
+  "run": "walking-kxr-rl/logs/rsl_rl/kxrl2s-40x50_rough/2026-12-26_23-35-00_kxrl2s-40x50-m2rough2",
+  "job": "",
+  "env": {},
+  "resume_from": "",
+  "archived": "2026-12-27 16:56:10",
+  "note": "kxrl2s-40x50 with the backpack AtomS3 + base, 2026-12-27. Stage 2 terrain (2000+3000 it from stage 1; slope/stairs/rough curriculum, d=0.8 eval): rough -0.01 m/s 88% fall; slope_up 0.03 m/s 88% fall; stairs_up 0.15 m/s 0% fall; stairs_down 0.30 m/s 12% fall. Flat: fwd 0.23 back -0.26 left 0.23 right -0.25 m/s, turn 0.06/-0.19 rad/s (cmd 0.24), falls 0%.",
+  "control": {
+    "sim_dt_s": 0.005,
+    "decimation": 4,
+    "control_dt_s": 0.02,
+    "control_hz": 50.0,
+    "obs_delay_steps": [
+      0,
+      0
+    ],
+    "action_delay_steps": [
+      0,
+      0
+    ],
+    "actuator": {
+      "stiffness": 25.0,
+      "damping": 1.0,
+      "effort_limit": 0.656248,
+      "armature": 0.005
+    },
+    "note": "control_hz = 1 / (sim_dt * decimation). Delays are in control steps; [0, 0] = trained without latency. The M5 .bin holds only the normaliser and weights: the firmware runs it at its own POLICY_*_CONTROL_HZ (policy_spec_*.h), which must match control_hz."
+  }
+}
