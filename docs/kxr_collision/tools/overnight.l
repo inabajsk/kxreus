@@ -1,9 +1,12 @@
 ;;; docs/kxr_collision/tools/overnight.l : 部品ごとの当たり判定で全 12 機種の歩行を追加学習する（2026-12-27 夜）
 ;;;   irteusgl kxr-rl.l overnight.l '(ovn-host :hatori)'   ホストごとに 1 つずつ動かす
 ;;;   その host のリンクごとの当たり判定での仕事が終わってから始める（ovn-wait-start）。
-(defvar *ovn-l2s-env* (list (cons "KXR_OMNI_RANGE" "0.3") (cons "KXR_FOOT_SITE" "centre") (cons "KXR_FEET_GAP_W" "0")
+(defvar *ovn-chain* (cons "KXR_SELFCOL_DEPTH" "0.001")) ;; 全部の部品の組で当たり判定、1 mm より深いめり込みだけが衝突 (robot_cfg.self_collision_plan)
+(defvar *ovn-l2s-env* (list *ovn-chain* (cons "KXR_OMNI_RANGE" "0.3") (cons "KXR_FOOT_SITE" "centre") (cons "KXR_FEET_GAP_W" "0")
                             (cons "KXR_STRIDE_W" "2.0") (cons "KXR_STRIDE_SIGMA" "0.03") (cons "KXR_NJMAX" "3000")))
-(defvar *ovn-omni-env* (list (cons "KXR_OMNI_RANGE" "0.3") (cons "KXR_NJMAX" "3000")))
+;; hatori (RTX 4080 16 GB) は全部の部品の組の当たり判定だと 4096 環境が載らない (21:30 に確かめた): 2048 環境にする
+(nconc (assoc :hatori *kxr-rl-hosts*) (list :max-envs 2048))
+(defvar *ovn-omni-env* (list *ovn-chain* (cons "KXR_OMNI_RANGE" "0.3") (cons "KXR_NJMAX" "3000")))
 ;; (job-id  archived-policy  iterations  env)   job-id: pb- = part-based collision
 (defvar *ovn-queue*
   (list (list :hatori
@@ -11,20 +14,24 @@
               (list "pb-l2s-50x80" "kxrl2s-50x80/alt-bp1" 2000 *ovn-l2s-env*)
               (list "pb-l4d" "kxrl4d/omni-bp1" 1500 *ovn-omni-env*)
               (list "pb-l2s-40x50" "kxrl2s-40x50/alt-bp1" 2000 *ovn-l2s-env*)
-              (list :terrain "kxrl2s-50x60") (list :terrain "kxrl2s-40x50"))
+              (list :terrain "kxrl2s-50x60") (list :terrain "kxrl2s-40x50")
+              (list :rough "pb-l4d" "pbr-l4d" 1500))
         (list :ina24
               (list "pb-l2s" "kxrl2s/alt-bp1" 2000 *ovn-l2s-env*)
               (list "pb-l2s-70x100" "kxrl2s-70x100/alt-bp1" 2000 *ovn-l2s-env*)
               (list "pb-l2s-60x80" "kxrl2s-60x80/alt-bp1" 2000 *ovn-l2s-env*)
               (list "pb-a6g-leg" "kxra6g-leg/leg-v1" 1500
-                    (list (cons "KXR_NJMAX" "3000") (cons "KXR_FEET_GAP_W" "0") (cons "KXR_STRIDE_W" "2.0") (cons "KXR_STRIDE_MAX" "0.03") (cons "KXR_PROGRESS_W" "1.0")))
-              (list :terrain "kxrl2s") (list :terrain "kxrl2s-60x80"))
+                    (list *ovn-chain* (cons "KXR_NJMAX" "3000") (cons "KXR_FEET_GAP_W" "0") (cons "KXR_STRIDE_W" "2.0") (cons "KXR_STRIDE_MAX" "0.03") (cons "KXR_PROGRESS_W" "1.0")))
+              (list :terrain "kxrl2s") (list :terrain "kxrl2s-60x80")
+              (list :rough "pb-a6g-leg" "pbr-a6g-leg" 1500) (list :terrain "kxrl2s-50x80"))
         (list :spark1
               (list "pb-l6" "kxrl6/omni-bp1" 1500 *ovn-omni-env*)
-              (list "pb-l2s-40x80" "kxrl2s-40x80/alt-bp1" 2000 *ovn-l2s-env*))
+              (list "pb-l2s-40x80" "kxrl2s-40x80/alt-bp1" 2000 *ovn-l2s-env*)
+              (list :rough "pb-l6" "pbr-l6" 1500) (list :terrain "kxrl2s-70x100"))
         (list :spark2
               (list :finetune "l2g-col1" "pb-l2g" 1500)
-              (list "pb-l4t" "kxrl4t/omni-bp1" 1500 (append (list (cons "KXR_OMNI_STD" "0.08") (cons "KXR_PROGRESS_W" "1.0")) *ovn-omni-env*)))))
+              (list "pb-l4t" "kxrl4t/omni-bp1" 1500 (append (list (cons "KXR_OMNI_STD" "0.08") (cons "KXR_PROGRESS_W" "1.0")) *ovn-omni-env*))
+              (list :rough "pb-l2g" "pbr-l2g" 1500) (list :rough "pb-l4t" "pbr-l4t" 1500) (list :terrain "kxrl2s-40x80"))))
 
 (defun ovn-log (fmt &rest args)
   (let ((s (apply #'format nil fmt args)))
@@ -34,11 +41,11 @@
 (defun ovn-done-p (host)
   "その host のリンクごとの当たり判定の仕事が全部終わったか"
   (case host
-    (:hatori (and (kxr-rl-ssh host "grep -q PREDONE kxr_wireless_sim/alt/pre_eval.log 2>/dev/null && echo y")
-                  (null (kxr-rl-ssh host "pgrep -f 'chain_ab.sh|chain_pre.sh' >/dev/null && echo busy"))))
-    (:ina24 (null (kxr-rl-ssh host "pgrep -f 'chain_ab.sh|ts_sweep.sh' >/dev/null && echo busy")))
-    (:spark1 (kxr-rl-ssh host "grep -q SWEEPDONE kxr_alt_sim/alt/kxrl2s-70x100_tsAB.log 2>/dev/null && echo y"))
-    (:spark2 (and (kxr-rl-ssh host "grep -q SWEEPDONE kxr_alt_sim/alt/kxrl2s-40x80_tsAB.log 2>/dev/null && echo y")
+    (:hatori (and (kxr-rl-ssh host "grep -q PREDONE alt/pre_eval.log 2>/dev/null && echo y")
+                  (null (kxr-rl-ssh host "pgrep -f '[c]hain_ab.sh|[c]hain_pre.sh' >/dev/null && echo busy"))))
+    (:ina24 (null (kxr-rl-ssh host "pgrep -f '[c]hain_ab.sh|[t]s_sweep.sh' >/dev/null && echo busy")))
+    (:spark1 (kxr-rl-ssh host "grep -q SWEEPDONE alt/kxrl2s-70x100_tsAB.log 2>/dev/null && echo y"))
+    (:spark2 (and (kxr-rl-ssh host "grep -q SWEEPDONE alt/kxrl2s-40x80_tsAB.log 2>/dev/null && echo y")
                   (probe-file (format nil "~A/rl/l2g-col1" *kxr-train-kxreus-dir*))
                   (kxr-rl-sh "ls ~/kxreus/rl/l2g-col1/*_selfcol.json 2>/dev/null")))))
 
@@ -52,27 +59,41 @@
          (lr (format nil "~A/~A/walking-kxr-rl/logs/rsl_rl/~A_rough/m2rough2-src" home base robot)))
     (ovn-wait-free host)
     (ovn-log "~A terrain pbAB ~A start" host robot)
-    (kxr-rl-ssh host (format nil "cd ~A && TAG=pbAB HIST=6 CH=1 ~~/bin/gpu-ledger run --by u2004-claude --gpu 0 --note '~A part-based collision + A+B terrain, from rough-bp1 9997, +3000 it, ~~1.5 h' -- bash ts_sweep.sh ~A ~A ~A model_9997.pt 317 193 3000 3000 > alt/~A_pbAB.out 2>&1"
-                             base robot robot base lr robot))
+    (kxr-rl-ssh host (format nil "~AKXR_SELFCOL_DEPTH=0.001 TAG=pbAB HIST=6 CH=1 ~~/bin/gpu-ledger run --by u2004-claude --gpu 0 --note '~A part-based + all-pairs self-collision + A+B terrain, from rough-bp1 9997, +3000 it, ~~1.5 h' -- bash ts_sweep.sh ~A ~A ~A model_9997.pt 317 193 3000 3000 > alt/~A_pbAB.out 2>&1"
+                             (if (kxr-rl-hget host :max-envs) (format nil "NENV=~A " (kxr-rl-hget host :max-envs)) "") robot robot base lr robot))
     (ovn-log "~A terrain pbAB ~A done" host robot)))
 
 (defun ovn-host (host)
   (ovn-log "~A waiting for the link-collision jobs to finish" host)
   (until (ovn-done-p host) (unix:sleep 180))
   (ovn-log "~A start" host)
+  ;; 全部の部品の組での当たり判定 (robot_cfg.py) はここで送る (比較実験が終わってから)
+  (kxr-rl-push-code host :files (list "kxr_rl/robot_cfg.py"))
   (dolist (j (cdr (assoc host *ovn-queue*)))
     (cond
      ((eq (car j) :terrain) (ovn-terrain host (cadr j)))
+     ((eq (car j) :rough)   ;; 平地の pb- の続きから地形 (rough) で追加学習し、坂・階段で評価
+      (let ((from (cadr j)) (id (caddr j)))
+        (ovn-wait-free host)
+        (kxr-rl-finetune from id :preset "rough" :iterations (cadddr j) :host host :env (list *ovn-chain*)
+                         :note "part-based + all-pairs self-collision, terrain (rough) from the flat pb- job")
+        (ovn-log "~A ~A started" host id)
+        (unix:sleep 120)
+        (kxr-rl-wait id :interval 180)
+        (unix:sleep 30)
+        (kxr-rl-eval id :selfcol t)
+        (dolist (tr (list "slope_up" "stairs_up" "stairs_down" "rough")) (kxr-rl-eval id :terrain tr))
+        (ovn-log "~A ~A evaluated" host id)))
      (t
       (let (id)
         (ovn-wait-free host)
         (if (eq (car j) :finetune)
             (progn (setq id (caddr j))
                    (kxr-rl-prepare "kxrl2g" :host host :generate nil)
-                   (kxr-rl-finetune (cadr j) id :iterations (cadddr j) :host host :note "part-based collision, continue"))
+                   (kxr-rl-finetune (cadr j) id :iterations (cadddr j) :host host :env (list *ovn-chain*) :note "part-based collision + all-pairs self-collision (>1 mm), continue"))
           (progn (setq id (car j))
                  (kxr-rl-finetune-archived (cadr j) id :host host :iterations (caddr j) :env (cadddr j)
-                                           :note (format nil "part-based collision hulls (eus2mujoco.l), from ~A" (cadr j)))))
+                                           :note (format nil "part-based collision hulls + all-pairs self-collision, >1 mm penetration, from ~A" (cadr j)))))
         (ovn-log "~A ~A started" host id)
         (unix:sleep 120)
         (kxr-rl-wait id :interval 180)

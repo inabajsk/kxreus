@@ -230,11 +230,12 @@ host を与えればそこへ送る"
 (defun kxr-rl-train (id robot &key (host :hatori) (gpu (car (kxr-rl-hget host :gpus))) (preset "walk")
                         (iterations 1500) (num-envs 4096) env resume-run resume-ckpt resume-from
                         (note "") force)
-  "ジョブ id として robot の学習を host で始める。
+  "ジョブ id として robot の学習を host で始める。host に :max-envs があれば num-envs をそこまでに抑える。
   preset: walk (平地) / rough (地形)。env: ((\"KXR_...\" . \"値\") ...) を学習の環境変数に足す。
   resume-run・resume-ckpt: host の logs/rsl_rl/<robot>_<preset>/ にある学習から続ける (kxr-rl-finetune が使う)。
   GPU が使用中なら、force を与えない限り始めない。"
   (when (assoc id *kxr-rl-jobs* :test #'string=) (error "kxr-rl-train: job ~A already exists" id))
+  (let ((mx (kxr-rl-hget host :max-envs))) (when (and mx (> num-envs mx)) (setq num-envs mx)))
   (unless (member gpu (kxr-rl-hget host :gpus)) (error "kxr-rl-train: GPU~A of ~A is not in *kxr-rl-hosts*" gpu host))
   (let ((busy (kxr-rl-gpu-busy host gpu)))
     (when (and busy (not force))

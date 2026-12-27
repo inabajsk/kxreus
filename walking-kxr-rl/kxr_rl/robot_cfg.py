@@ -27,6 +27,7 @@ import os
 import re
 
 import mujoco
+import numpy as np
 
 from mjlab.actuator import BuiltinPositionActuatorCfg
 from mjlab.entity import EntityArticulationInfoCfg, EntityCfg
@@ -113,31 +114,19 @@ def _limb_groups(spec: mujoco.MjSpec, torso_link: str) -> dict[str, int]:
   return groups
 
 
-@functools.lru_cache(maxsize=None)
-def self_collision_plan(name: str) -> tuple[dict[str, tuple[int, int]],
-                                              tuple[tuple[str, str], ...]]:
-  """(geom name -> (contype, conaffinity), body pairs to exclude) for one robot.
+# How deep two parts may sink into each other before it counts as a collision
+# (2026-12-27). Every pair of parts is checked -- both feet, an arm against the
+# body, a thigh against its own shin, a part against its parent link -- but
+# surfaces that merely touch or slide on each other are not a collision: MuJoCo
+# puts a contact between them only once they are SELF_PENETRATION_ALLOW deep
+# (geom gap), so neither the physics nor the self_collisions penalty reacts to
+# a touch. Parts already nested at home or around their joint (a servo case in
+# its bracket; the convex hulls fill the bracket) get that nesting on top.
+# $KXR_SELFCOL_DEPTH overrides it (m).
+SELF_PENETRATION_ALLOW = float(os.environ.get("KXR_SELFCOL_DEPTH", "0.001"))
 
-  Measured once per robot on its home stance (home.json; the zero pose if that
-  has not been measured yet).
-  """
-  spec = mujoco.MjSpec.from_file(str(mjcf_path(name)))
-  build_wheels(spec, name)
-  robot = load_robot_spec(name)
-  groups = _limb_groups(spec, robot.torso_link)
-  n = max(groups.values()) + 1
-  assert n + 1 <= 31, "{}: {} limb groups do not fit a contype bitmask".format(name, n)
-  all_groups = sum(1 << (k + 1) for k in range(n))
-  bits: dict[str, tuple[int, int]] = {}
-  for geom in spec.geoms:
-    if "_collision" not in geom.name:
-      continue
-    own = 1 << (groups[geom.parent.name] + 1)
-    bits[geom.name] = (own, 1 | (all_groups & ~own))
-    geom.contype, geom.conaffinity = bits[geom.name]
 
-  model = spec.compile()
-  data = mujoco.MjData(model)
+def _set_home(model: mujoco.MjModel, data: mujoco.MjData, name: str) -> None:
   path = home_path(name)
   if path.exists():
     with path.open() as f:
@@ -147,18 +136,81 @@ def self_collision_plan(name: str) -> tuple[dict[str, tuple[int, int]],
       if jid >= 0:
         data.qpos[model.jnt_qposadr[jid]] = q
   mujoco.mj_kinematics(model, data)
-  coll = [g for g in range(model.ngeom) if model.geom_contype[g] > 1]
-  excludes: set[tuple[str, str]] = set()
+
+
+@functools.lru_cache(maxsize=None)
+def self_collision_plan(name: str) -> tuple[dict[str, tuple[int, int]],
+                                              tuple[tuple[str, str, float], ...]]:
+  """(geom name -> (contype, conaffinity), explicit geom pairs (g1, g2, gap)).
+
+  All collision geoms share one bit, so every pair of parts on different
+  bodies collides (and every part with the floor). MuJoCo never collides a
+  parent body with its child on its own, so those pairs are listed explicitly;
+  so is any other pair already deeper than SELF_PENETRATION_ALLOW at home.
+  Each explicit pair's gap is how deep it is nested at worst -- at home, or for
+  a parent/child pair anywhere in the range of the joints between them -- plus
+  SELF_PENETRATION_ALLOW. Measured once per robot.
+  """
+  spec = mujoco.MjSpec.from_file(str(mjcf_path(name)))
+  build_wheels(spec, name)
+  bits: dict[str, tuple[int, int]] = {}
+  for geom in spec.geoms:
+    if "_collision" in geom.name:
+      # rollers (passive wheel) touch the floor only
+      bits[geom.name] = (0, 1) if "_roller" in geom.name else (2, 3)
+      geom.contype, geom.conaffinity = bits[geom.name]
+    else:
+      geom.contype, geom.conaffinity = 0, 0
+  model = spec.compile()
+  data = mujoco.MjData(model)
+  _set_home(model, data, name)
+  home_qpos = data.qpos.copy()
+  coll = [g for g in range(model.ngeom) if model.geom_contype[g] == 2]
+  by_body: dict[int, list[int]] = {}
+  for g in coll:
+    by_body.setdefault(int(model.geom_bodyid[g]), []).append(g)
+  allow = SELF_PENETRATION_ALLOW
+  pairs: dict[tuple[int, int], float] = {}
+
+  def depth(g1: int, g2: int) -> float:
+    return max(0.0, -mujoco.mj_geomDistance(model, data, g1, g2, 0.05, None))
+
+  # Parent/child pairs: sweep each joint of the child over its range.
+  for child, cg in by_body.items():
+    parent = int(model.body_parentid[child])
+    if parent not in by_body:
+      continue
+    pg = by_body[parent]
+    worst = {(a, b): 0.0 for a in cg for b in pg}
+    joints = [j for j in range(model.njnt) if model.jnt_bodyid[j] == child
+              and model.jnt_type[j] == mujoco.mjtJoint.mjJNT_HINGE]
+    samples = [None]
+    for j in joints:
+      lo, hi = model.jnt_range[j] if model.jnt_limited[j] else (-np.pi, np.pi)
+      samples += [(j, lo + (hi - lo) * k / 20.0) for k in range(21)]
+    for smp in samples:
+      data.qpos[:] = home_qpos
+      if smp is not None:
+        data.qpos[model.jnt_qposadr[smp[0]]] = smp[1]
+      mujoco.mj_kinematics(model, data)
+      for key in worst:
+        worst[key] = max(worst[key], depth(*key))
+    for (a, b), w in worst.items():
+      pairs[(min(a, b), max(a, b))] = w + allow
+  # Any other pair nested at home.
+  data.qpos[:] = home_qpos
+  mujoco.mj_kinematics(model, data)
   for i, g1 in enumerate(coll):
     for g2 in coll[i + 1:]:
-      if model.geom_contype[g1] == model.geom_contype[g2]:
+      key = (g1, g2)
+      if key in pairs or model.geom_bodyid[g1] == model.geom_bodyid[g2]:
         continue
-      b1, b2 = int(model.geom_bodyid[g1]), int(model.geom_bodyid[g2])
-      if model.body_parentid[b1] == b2 or model.body_parentid[b2] == b1:
-        continue
-      if mujoco.mj_geomDistance(model, data, g1, g2, 0.01, None) < -SELF_OVERLAP_TOL:
-        excludes.add(tuple(sorted((model.body(b1).name, model.body(b2).name))))
-  return bits, tuple(sorted(excludes))
+      w = depth(g1, g2)
+      if w > 0.0:
+        pairs[key] = w + allow
+  names = tuple((model.geom(a).name, model.geom(b).name, float(gap))
+                for (a, b), gap in sorted(pairs.items()))
+  return bits, names
 
 
 def get_spec(name: str) -> mujoco.MjSpec:
@@ -174,7 +226,7 @@ def get_spec(name: str) -> mujoco.MjSpec:
   build_wheels(spec, name)
   foot_links = set(robot.support_links) | set(robot.wheel_joints)
 
-  bits, excludes = self_collision_plan(name)
+  bits, pairs = self_collision_plan(name)
   kept = 0
   for geom in spec.geoms:
     if "_collision" not in geom.name:
@@ -182,14 +234,17 @@ def get_spec(name: str) -> mujoco.MjSpec:
       geom.conaffinity = 0
       continue
     link = geom.name.rsplit("_collision", 1)[0].split("_roller", 1)[0]
-    geom.contype, geom.conaffinity = bits[geom.name]
+    geom.contype, geom.conaffinity = bits.get(geom.name, (0, 0))
+    if geom.contype == 2:
+      geom.margin, geom.gap = 0.0, SELF_PENETRATION_ALLOW
     geom.condim = 3
     geom.priority = 1
     geom.friction = [FOOT_FRICTION if link in foot_links else BODY_FRICTION, 0.005, 0.0001]
     kept += 1
   assert kept > 0, "{}: no *_collision geoms found -- conversion produced none?".format(name)
-  for b1, b2 in excludes:
-    spec.add_exclude(bodyname1=b1, bodyname2=b2)
+  for g1, g2, gap in pairs:
+    spec.add_pair(geomname1=g1, geomname2=g2, condim=3, margin=0.0, gap=gap,
+                  friction=[BODY_FRICTION, BODY_FRICTION, 0.005, 0.0001, 0.0001])
 
   # One site per SUPPORT limb tip -- the gait rewards read foot height and
   # foot slip from here, so it has to sit on the part that touches the floor.

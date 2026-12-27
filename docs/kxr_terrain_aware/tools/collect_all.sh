@@ -12,7 +12,7 @@ for R in "${!AB[@]}"; do
   pull $h "*_${R}_tsAB_*.json" $D; pull $h "${R}_tsAB_*.mp4" $M; pull_log $h ${R}_tsAB.log
   pull hatori "*_${R}_pre*.json" $D; pull hatori "${R}_pre_*.mp4" $M
   for T in slope_up stairs_up rough; do
-    [ -f $M/${R}_tsAB_$T.mp4 ] && cp $M/${R}_tsAB_$T.mp4 $KS/mj_${R}_tsab_$T.mp4 && ffmpeg -loglevel error -y -ss 4 -i $KS/mj_${R}_tsab_$T.mp4 -frames:v 1 $KS/mj_${R}_tsab_$T.png
+    [ -f $M/${R}_tsAB_$T.mp4 ] && ffmpeg -loglevel error -y -i $M/${R}_tsAB_$T.mp4 -vf scale=480:-2 -c:v libx264 -crf 30 -preset veryfast -an -movflags +faststart $KS/mj_${R}_tsab_$T.mp4 && ffmpeg -loglevel error -y -ss 4 -i $KS/mj_${R}_tsab_$T.mp4 -frames:v 1 $KS/mj_${R}_tsab_$T.png
     [ -f $M/${R}_pre_$T.mp4 ] && cp $M/${R}_pre_$T.mp4 $KS/mj_${R}_pre_$T.mp4 && ffmpeg -loglevel error -y -ss 4 -i $KS/mj_${R}_pre_$T.mp4 -frames:v 1 $KS/mj_${R}_pre_$T.png
   done
 done

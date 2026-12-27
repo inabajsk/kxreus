@@ -74,39 +74,7 @@
     (dotimes (i n) (setq s (concatenate string s " ")))
     s))
 
-;; 学習用 MJCF の当たり判定を、リンクの部品 (body) ごとの凸包にする (2026-12-27)。
-;; リンク全体を 1 つの STL にすると MuJoCo はその凸包で当たりを取るので、サーボと金具のすき間まで
-;; 埋まった太い形になる (kxrl2g: 胴の凸包が腰の幅いっぱいに z=-3.6 cm まで埋まり、股の金具が 1.6 cm めり込む)。
-;; nil にすると前のリンク 1 個の当たり判定に戻す。
-(defvar *mjcf-collision-per-body* t)
-;; これより小さい部品 (外接箱の対角, mm) は当たり判定に入れない (ねじ・ナット・LED など)
-(defvar *mjcf-collision-min-size* 6.0)
-
-(defun mjcf-collision-bodies (link)
-  "当たり判定に使う link の部品の列。部品が 1 個以下ならリンク全体の 1 個 (nil を返す)"
-  (when *mjcf-collision-per-body*
-    (let ((bs (remove-if-not
-               #'(lambda (b) (let ((bx (send b :box))) (> (norm (v- (send bx :maxpoint) (send bx :minpoint))) *mjcf-collision-min-size*)))
-               (send link :bodies))))
-      (if (> (length bs) 1) bs nil))))
-
-(defun dump-link-collision-stls (link mesh-dir)
-  "部品ごとの <link>_c<k>.stl を書いて、その数を返す (0 = リンク全体の STL を使う)"
-  (let ((bs (mjcf-collision-bodies link)) (lname (eus-name-string link))
-        (link-inv (send (send link :worldcoords) :inverse-transformation)) (k 0))
-    (dolist (body bs)
-      (let* ((fine (and (find-method body :glvertices) (send body :glvertices)))
-             (glv (if fine (gl::make-glvertices-from-faces (send fine :faces) :material (send fine :get-meshinfo :material 0))
-                    (gl::make-glvertices-from-faceset body)))
-             faces)
-        (send glv :set-offset link-inv)
-        (setq faces (send glv :faces))
-        (with-open-file (f (format nil "~A/~A_c~A.stl" mesh-dir lname k) :direction :output :if-exists :supersede)
-          (geometry::write-stl-header f (length faces))
-          (dolist (face faces) (geometry::write-stl-face f face :scale 0.001)))
-        (incf k)))
-    k))
-
+;; 当たり判定の部品ごとのメッシュ (collision-bodies, dump-link-collision-stls, *collision-per-body*) は eus2urdf.l にある。
 (defvar *mjcf-collision-count* nil) ;; link 名 -> 部品の当たり判定の数
 
 (defun dump-mjcf-body (strm link incoming-joint children-alist indent mesh-relpath)

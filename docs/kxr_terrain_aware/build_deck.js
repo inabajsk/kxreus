@@ -246,6 +246,18 @@ const M2 = (T) => {
 }
 
 // 重みの引き継ぎ
+// この結果の学習で使った衝突形状
+{
+  const s = content("この結果の衝突形状: リンクごとに 1 つの凸包（すき間まで埋まる）");
+  vid(s, "col_kxrl2s-50x60", 0.45, 1.2, 8.3, 4.9, "左 = 見た目、中 = リンクごとの凸包（この結果の学習）、右 = 部品ごとの凸包（今夜からの学習）。赤 = 1 mm より深いめり込み、橙 = 立った姿勢で重なっていて当たり判定から外していた組");
+  bullets(s, [
+    "MuJoCo はメッシュの当たり判定を凸包で取る。eus2mujoco.l がリンクの全部品を 1 つの STL にまとめていたので、サーボと金具のすき間まで埋まった形になっていた",
+    "そのため、股・腕の付け根のように胴体と重なる組は当たり判定から外していた（立った姿勢で重なるため）",
+    "このスライドの 7 機種の結果は、すべてこのリンクごとの凸包のモデル",
+    "今夜からは部品ごとの凸包（kxrl2s 系 192 個）で、全部の部品の組を当たり判定の対象にし、1 mm より深いめり込みだけを衝突として学習し直す",
+  ], 8.95, 1.2, 4.0, 5.6, 12.5);
+}
+
 {
   const s = content("前の重みから始める: 増えた入力の重みを 0 にして、最初は今の方策とまったく同じに動かす");
   // 第 1 層の図
@@ -332,6 +344,37 @@ const M2 = (T) => {
   vid(s, "cmp_slope_up", 0.5, 1.25, 6.1, 4.3, "上り坂（難しさ 0.8）: 左 = 今のまま追加学習、右 = A+B");
   vid(s, "cmp_stairs_up", 6.75, 1.25, 6.1, 4.3, "上り階段（難しさ 0.8）: 左 = 今のまま追加学習、右 = A+B");
   bullets(s, NOTE.video || ["（結果を集めたあとに書く）"], 0.6, 5.75, 12.1, 1.2, 13);
+}
+
+
+// ---------- 7 機種での A+B（リンクごとの凸包のモデル） ----------
+const ROBOTS7 = ["kxrl2s-40x50", "kxrl2s-50x60", "kxrl2s", "kxrl2s-50x80", "kxrl2s-40x80", "kxrl2s-60x80", "kxrl2s-70x100"];
+const RAW = (f) => { const q = path.join(W, "data", "raw", f); return fs.existsSync(q) ? JSON.parse(fs.readFileSync(q)) : null; };
+const fwdFall = (d) => (d ? { fwd: d.segments.find((g) => g.segment === "FORWARD").achieved_mean[0], fall: d.fall_rate_any } : null);
+const lvl = (R) => { const q = path.join(W, "data", "raw", `${R}_tsAB.log`); if (!fs.existsSync(q)) return null; const m = [...fs.readFileSync(q, "latin1").matchAll(/Curriculum\/terrain_levels: ([0-9.]+)/g)]; return m.length ? Number(m[m.length - 1][1]) : null; };
+const ROB_DONE = ROBOTS7.filter((R) => RAW(`tr_${R}_tsAB_3000_slope_up.json`));
+if (ROB_DONE.length > 1) {
+  const s = content(`${ROB_DONE.length} 機種で A+B: 学習前 → 3000 回後の転倒率（括弧は前進 m/s）`);
+  const T4 = [["slope_up", "上り坂"], ["stairs_up", "上り階段"], ["stairs_down", "下り階段"], ["rough", "でこぼこ"]];
+  const rows = [["機種", "地形の段", ...T4.map((t) => t[1])]];
+  ROBOTS7.forEach((R) => {
+    const done = ROB_DONE.includes(R);
+    rows.push([R, done ? (lvl(R) || 0).toFixed(2) : "学習中", ...T4.map(([T]) => {
+      const a = fwdFall(RAW(`tr_${R}_pre_${T}.json`)), b = done ? fwdFall(RAW(`tr_${R}_tsAB_3000_${T}.json`)) : null;
+      if (!a && !b) return "—";
+      return `${a ? pc(a.fall) : "—"} → ${b ? pc(b.fall) : "…"}${b ? `（${f2(b.fwd)}）` : ""}`;
+    })]);
+  });
+  table(s, rows, 0.5, 1.25, 12.3, [2.0, 1.3, 2.25, 2.25, 2.25, 2.25], { fs: 12.5 });
+  txt(s, "学習前 = rough-bp1（m2rough2 の 9997 回目）を同じ地形の設定で測り直した値。難しさ 0.8・16 台。地形の段 = A+B の学習の最後の値（10 段階）。どれもリンクごとの凸包の衝突形状のモデルでの結果", 0.5, 5.15, 12.3, 0.5, { fontSize: 11, color: HEX.accent6 });
+  bullets(s, NOTE.robots7 || [], 0.5, 5.7, 12.3, 1.3, 13);
+}
+for (const [T, name] of [["slope_up", "上り坂"], ["stairs_up", "上り階段"]]) {
+  const have = ROBOTS7.filter((R) => fs.existsSync(M(`${R}_tsAB_${T}.mp4`)) && fs.existsSync(M(`${R}_tsAB_${T}.png`)));
+  if (have.length < 2) continue;
+  const s = content(`動画: A+B のあとの${name}（${have.length} 機種、難しさ 0.8、リンクごとの凸包）`);
+  const cols = 4, w = 3.05, h = 2.75;
+  have.slice(0, 8).forEach((R, i) => vid(s, `${R}_tsAB_${T}`, 0.45 + (i % cols) * 3.13, 1.2 + Math.floor(i / cols) * 2.95, w, h, R));
 }
 
 // M5 に載せるとき

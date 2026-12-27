@@ -1,0 +1,18 @@
+;; .eusrc executed!! *rcb4eus-dir*=/home/inaba/kxreus added, *load-path* updated!!
+;; .eusrc executed!! *rcb4eus-dir*=/home/inaba/kxreus added, *load-path* updated!!
+;; (check-duplicated-names)
+;; (check-same-model-params)
+;;1 face-to-face alignment(s) found.
+;; (mujoco "kxrl4d")
+;; (mujocov "kxrl2g")
+;; (send *robot* :test-motion)
+;; (mujoco-test)
+;; (mjcf-dump-objects)
+;; (mjcf-world-xml)
+; (objects-kxr-robots)
+; (animate)
+; (objects-kxr-robots :sample 1) ;; for all
+; (kxr-robots)
+; (khr-robots)
+; (all-robots)
+;; joints found 30 / 30
