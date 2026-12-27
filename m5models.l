@@ -143,6 +143,64 @@
     ))
   )
 ;;
+(defun m5atom-s3-bodyset nil
+  (let* ((b (make-fillet-cube 24 24 13 2))
+	 (b- (make-cube 17 17 8))
+	 (bb (make-cube 16 16 2))
+	 (g-  (make-cube 5 10 14))
+	 (g+  (make-cube 5 10 6))
+	 (g-- (make-cube 4 8 12))
+	 (g--- (make-cube 6 5 4))
+	 (u- (make-cube 2.5 8 12))
+	 (u (make-cube 2.5 8 6))
+	 (u+ (make-cube 1 6 6.1))
+	 l blist
+	 (j (make-cascoords))
+	 (holes
+	  (list
+	   (list "connect0" (float-vector -6 0 10) :-x 3 8)
+	   (list "baseh0" #f(-6 0 0) :z 3 8)))
+	 (cam (make-cascoords)))
+    (send b- :locate (float-vector 0 0 -7) :world)
+    (setq b (body- b b-))
+    (send bb :locate (float-vector 0 0 -5) :world)    
+    (send bb :set-color :black)
+    (send b :assoc bb)
+    (send b :rotate pi/2 :y)
+    (send b :locate (float-vector 0 0 12) :world)
+    (send g--- :locate #f(8 0 0) :world)
+    (send g- :locate #f(5 0 0) :world)
+    (setq g+ (body- g+ g--))
+    (send g+ :locate #f(5 0 3) :world)
+    (setq g+ (body- g+ g---))
+    (send u- :locate #f(2.5 0 0) :world)
+    (send u  :locate #f(2.5 0 3) :world)
+    (send u+ :locate #f(2.5 0 3) :world)
+    (send u+ :set-color :black)
+    (setq b (body- b g-))
+    (setq b (body- b u-))
+    (send b :set-color :beige)
+    (setq b (kxr-make-kxr-body "m5atom-s3-b" b b nil))
+    (setq g+ (kxr-make-kxr-body "m5atom-s3-g+" g+ g+ nil))
+    (setq u (kxr-make-kxr-body "m5atom-s3-u" u u nil))
+    (setq u+ (kxr-make-kxr-body "m5atom-s3-u+" u+ u+ nil))
+    (send cam :rotate pi/2 :z)
+    (send cam :rotate pi/2 :y)
+    (send cam :translate #f(10 0 0) :world)
+    ;;
+    (setq blist (list b g+ u u+ bb))
+    (dolist (a (cdr blist)) (send b :assoc a))
+    (send b :rotate pi :z :world)
+    (setq l (kxr-bodyset-create blist j holes))
+    (send l :assoc cam)
+    (setf (get cam :lens-angle) 65)
+    (send l :put :cameras (list cam))
+    (send l :put :weight 24)
+    l
+    ;;(objects (list b b+ c w g+ u u+))
+    ))
+  )
+
 (defun m5atom-echo-bodyset nil
   (let* ((b (make-fillet-cube 24 24 17 2))
 	 (g-  (make-cube 5 10 14))
@@ -1229,7 +1287,7 @@
       (send l :put :cameras (append (get l :cameras) (list ccam))))
     l))
 ;;
-(defun M5stickC-body nil
+(defun M5stickC-bodyset nil
   (let ((b (make-fillet-cube 48 24 14 2))
 	#|
 	(b (make-prism
@@ -1239,14 +1297,23 @@
 	(float-vector -7 12 0))
 	(float-vector 0 0 48)))
 	|#
-	(b- (make-cube 10 11 22)))
+	(b- (make-cube 22 12 10))
+	(bb (make-cube 20 10 2))
+	(j (make-cascoords))
+	l holes)
+    (send b- :locate (float-vector -8 0 7) :world)
+    (setq b (body- b b-))
+    (send bb :locate (float-vector -8 0 5) :world)
+    (setq bb (kxr-make-kxr-body "m5stickc-b" bb bb nil))
+    (send b :assoc bb)
+    ;;(send bb :set-color :black)
     (send b :rotate pi/2 :y :world)
     (send b :locate (float-vector 0 0 24) :world)
-    (send b- :locate (float-vector 11 0 32) :world)
-    (setq b (body- b b-))
     (send b :put :weight 15.4)
     (send b :set-color #f(0.9 0.25 0.0))
-    b))
+    (setq b (kxr-make-kxr-body "m5stickc" b b nil))
+    (setq l (kxr-bodyset-create (list b bb) j holes))    
+    l))
 
 (defun M5stackFIRE-bodyset nil
   (let ((bf (make-fillet-cube 54 54 13 3))
@@ -1577,7 +1644,21 @@
     (setf (get l :weight) 38.3)
     l))
 
-(defun kxr-M5head nil	;; kxrl2makabe
+(require :cases/m5stickv)
+(defun kxr-m5head ()
+  (let* ((b (m5stickv-bodyset))
+	 (h (m5stickv-holder))
+	 (f (send h :find-named-objects "m5stickv-frame"))
+	 holes l (c (make-cascoords)))
+    (send b :rotate pi/2 :x :world)
+    (send b :locate (float-vector 0 24 20) :world)
+    (setq l (kxr-bodyset-create (append (list h)
+					(send b :bodies))
+				c))
+    (send l :put :cameras (get b :cameras))
+    l))
+
+(defun kxr-M5head-single nil	;; kxrl2makabe
   (let* ((b (make-prism
 	     (list (float-vector 15 15 0)
 		   (float-vector 15 -15 0)

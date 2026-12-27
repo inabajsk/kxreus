@@ -59,7 +59,8 @@
     (:ir (kxr-irsensor-head-bodyset))
     ;;
     (:m5 (kxr-m5head))
-    (:m5h (kxr-m5head-horizontal-bodyset t))
+    (:m5h (kxr-m5head-horizontal-bodyset))
+    ;;(:m5h (kxr-m5head-horizontal-bodyset t))
     (:m5i (kxr-m5-irsensor-head-bodyset))
     (:m5s (kxr-m5head-stereo))
     (:m5sh (m5stickv-stereo))
@@ -1245,11 +1246,16 @@
        (case
 	backpack
 	((:m5 :m5fire)
-	 (setq m5 (m5stackFIRE-bodyset))
-	 )
+	 (setq m5 (m5stackFIRE-bodyset)))
 	((:m5gray)
-	 (setq m5 (m5stackGRAY-bodyset))
-	 ))
+	 (setq m5 (m5stackGRAY-bodyset)))
+	((:m5stickc)
+	 (setq m5 (m5stickc-bodyset)))
+	((:m5atom :m5atoms3)
+	 (setq m5 (m5atom-s3-bodyset)))
+	((:m5atomecho)
+	 (setq m5 (m5atom-echo-bodyset)))
+	)
        (when m5
 	 (send m5 :move-named-coords "connect0" bp "uph1") 
 	 (setq bds (send body-link :bodies))
