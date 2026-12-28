@@ -1,0 +1,10 @@
+{
+ "name": "kxrl2s before",
+ "frames": 600,
+ "ncoll": 192,
+ "excluded_pairs": 0,
+ "floor_contacts_mean": 3.173333333333317,
+ "self_contact_frames": 0.0,
+ "self_pen_frames": 0.0,
+ "self_pairs": {}
+}

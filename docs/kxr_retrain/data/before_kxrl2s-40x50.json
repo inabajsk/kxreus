@@ -1,0 +1,10 @@
+{
+ "name": "kxrl2s-40x50 before",
+ "frames": 600,
+ "ncoll": 192,
+ "excluded_pairs": 0,
+ "floor_contacts_mean": 2.4850000000000088,
+ "self_contact_frames": 0.0,
+ "self_pen_frames": 0.0,
+ "self_pairs": {}
+}

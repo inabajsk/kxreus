@@ -1,0 +1,10 @@
+{
+ "name": "kxra6g-leg before",
+ "frames": 600,
+ "ncoll": 161,
+ "excluded_pairs": 0,
+ "floor_contacts_mean": 3.763333333333297,
+ "self_contact_frames": 0.0,
+ "self_pen_frames": 0.0,
+ "self_pairs": {}
+}

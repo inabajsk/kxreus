@@ -175,28 +175,60 @@ def self_collision_plan(name: str) -> tuple[dict[str, tuple[int, int]],
   def depth(g1: int, g2: int) -> float:
     return max(0.0, -mujoco.mj_geomDistance(model, data, g1, g2, 0.05, None))
 
-  # Parent/child pairs: sweep each joint of the child over its range.
-  for child, cg in by_body.items():
-    parent = int(model.body_parentid[child])
-    if parent not in by_body:
-      continue
-    pg = by_body[parent]
-    worst = {(a, b): 0.0 for a in cg for b in pg}
-    joints = [j for j in range(model.njnt) if model.jnt_bodyid[j] == child
+  # Pairs inside one limb (any two of its bodies), and the torso against the
+  # first two bodies of each limb: sample the limb's joints over their ranges
+  # (each joint alone, then random combinations) and allow whatever nesting the
+  # convex hulls reach there -- U-brackets filled by their hulls overlap around
+  # the hip and the knee although the real parts never touch; the joint limits
+  # are what keeps those parts apart. Feet against feet, an arm against the
+  # body or a leg, and the torso against the rest of a limb stay at
+  # SELF_PENETRATION_ALLOW beyond the home stance.
+  robot = load_robot_spec(name)
+  torso = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, robot.torso_link)
+  limb_of: dict[int, int] = {}
+  depth_of: dict[int, int] = {}
+  for bid in range(model.nbody):
+    chain, b = [], bid
+    while b > 0 and b != torso:
+      chain.append(b)
+      b = int(model.body_parentid[b])
+    if b == torso and chain:
+      limb_of[bid] = chain[-1]
+      depth_of[bid] = len(chain)
+  rng = np.random.default_rng(0)
+  for limb in sorted(set(limb_of.values())):
+    bodies = [bb for bb, l in limb_of.items() if l == limb and bb in by_body]
+    joints = [j for j in range(model.njnt) if int(model.jnt_bodyid[j]) in limb_of
+              and limb_of[int(model.jnt_bodyid[j])] == limb
               and model.jnt_type[j] == mujoco.mjtJoint.mjJNT_HINGE]
-    samples = [None]
-    for j in joints:
-      lo, hi = model.jnt_range[j] if model.jnt_limited[j] else (-np.pi, np.pi)
-      samples += [(j, lo + (hi - lo) * k / 20.0) for k in range(21)]
+    keys = []
+    for i, b1 in enumerate(bodies):
+      for b2 in bodies[i + 1:]:
+        keys += [(min(x, y), max(x, y)) for x in by_body[b1] for y in by_body[b2]]
+    if torso in by_body:
+      for bb in bodies:
+        if depth_of[bb] <= 2:
+          keys += [(min(x, y), max(x, y)) for x in by_body[torso] for y in by_body[bb]]
+    if not keys:
+      continue
+    rngs = [(model.jnt_range[j] if model.jnt_limited[j] else (-np.pi, np.pi)) for j in joints]
+    samples = [{}]
+    for j, (lo, hi) in zip(joints, rngs):
+      samples += [{j: lo + (hi - lo) * k / 12.0} for k in range(13)]
+    for _ in range(200):
+      samples.append({j: rng.uniform(lo, hi) for j, (lo, hi) in zip(joints, rngs)})
+    worst = dict.fromkeys(keys, 0.0)
     for smp in samples:
       data.qpos[:] = home_qpos
-      if smp is not None:
-        data.qpos[model.jnt_qposadr[smp[0]]] = smp[1]
+      for j, q in smp.items():
+        data.qpos[model.jnt_qposadr[j]] = q
       mujoco.mj_kinematics(model, data)
-      for key in worst:
-        worst[key] = max(worst[key], depth(*key))
-    for (a, b), w in worst.items():
-      pairs[(min(a, b), max(a, b))] = w + allow
+      for key in keys:
+        w = depth(*key)
+        if w > worst[key]:
+          worst[key] = w
+    for key, w in worst.items():
+      pairs[key] = w + allow
   # Any other pair nested at home.
   data.qpos[:] = home_qpos
   mujoco.mj_kinematics(model, data)

@@ -1,0 +1,95 @@
+12-28 00:12:59 :hatori models pushed (body-based part hulls)
+12-28 00:13:59 :ina24 models pushed (body-based part hulls)
+12-28 00:14:18 :spark1 models pushed (body-based part hulls)
+12-28 00:14:39 :spark2 models pushed (body-based part hulls)
+12-28 00:14:52 :hatori start
+12-28 00:14:57 :ina24 start
+12-28 00:15:01 :hatori bb-l2s-50x60 started
+12-28 00:15:02 :spark1 start
+12-28 00:15:07 :spark2 start
+12-28 00:15:07 :spark1 bb-l6 started
+12-28 00:15:11 :ina24 bb-l2s started
+12-28 00:15:13 :spark2 bb-l2g started
+12-28 00:25:06 bb- (body hulls only) stopped; restarting as bf- with faster range + energy/arm/knee/smooth penalties
+12-28 00:25:08 :hatori tools pushed (rewards: energy, arm_vel, knee_overbend, smooth)
+12-28 00:25:17 :ina24 tools pushed (rewards: energy, arm_vel, knee_overbend, smooth)
+12-28 00:25:20 :spark1 tools pushed (rewards: energy, arm_vel, knee_overbend, smooth)
+12-28 00:25:25 :spark2 tools pushed (rewards: energy, arm_vel, knee_overbend, smooth)
+12-28 00:25:38 :hatori start
+12-28 00:25:43 :ina24 start
+12-28 00:25:47 :hatori bf-l2s-50x60 started
+12-28 00:25:48 :spark1 start
+12-28 00:25:53 :spark2 start
+12-28 00:25:53 :spark1 bf-l6 started
+12-28 00:25:57 :ina24 bf-l2s started
+12-28 00:25:59 :spark2 bf-l2g started
+12-28 01:04:25 :hatori bf-l2s-50x60 trained walking-kxr-rl/logs/rsl_rl/kxrl2s-50x60_walk/2026-12-28_00-26-48_bf-l2s-50x60/model_6998.pt
+12-28 01:04:27 :hatori bf-l2s-50x60 evaluated
+12-28 01:04:36 :hatori bf-l2s-50x80 started
+12-28 01:13:58 :ina24 bf-l2s trained walking-kxr-rl/logs/rsl_rl/kxrl2s_walk/2026-12-28_00-27-32_bf-l2s/model_6998.pt
+12-28 01:13:59 :ina24 bf-l2s evaluated
+12-28 01:14:14 :ina24 bf-l2s-70x100 started
+12-28 01:43:14 :hatori bf-l2s-50x80 trained walking-kxr-rl/logs/rsl_rl/kxrl2s-50x80_walk/2026-12-28_01-05-39_bf-l2s-50x80/model_6998.pt
+12-28 01:43:16 :hatori bf-l2s-50x80 evaluated
+12-28 01:43:25 :hatori bf-l4d started
+12-28 01:52:56 :spark1 bf-l6 trained walking-kxr-rl/logs/rsl_rl/kxrl6_walk/2026-12-28_00-27-10_bf-l6/model_2998.pt
+12-28 01:52:57 :spark1 bf-l6 evaluated
+12-28 01:53:02 :spark1 bf-l2s-40x80 started
+12-28 02:02:16 :ina24 bf-l2s-70x100 trained walking-kxr-rl/logs/rsl_rl/kxrl2s-70x100_walk/2026-12-28_01-15-48_bf-l2s-70x100/model_6998.pt
+12-28 02:02:18 :ina24 bf-l2s-70x100 evaluated
+12-28 02:02:25 :spark2 bf-l2g trained walking-kxr-rl/logs/rsl_rl/kxrl2g_walk/2026-12-27_15-27-14_bf-l2g/model_17491.pt
+12-28 02:02:26 :spark2 bf-l2g evaluated
+12-28 02:02:31 :spark2 bf-l4t started
+12-28 02:02:33 :ina24 bf-l2s-60x80 started
+12-28 02:07:00 :hatori bf-l4d trained walking-kxr-rl/logs/rsl_rl/kxrl4d_walk/2026-12-28_01-44-27_bf-l4d/model_4997.pt
+12-28 02:07:01 :hatori bf-l4d evaluated
+12-28 02:07:10 :hatori bf-l2s-40x50 started
+12-28 02:45:48 :hatori bf-l2s-40x50 trained walking-kxr-rl/logs/rsl_rl/kxrl2s-40x50_walk/2026-12-28_02-08-13_bf-l2s-40x50/model_6998.pt
+12-28 02:45:50 :hatori bf-l2s-40x50 evaluated
+12-28 02:45:53 :hatori terrain-AB kxrl2s-50x60 started from rough-bp1
+12-28 02:50:34 :ina24 bf-l2s-60x80 trained walking-kxr-rl/logs/rsl_rl/kxrl2s-60x80_walk/2026-12-28_02-04-08_bf-l2s-60x80/model_6998.pt
+12-28 02:50:36 :ina24 bf-l2s-60x80 evaluated
+12-28 02:50:50 :ina24 bf-a6g-leg started
+12-28 03:02:31 :spark2 bf-l4t trained walking-kxr-rl/logs/rsl_rl/kxrl4t_walk/2026-12-27_17-03-46_bf-l4t/model_2997.pt
+12-28 03:02:32 :spark2 bf-l4t evaluated
+12-28 03:02:33 :spark2 terrain-AB kxrl2g started from bf-l2g
+12-28 03:20:40 :ina24 bf-a6g-leg trained walking-kxr-rl/logs/rsl_rl/kxra6g-leg_walk/2026-12-28_02-52-28_bf-a6g-leg/model_4498.pt
+12-28 03:20:42 :ina24 bf-a6g-leg evaluated
+12-28 03:20:43 :ina24 terrain-AB kxrl2s started from rough-bp1
+12-28 04:17:26 :spark1 bf-l2s-40x80 trained walking-kxr-rl/logs/rsl_rl/kxrl2s-40x80_walk/2026-12-28_01-54-19_bf-l2s-40x80/model_6998.pt
+12-28 04:17:27 :spark1 bf-l2s-40x80 evaluated
+12-28 04:17:28 :spark1 terrain-AB kxrl6 started from bf-l6
+12-28 04:27:57 :hatori terrain-AB kxrl2s-50x60 evaluated
+12-28 04:28:00 :hatori terrain-AB kxrl4d started from bf-l4d
+12-28 05:31:17 :ina24 terrain-AB kxrl2s evaluated
+12-28 05:31:20 :ina24 terrain-AB kxra6g-leg started from bf-a6g-leg
+12-28 05:55:15 :hatori terrain-AB kxrl4d evaluated
+12-28 05:55:18 :hatori terrain-AB kxrl2s-40x50 started from rough-bp1
+12-28 06:36:23 :ina24 terrain-AB kxra6g-leg evaluated
+12-28 06:37:41 :ina24 terrain-AB kxrl2s-60x80 started from rough-bp1
+12-28 06:37:41 :hatori terrain-AB kxrl2s-40x50 evaluated
+12-28 06:37:51 :hatori terrain-AB kxrl2s-40x80 started from rough-bp1
+12-28 06:38:01 :hatori terrain-AB kxrl2s-40x80 evaluated
+12-28 06:38:01 :hatori all done
+12-28 06:39:52 :ina24 terrain-AB kxrl2s-60x80 evaluated
+12-28 06:42:03 :ina24 terrain-AB kxrl2s-50x80 started from rough-bp1
+12-28 06:44:14 :ina24 terrain-AB kxrl2s-50x80 evaluated
+12-28 06:44:14 :ina24 all done
+12-28 08:05:23 :spark2 terrain-AB kxrl2g stopped (its source bf-l2g had collapsed: falls at once)
+12-28 08:05:40 :spark2 start (bf2-l2g ts-kxrl2g ts-kxrl4t)
+12-28 08:13:50 :spark2 bf2-l2g started
+12-28 08:33:35 :spark1 terrain-AB kxrl6 stopped (collapsed with the old self-collision weights); vLLM (spark2) and dreamzero (spark1) stopped with the user's OK; hatori/ina24 work moved to the sparks
+12-28 08:39:15 :spark1 start (eval-bf-l6 ts-kxrl6 bf2-l2s-40x80 ts-kxrl2s ts-kxrl2s-60x80 ts-kxrl2s-50x80 ts-kxrl2s-70x100 bf2-l2s bf2-l2s-70x100 bf2-l2s-60x80 bf2-l2s-50x80)
+12-28 08:39:18 :spark2 start (wait eval-bf-l4t bf2-l2s-50x60 bf2-l2s-40x50 ts-kxrl2s-40x80 ts-kxrl2s-50x60 ts-kxrl2s-40x50 bf2-l4d ts-kxrl4d bf2-a6g-leg ts-kxra6g-leg)
+12-28 08:48:13 :spark1 bf-l6 evaluated
+12-28 08:48:14 :spark1 terrain-AB kxrl6 started from bf-l6
+12-28 09:41:02 :spark2 bf2-l2g trained walking-kxr-rl/logs/rsl_rl/kxrl2g_walk/2026-12-27_23-15-04_bf2-l2g/model_17491.pt
+12-28 09:49:46 :spark2 bf2-l2g evaluated
+12-28 09:49:47 :spark2 terrain-AB kxrl2g started from bf2-l2g
+12-28 10:24:36 spark2 terrain-AB kxrl2g restarted: height-field grid 4 cm (KXR_TERRAIN_HS=0.04, 28 s/it at 2 cm), start rows 1-2 (KXR_TL_INIT=1, default from now on)
+12-28 10:26:38 :spark2 terrain-AB kxrl2g started from bf2-l2g
+12-28 10:38:57 spark1 terrain-AB kxrl6 stopped at the user's request: quadrupeds and the hexapod are left out of this round; kxrl2s-40x50 and 50x60 first
+12-28 10:38:57 :spark1 start (ts-kxrl2s-50x60 ts-kxrl2s-40x50 bf2-l2s-40x80 ts-kxrl2s ts-kxrl2s-60x80 ts-kxrl2s-50x80 ts-kxrl2s-70x100 bf2-l2s bf2-l2s-70x100 bf2-l2s-60x80 bf2-l2s-50x80)
+12-28 10:38:57 :spark1 terrain-AB kxrl2s-50x60 started from rough-bp1 (copy)
+12-28 10:38:59 :spark2 start (wait bf2-l2s-50x60 bf2-l2s-40x50 ts-kxrl2s-40x80 bf2-a6g-leg ts-kxra6g-leg)
+12-28 10:50:44 plan (user): kxrl2s only 40x50 and 50x60. Compare the 40x50 terrain learning from its own old rough policy (B 'own', spark1) with that from the new 50x60 terrain policy (A '5060', spark2); 40x80/kxrl2s/60x80/50x80/70x100 dropped

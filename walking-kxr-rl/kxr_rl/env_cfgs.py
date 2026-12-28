@@ -458,7 +458,10 @@ def kxr_env_cfg(
     from .terrain import kxr_terrain_cfg, terrain_levels_survive
     cfg.scene.terrain.terrain_type = "generator"
     cfg.scene.terrain.terrain_generator = kxr_terrain_cfg()
-    cfg.scene.terrain.max_init_terrain_level = 3
+    # Start on the lowest two rows (stairs 0 -> 0.2 of the top step) and climb
+    # the ladder by the curriculum; 3 (rows 1-4) put a KXR on 14 mm steps of
+    # the l2s ladder from the first episode. $KXR_TL_INIT overrides.
+    cfg.scene.terrain.max_init_terrain_level = int(os.environ.get("KXR_TL_INIT", "1"))
     cfg.curriculum.pop("command_vel", None)
     cfg.curriculum["terrain_levels"] = CurriculumTermCfg(
       func=terrain_levels_survive, params={})
@@ -711,6 +714,41 @@ def kxr_env_cfg(
     k = opt.num(key, 1.0)
     if k != 1.0 and term in cfg.rewards:
       cfg.rewards[term].weight *= k
+
+  # ---- energy / smoothness knobs (2026-12-28, all default OFF) ----
+  # The arms of the bipeds swung at about half the joint speed of the legs
+  # without cancelling the yaw moment (they had no reason not to), and the
+  # knees bent deeper than needed. Opt-in terms to prefer calm, low-energy gaits:
+  #   $KXR_ENERGY_W     weight of -sum|tau*qdot| (mechanical power, W)
+  #   $KXR_ARM_VEL_W    weight of -sum qdot^2 over the arm joints (*arm-*)
+  #   $KXR_KNEE_W       weight of -sum relu(|q-q_home| - $KXR_KNEE_MARGIN)^2 over the knees
+  #   $KXR_SMOOTH_SCALE multiplies the action_rate_l2 and joint_acc_l2 penalties
+  energy_w = opt.num("KXR_ENERGY_W", 0.0)
+  if energy_w > 0.0:
+    cfg.rewards["energy"] = RewardTermCfg(func=mdp.mech_power, weight=-energy_w,
+      params={"asset_cfg": SceneEntityCfg("robot", joint_names=_names_expr(robot.all_joints))})
+  arms = tuple(j for j in robot.all_joints if "arm-" in j)
+  arm_w = opt.num("KXR_ARM_VEL_W", 0.0)
+  if arm_w > 0.0 and arms:
+    cfg.rewards["arm_vel"] = RewardTermCfg(func=envs_mdp.joint_vel_l2, weight=-arm_w,
+      params={"asset_cfg": SceneEntityCfg("robot", joint_names=_names_expr(arms))})
+  knees = tuple(j for j in robot.all_joints if "knee" in j)
+  knee_w = opt.num("KXR_KNEE_W", 0.0)
+  if knee_w > 0.0 and knees:
+    cfg.rewards["knee_overbend"] = RewardTermCfg(func=mdp.joint_overbend, weight=-knee_w,
+      params={"margin": opt.num("KXR_KNEE_MARGIN", 0.25),
+              "asset_cfg": SceneEntityCfg("robot", joint_names=_names_expr(knees))})
+  # $KXR_TERM_SCALE multiplies the is_terminated (fall) penalty. With every pair
+  # of parts checked for self-collision (robot_cfg, 2026-12-27) a walking episode
+  # collected about -6 of self_collisions against +1.5 of tracking, so falling at
+  # once (-0.2) paid best and four bipeds learned to drop (2026-12-28 bf- runs).
+  ts = opt.num("KXR_TERM_SCALE", 1.0)
+  if ts != 1.0 and "is_terminated" in cfg.rewards:
+    cfg.rewards["is_terminated"].weight *= ts
+  sm = opt.num("KXR_SMOOTH_SCALE", 1.0)
+  if sm != 1.0:
+    for term in ("action_rate_l2", "joint_acc_l2"):
+      if term in cfg.rewards: cfg.rewards[term].weight *= sm
 
   # ---- terrain awareness experiments (2026-12-27, both default OFF) ----
   # $KXR_ACTOR_HIST=N (N >= 2): the actor also sees the last N steps of the

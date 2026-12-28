@@ -138,3 +138,24 @@ def command_progress(env, command_name, min_cmd=0.05, clip=1.2,
   n2 = torch.sum(cmd * cmd, dim=1)
   r = torch.clamp(torch.sum(v * cmd, dim=1) / torch.clamp(n2, min=1e-6), -clip, clip)
   return torch.where(n2 > min_cmd * min_cmd, r, torch.zeros_like(r))
+
+
+def mech_power(env, asset_cfg=SceneEntityCfg("robot")):
+  """Mechanical power the servos deliver, sum_j |tau_j * qdot_j| [W] (2026-12-28).
+
+  Penalized (negative weight) to prefer gaits that spend less energy: arms
+  that swing without a purpose and deep knee bends both cost power.
+  """
+  asset = env.scene[asset_cfg.name]
+  adr = asset.data.indexing.joint_v_adr
+  tau = asset.data.data.qfrc_actuator[:, adr]
+  qd = asset.data.data.qvel[:, adr]
+  return torch.sum(torch.abs(tau * qd)[:, asset_cfg.joint_ids], dim=1)
+
+
+def joint_overbend(env, margin=0.25, asset_cfg=SceneEntityCfg("robot")):
+  """sum_j relu(|q_j - q_home_j| - margin)^2 over the selected joints (knees):
+  bending further than ``margin`` rad from the home pose costs, less is free."""
+  asset = env.scene[asset_cfg.name]
+  d = (asset.data.joint_pos - asset.data.default_joint_pos)[:, asset_cfg.joint_ids]
+  return torch.sum(torch.square(torch.clamp(torch.abs(d) - margin, min=0.0)), dim=1)

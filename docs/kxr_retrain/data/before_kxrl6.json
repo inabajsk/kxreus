@@ -1,0 +1,10 @@
+{
+ "name": "kxrl6 before",
+ "frames": 600,
+ "ncoll": 108,
+ "excluded_pairs": 0,
+ "floor_contacts_mean": 3.5599999999999934,
+ "self_contact_frames": 0.0,
+ "self_pen_frames": 0.0,
+ "self_pairs": {}
+}
