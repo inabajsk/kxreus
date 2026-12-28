@@ -48,6 +48,26 @@ TILE_M = 1.0
 NUM_LEVELS = 10
 
 
+def _force_nxn_broadphase() -> None:
+  """Above 250k geom pairs mujoco_warp's put_model switches to its SAP
+  broadphase, which finds NO contacts at 4096 worlds with ~2800 geoms: every
+  robot fell through the floor, with no warning (64 worlds were fine,
+  2026-12-28). Keep the all-pairs broadphase; about 15 % slower."""
+  import mujoco_warp as mjw
+
+  if getattr(mjw.put_model, "_kxr_nxn", False):
+    return
+  stock = mjw.put_model
+
+  def put_model(*args, **kwargs):
+    model = stock(*args, **kwargs)
+    model.opt.broadphase = mjw.BroadphaseType.NXN
+    return model
+
+  put_model._kxr_nxn = True
+  mjw.put_model = put_model
+
+
 @dataclass(kw_only=True)
 class BoxSlopeTerrainCfg(terrain_gen.SubTerrainCfg):
   """The hfield pyramid slopes, same shape, from convex solids; the tile edge
@@ -143,6 +163,7 @@ def kxr_terrain_cfg(num_cols: int = 12, difficulty_range=(0.0, 1.0),
   # still on boxes. Both slopes keep their exact shape,
   # rough is a grid of random-height cells, waves is dropped.
   if env("KXR_TERRAIN_BOX", "") == "1":
+    _force_nxn_broadphase()
     sub["slope_down"] = BoxSlopeTerrainCfg(proportion=0.15, slope_range=(0.0, slope))
     sub["slope_up"] = BoxSlopeTerrainCfg(proportion=0.15, slope_range=(0.0, slope), inverted=True)
     sub["rough"] = terrain_gen.BoxRandomGridTerrainCfg(
