@@ -14,9 +14,17 @@ export KXR_OMNI_RANGE=0.3 KXR_NJMAX=3000 KXR_SELFCOL_DEPTH=0.001 KXR_EXTRA_ROBOT
 if [ "$TERR" = l2s ]; then
   export KXR_FOOT_SITE=centre KXR_TERRAIN_HS=0.04 KXR_TERRAIN_STAIR=0.035 KXR_TERRAIN_TREAD=0.12 KXR_TERRAIN_SLOPE=0.33 KXR_TL_TRACK=1 KXR_POSE_SCALE=0.3 KXR_FEET_GAP_W=0 KXR_STRIDE_W=2.0 KXR_STRIDE_SIGMA=0.03 KXR_TERRAIN_MIX=slope_up=0.25,stairs_up=0.25,stairs_down=0.2
 fi
+# 機種ごとの決まり（2026-12-28 夜）。TERR= や KNOBS で渡した値のほうが優先
+#   KXR_TERRAIN_BOX=1: 新しい体の凸包は height field の上で跳ねて転ぶので、坂・でこぼこを箱で作る（terrain.py）
+#   kxra6g-leg: 平地と同じく足の間隔の罰を切り、歩幅の報酬を入れる（切り忘れで -3.75 の罰が他を上回っていた）
+case $R in kxrl4*|kxrl6*|kxra6g*) export KXR_TERRAIN_BOX=${KXR_TERRAIN_BOX-1};; esac
+case $R in
+  kxra6g*) export KXR_FEET_GAP_W=${KXR_FEET_GAP_W-0} KXR_STRIDE_W=${KXR_STRIDE_W-2.0} KXR_STRIDE_MAX=${KXR_STRIDE_MAX-0.03};;
+  kxrl4t)  export KXR_OMNI_STD=${KXR_OMNI_STD-0.08};;
+esac
 for kv in $KNOBS; do export $kv; done
 mkdir -p ../alt ~/$BASE/after; A=~/$BASE/after
-L=../alt/${R}_$ST.log; echo "START $(date) R=$R TAG=$ST IT=$IT SRC=$SRC TERR=$TERR KNOBS=$KNOBS" > $L
+L=../alt/${R}_$ST.log; echo "START $(date) R=$R TAG=$ST IT=$IT SRC=$SRC TERR=$TERR KNOBS=$KNOBS BOX=$KXR_TERRAIN_BOX" > $L
 CK=$(basename $SRC); E=${R}_rough; W=widened-$ST; mkdir -p logs/rsl_rl/$E/$W
 read AD CD < <(.venv/bin/python -c "
 import torch,sys
@@ -31,8 +39,8 @@ if [ "$NOWIDEN" = 1 ]; then  # already a terrain-aware (A+B) checkpoint of a rob
 else
   uv run tools/widen_ckpt.py $SRC logs/rsl_rl/$E/$W/$CK --actor-dim $AD --critic-dim $CD >> $L 2>&1
 fi
-uv run train.py $R rough --num-envs ${NENV:-4096} --iterations $IT --run-name $R-$ST --agent.resume True --agent.load-run $W --agent.load-checkpoint $CK >> $L 2>&1
-echo "train exit=$? $(date)" >> $L
+uv run train.py $R rough --num-envs ${NENV:-4096} --iterations $IT --run-name $R-$ST --agent.resume True --agent.load-run $W --agent.load-checkpoint $CK 2>&1 | grep -av -e "height field collision overflow" -e "decrease the number of hfield rows" -e "contact match overflow" >> $L  # MuJoCo の hfield 接触あふれの警告は捨てる (ina-24 で 335 GB になった)
+echo "train exit=${PIPESTATUS[0]} $(date)" >> $L
 D=$(ls -d logs/rsl_rl/$E/*$R-$ST | tail -1); C=$(ls $D/model_*.pt | sort -t_ -k2 -n | tail -1); echo "FINAL $C" >> $L
 uv run tools/omni_eval_selfcol.py --robot $R --checkpoint $C --num-envs 16 --json $A/${R}_T_selfcol.json > $A/${R}_T_selfcol.log 2>&1
 for T in slope_up stairs_up stairs_down rough; do

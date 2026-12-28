@@ -28,20 +28,66 @@ fell.
 
 from __future__ import annotations
 
+import math
 import os
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+import mujoco
+import numpy as np
 import torch
 
 import mjlab.terrains as terrain_gen
 from mjlab.managers.scene_entity_config import SceneEntityCfg
-from mjlab.terrains.terrain_generator import TerrainGeneratorCfg
+from mjlab.terrains.terrain_generator import TerrainGeneratorCfg, TerrainGeometry, TerrainOutput
 
 if TYPE_CHECKING:
   from mjlab.envs import ManagerBasedRlEnv
 
 TILE_M = 1.0
 NUM_LEVELS = 10
+
+
+@dataclass(kw_only=True)
+class BoxSlopeTerrainCfg(terrain_gen.SubTerrainCfg):
+  """The hfield pyramid slopes, same shape, from convex solids; the tile edge
+  stays at z = 0. inverted: a pit, the union of four tilted slabs (height =
+  slope * max(|x|, |y|) beyond the platform). Not inverted: a hill, one convex
+  frustum mesh."""
+
+  slope_range: tuple[float, float]
+  platform_width: float = 0.3
+  inverted: bool = False
+
+  def function(self, difficulty, spec, rng):
+    body = spec.body("terrain")
+    slope = self.slope_range[0] + difficulty * (self.slope_range[1] - self.slope_range[0])
+    half, plat, th = self.size[0] / 2, self.platform_width / 2, 0.1
+    run = half - plat
+    h = slope * run
+    out = []
+
+    def add(**kw):
+      out.append(TerrainGeometry(geom=body.add_geom(**kw), color=(0.45, 0.6, 0.5, 1.0)))
+
+    if not self.inverted:
+      vert = [(sx * r, sy * r, z) for r, z in ((half, -th), (half, 0.0), (plat, max(h, 1e-4)))
+              for sx in (-1, 1) for sy in (-1, 1)]
+      name = f"kxr_hill_{len(spec.meshes)}_{int(rng.integers(1 << 30))}"
+      spec.add_mesh(name=name, uservert=np.array(vert, dtype=float).flatten().tolist())
+      add(type=mujoco.mjtGeom.mjGEOM_MESH, meshname=name, pos=(half, half, 0.0))
+      return TerrainOutput(origin=np.array([half, half, max(h, 1e-4)]), geometries=out)
+    ang = math.atan(slope)
+    for k in range(4):
+      yaw = k * math.pi / 2
+      # middle of the slab's top surface, then half a thickness down its normal
+      r = plat + run / 2 + math.sin(ang) * th / 2
+      cyw, syw, cp, sp = math.cos(yaw / 2), math.sin(yaw / 2), math.cos(-ang / 2), math.sin(-ang / 2)
+      add(type=mujoco.mjtGeom.mjGEOM_BOX, size=(run / 2 / math.cos(ang), half, th / 2),
+          pos=(half + r * math.cos(yaw), half + r * math.sin(yaw), -h / 2 - math.cos(ang) * th / 2),
+          quat=(cyw * cp, -syw * sp, cyw * sp, syw * cp))
+    add(type=mujoco.mjtGeom.mjGEOM_BOX, size=(plat, plat, th / 2), pos=(half, half, -h - th / 2))
+    return TerrainOutput(origin=np.array([half, half, -h]), geometries=out)
 
 
 def kxr_terrain_cfg(num_cols: int = 12, difficulty_range=(0.0, 1.0),
@@ -90,6 +136,19 @@ def kxr_terrain_cfg(num_cols: int = 12, difficulty_range=(0.0, 1.0),
       proportion=0.125, step_height_range=(0.0, stair), step_width=tread,
       platform_width=0.3, border_width=0.05),
   }
+  # $KXR_TERRAIN_BOX=1: no height fields at all. The part hulls of the new body
+  # model bounce off an hfield (kxrl4t under a STOP command jumped to 2.6x its
+  # standing height on a 1.6 % slope, 2026-12-28; grid size, ccd_iterations,
+  # time step and base thickness did not help) while the same policy stands
+  # still on boxes. Both slopes keep their exact shape,
+  # rough is a grid of random-height cells, waves is dropped.
+  if env("KXR_TERRAIN_BOX", "") == "1":
+    sub["slope_down"] = BoxSlopeTerrainCfg(proportion=0.15, slope_range=(0.0, slope))
+    sub["slope_up"] = BoxSlopeTerrainCfg(proportion=0.15, slope_range=(0.0, slope), inverted=True)
+    sub["rough"] = terrain_gen.BoxRandomGridTerrainCfg(
+      proportion=0.2, grid_width=0.12, grid_height_range=(0.0, noise / 2),
+      platform_width=0.3, border_width=0.05)
+    del sub["waves"]
   # $KXR_TERRAIN_MIX="slope_up=0.3,stairs_up=0.3": override sub-terrain
   # proportions (the generator normalises them) to train more on what fails.
   for kv in filter(None, env("KXR_TERRAIN_MIX", "").split(",")):
