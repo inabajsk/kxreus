@@ -52,6 +52,27 @@ GAIT_PERIOD = float(os.environ.get("KXR_GAIT_PERIOD", "0.6"))
 WHEEL_ACTION_SCALE = float(os.environ.get("KXR_WHEEL_ACTION_SCALE", "4.0"))
 
 
+def _clear_inactive_contact_forces() -> None:
+  """mujoco_warp 3.5.0 leaves contact.efc_address of an INACTIVE contact (nested
+  hulls inside their allowed gap) as it was, so a contact sensor reads whatever
+  constraint now sits at that row, usually a foot on the floor. The
+  self-collision cost was then near its maximum while merely standing, even in
+  the air (2026-12-29). Mark every contact as having no row before the active
+  ones are given theirs."""
+  from mujoco_warp._src import constraint
+
+  if getattr(constraint.make_constraint, "_kxr_clear", False):
+    return
+  stock = constraint.make_constraint
+
+  def make_constraint(m, d):
+    d.contact.efc_address.fill_(-1)
+    stock(m, d)
+
+  make_constraint._kxr_clear = True
+  constraint.make_constraint = make_constraint
+
+
 def _names_expr(names) -> tuple[str, ...]:
   """Exact-name patterns (mjlab matches with re.match, i.e. by PREFIX)."""
   return tuple(re.escape(n) + "$" for n in names)
@@ -296,12 +317,17 @@ def kxr_env_cfg(
   # so it counts substeps whose contact FORCE exceeds a small threshold, not
   # mere touching. The goal is motion that never makes the limbs touch, so even a light touch is priced. Tunable:
   # $KXR_SELFCOL_F (N, default 0.05), $KXR_SELFCOL_W (default 2.0).
+  # $KXR_SELFCOL_FIX=1 (default off, so older runs stay comparable): price only
+  # real contacts, and the strongest one -- see _clear_inactive_contact_forces.
   self_collision_cfg = ContactSensorCfg(
     name="self_collision",
     primary=ContactMatch(mode="subtree", pattern=robot.torso_link, entity="robot"),
     secondary=ContactMatch(mode="subtree", pattern=robot.torso_link, entity="robot"),
-    fields=("found", "force"), reduce="none", num_slots=1, history_length=4,
+    fields=("found", "force"), num_slots=1, history_length=4,
+    reduce="maxforce" if opt.num("KXR_SELFCOL_FIX", 0.0) else "none",
   )
+  if opt.num("KXR_SELFCOL_FIX", 0.0):
+    _clear_inactive_contact_forces()
   cfg.scene.sensors = cfg.scene.sensors + (self_collision_cfg,)
   # Bipeds also get a foot-spacing floor: the feet may not come closer sideways
   # than they stand in the home stance (minus KXR_FEET_GAP_SLACK, default 3 mm).
