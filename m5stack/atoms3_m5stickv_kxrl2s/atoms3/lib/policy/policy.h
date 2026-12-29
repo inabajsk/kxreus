@@ -418,7 +418,7 @@ bool finishUpload();
 // whichever robot is CONFIGURED at the time it is saved (the byte
 // layout is that robot's own actor shape; a name means nothing for a
 // different one). Meant for a hand-trained checkpoint (the phone
-// page's own upload form, "hatori", "pro1", etc.) that is worth keeping
+// page's own upload form, "pro0", "pro1", etc.) that is worth keeping
 // around without re-uploading it after every power cycle.
 //
 // A saved file is not automatically loaded or selected at boot -- same

@@ -4,7 +4,7 @@
   "model": "kxrl2s-60x80",
   "mode": "walk",
   "checkpoint": "model_9997.pt",
-  "host": "ina24",
+  "host": "pro3",
   "run": "walking-kxr-rl/logs/rsl_rl/kxrl2s-60x80_rough/2026-12-27_08-34-00_kxrl2s-60x80-m2rough2",
   "job": "",
   "env": {},

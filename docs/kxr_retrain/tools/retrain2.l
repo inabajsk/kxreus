@@ -4,7 +4,7 @@
 ;;;      動きの急な変化に罰を足して追加学習。学習の後、範囲 0.3 (前と同じ指令) と 0.4 で評価
 ;;;   2. 地形 A+B (ts_any.sh, TAG=bbAB): 上り・下りを見分けて歩き方を移す。kxrl2s 系は rough-bp1 から、
 ;;;      ほかの 5 機種は 1 の平地の方策から。同じ罰を入れる
-;;;   irteusgl kxr-rl.l docs/kxr_retrain/tools/retrain2.l '(ovn-host :hatori)'   ホストごとに 1 つ
+;;;   irteusgl kxr-rl.l docs/kxr_retrain/tools/retrain2.l '(ovn-host :pro0)'   ホストごとに 1 つ
 (defvar *ovn-knobs* (list (cons "KXR_ENERGY_W" "0.02") (cons "KXR_ARM_VEL_W" "0.05") (cons "KXR_KNEE_W" "2.0") (cons "KXR_SMOOTH_SCALE" "2.0")
                           (cons "KXR_SELFCOL_W" "0.5") (cons "KXR_TERM_SCALE" "10")))   ;; 2 行目: 08:20 から（転んで終わるのが得にならないように）
 (defvar *ovn-knobs-str* "KXR_ENERGY_W=0.02 KXR_ARM_VEL_W=0.05 KXR_KNEE_W=2.0 KXR_SMOOTH_SCALE=2.0 KXR_SELFCOL_W=0.5 KXR_TERM_SCALE=10")
@@ -12,16 +12,16 @@
 (defvar *ovn-l2s-env* (append *ovn-base* *ovn-knobs* (list (cons "KXR_FOOT_SITE" "centre") (cons "KXR_FEET_GAP_W" "0") (cons "KXR_STRIDE_W" "2.0") (cons "KXR_STRIDE_SIGMA" "0.03"))))
 (defvar *ovn-omni-env* (append *ovn-base* *ovn-knobs*))
 (defvar *ovn-a6g-env* (append *ovn-base* *ovn-knobs* (list (cons "KXR_FEET_GAP_W" "0") (cons "KXR_STRIDE_W" "2.0") (cons "KXR_STRIDE_MAX" "0.03") (cons "KXR_PROGRESS_W" "1.0"))))
-(nconc (assoc :hatori *kxr-rl-hosts*) (list :max-envs 2048))
+(nconc (assoc :pro0 *kxr-rl-hosts*) (list :max-envs 2048))
 ;; (job-id robot archived-policy iterations env eval-kind)  /  (:ts robot from)  from = :rough (kxrl2s の rough-bp1) か平地の job-id
 (defvar *ovn-queue*
-  (list (list :hatori
+  (list (list :pro0
               (list "bf-l2s-50x60" "kxrl2s-50x60" "kxrl2s-50x60/alt-bp1" 2000 *ovn-l2s-env* "l2s")
               (list "bf-l2s-50x80" "kxrl2s-50x80" "kxrl2s-50x80/alt-bp1" 2000 *ovn-l2s-env* "l2s")
               (list "bf-l4d" "kxrl4d" "kxrl4d/omni-bp1" 1500 *ovn-omni-env* "omni")
               (list "bf-l2s-40x50" "kxrl2s-40x50" "kxrl2s-40x50/alt-bp1" 2000 *ovn-l2s-env* "l2s")
               (list :ts "kxrl2s-50x60" :rough) (list :ts "kxrl4d" "bf-l4d") (list :ts "kxrl2s-40x50" :rough) (list :ts "kxrl2s-40x80" :rough))
-        (list :ina24
+        (list :pro3
               (list "bf-l2s" "kxrl2s" "kxrl2s/alt-bp1" 2000 *ovn-l2s-env* "l2s")
               (list "bf-l2s-70x100" "kxrl2s-70x100" "kxrl2s-70x100/alt-bp1" 2000 *ovn-l2s-env* "l2s")
               (list "bf-l2s-60x80" "kxrl2s-60x80" "kxrl2s-60x80/alt-bp1" 2000 *ovn-l2s-env* "l2s")
@@ -51,7 +51,7 @@
                      cmd)))
 
 (defun ovn-push-tools ()
-  (dolist (h '(:hatori :ina24 :spark1 :spark2))
+  (dolist (h '(:pro0 :pro3 :spark1 :spark2))
     (kxr-rl-push-code h :files (list "kxr_rl/env_cfgs.py" "kxr_rl/rewards.py"))
     (kxr-rl-rsync h (format nil "~A/docs/kxr_retrain/tools/ts_any.sh" *kxr-train-kxreus-dir*) "ts_any.sh")
     (kxr-rl-rsync h (format nil "~A/docs/kxr_retrain/tools/before_eval.sh" *kxr-train-kxreus-dir*) "eval_any.sh")

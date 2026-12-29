@@ -8,7 +8,7 @@
   {
     "name": "omni-v2-straight",
     "file": "kxrl4t_walk_omni_v2_straight.bin",
-    "note": "Straighter omni fine-tune, 2026-12-24 (ina-24). Two resumed rounds from the omni-payload model_900: (1) linear tracking-reward std 0.19 -> 0.08 to 2900 it, (2) + yaw tracking std 0.707 -> 0.25 and entropy_coef 0.005 -> 0.002 to 5900 it (KXR_OMNI_RANGE=0.3, capped at this robot's v_max 0.19). omni_eval (flat, 16 envs): forward/back 0.070/-0.088, sideways 0.058/-0.065 m/s of 0.15, turn 0.17/-0.20 rad/s of 0.24, no falls -- about the same speed as omni-v1 (0.075 m/s) but it keeps its heading while walking forward (yaw drift -0.002 rad/s vs omni-v1 -0.021). Translation looks capped near 0.07-0.09 m/s for kxrl4t (forward-only policies reach ~0.09 too). Simulation only, not yet run on the real robot. Quantized .bin itself not re-evaluated (max quantization error 0.0004)."
+    "note": "Straighter omni fine-tune, 2026-12-24 (pro3). Two resumed rounds from the omni-payload model_900: (1) linear tracking-reward std 0.19 -> 0.08 to 2900 it, (2) + yaw tracking std 0.707 -> 0.25 and entropy_coef 0.005 -> 0.002 to 5900 it (KXR_OMNI_RANGE=0.3, capped at this robot's v_max 0.19). omni_eval (flat, 16 envs): forward/back 0.070/-0.088, sideways 0.058/-0.065 m/s of 0.15, turn 0.17/-0.20 rad/s of 0.24, no falls -- about the same speed as omni-v1 (0.075 m/s) but it keeps its heading while walking forward (yaw drift -0.002 rad/s vs omni-v1 -0.021). Translation looks capped near 0.07-0.09 m/s for kxrl4t (forward-only policies reach ~0.09 too). Simulation only, not yet run on the real robot. Quantized .bin itself not re-evaluated (max quantization error 0.0004)."
   },
   {
     "name": "omni-v1",

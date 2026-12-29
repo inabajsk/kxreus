@@ -712,7 +712,7 @@ sectionSlide("kxrl2s シリーズ（専用ファーム）", "atoms3_m5stickv_kxr
     ["GitHub", "downloadable_policies/kxrl2s/", "manifest.json・kxrl2s_walk_omni_v1.bin", "スマホからダウンロード"],
     ["書き込み", "flash.sh", "./flash.sh（ロボット）・./flash.sh bridge・\n./flash.sh echo", "PlatformIO で書き込む"],
   ], 0.55, 1.2, 12.2, [1.9, 2.75, 4.65, 2.9], { fs: 11 });
-  txt(s, "方策の学習は walking-kxr-rl（ina-24）。robot kxrl2s の ONNX を spec/ に置いて変換する。プロトコルは atoms3/lib/espnow_link/kxr_espnow_proto.h、使い方は README.md。",
+  txt(s, "方策の学習は walking-kxr-rl（pro3）。robot kxrl2s の ONNX を spec/ に置いて変換する。プロトコルは atoms3/lib/espnow_link/kxr_espnow_proto.h、使い方は README.md。",
     0.55, 6.4, 12.2, 0.5, { fontSize: 12, color: HEX.accent6 });
 }
 
@@ -852,7 +852,7 @@ sectionSlide("注意とまとめ", "", "07");
   });
   txt(s, "このスライドの素材の作り方", 0.55, 5.6, 12.2, 0.35, { fontSize: 14, bold: true });
   txt(s, "docs/kxr_wireless/tools: mock_robot.py（ファームウェアの HTML を取り出して /info・/c に答える模擬サーバ）+ shoot2.py（スマホ画面の撮影）、" +
-    "mj_motion.py（RCB-4 モーション → MuJoCo）、run_irt.sh・rec_irt.l（irtviewer 動画）。方策の動画は walking-kxr-rl/tools/omni_eval.py（ina-24 GPU0 で作成）。",
+    "mj_motion.py（RCB-4 モーション → MuJoCo）、run_irt.sh・rec_irt.l（irtviewer 動画）。方策の動画は walking-kxr-rl/tools/omni_eval.py（pro3 GPU0 で作成）。",
     0.55, 5.98, 12.2, 0.9, { fontSize: 12, color: HEX.accent6 });
 }
 

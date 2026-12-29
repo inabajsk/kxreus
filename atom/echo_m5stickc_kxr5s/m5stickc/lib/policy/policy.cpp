@@ -1024,7 +1024,7 @@ bool validSavedName(const char* name) {
     return true;
 }
 
-/// "/p_kxrl4t_hatori.bin" -- see this section's own top comment on why
+/// "/p_kxrl4t_pro0.bin" -- see this section's own top comment on why
 /// short. Truncates rather than refuses if somehow still too long (every
 /// caller already goes through validSavedName()'s own length check
 /// first, so this is a second line of defence, not the real limit).

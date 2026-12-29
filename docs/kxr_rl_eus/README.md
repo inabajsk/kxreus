@@ -16,8 +16,8 @@ kxreus の irteusgl でロボットモデルを触りながら、そのまま学
 ```lisp
 $ cd ~/kxreus; irteusgl kxr-rl.l
 (kxr-rl-status)                                        ; 全マシンの GPU の空き（gpu-ledger status / nvidia-smi）
-(kxr-rl-prepare "kxrl4t" :from "kxrl4t-c" :host :hatori)  ; 学習用モデルを作って hatori へ送る
-(kxr-rl-train "l4t-a" "kxrl4t" :host :hatori :iterations 1500)   ; 学習を始める（gpu-ledger に記録）
+(kxr-rl-prepare "kxrl4t" :from "kxrl4t-c" :host :pro0)  ; 学習用モデルを作って pro0 へ送る
+(kxr-rl-train "l4t-a" "kxrl4t" :host :pro0 :iterations 1500)   ; 学習を始める（gpu-ledger に記録）
 (kxr-rl-progress "l4t-a")                              ; 反復数・報酬・エピソード長・残り時間
 (kxr-rl-curve "l4t-a")                                 ; 学習曲線 → rl/l4t-a/curve.csv
 (kxr-rl-eval "l4t-a" :eval-host :spark1)               ; 学習中の最新チェックポイントを別のマシンで評価
@@ -36,8 +36,8 @@ $ cd ~/kxreus; irteusgl kxr-rl.l
 `*kxr-rl-hosts*`（kxr-rl.l）にマシンごとに書く。
 
 ```lisp
-(:hatori :ssh "hatori" :base "kxr_wireless_sim" :gpus (0) :ledger t)
-(:ina24  :ssh "inaba@10.50.244.119" :jump "hatori" :base "kxr_wireless_sim" :gpus (0) :ledger t)  ; GPU1 は他の人の学習
+(:pro0 :ssh "pro0" :base "kxr_wireless_sim" :gpus (0) :ledger t)
+(:pro3  :ssh "inaba@10.50.244.119" :jump "pro0" :base "kxr_wireless_sim" :gpus (0) :ledger t)  ; GPU1 は他の人の学習
 (:spark1 :ssh "mi@spark1" :base "kxr_alt_sim" :gpus (0) :ledger nil :env "LC_ALL=C.UTF-8")
 ```
 

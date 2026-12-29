@@ -4,7 +4,7 @@
   "model": "kxrl2s",
   "mode": "walk",
   "checkpoint": "model_4999.pt",
-  "host": "ina24",
+  "host": "pro3",
   "run": "walking-kxr-rl/logs/rsl_rl/kxrl2s_walk/2026-12-26_23-11-40_kxrl2s-m2alt",
   "job": "",
   "env": {},

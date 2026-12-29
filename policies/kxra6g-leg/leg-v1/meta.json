@@ -4,7 +4,7 @@
   "model": "kxra6g-s3",
   "mode": "walk",
   "checkpoint": "model_2999.pt",
-  "host": "hatori",
+  "host": "pro0",
   "run": "walking-kxr-rl/logs/rsl_rl/kxra6g-leg_walk/2026-12-27_14-23-06_a6g-leg3",
   "job": "a6g-leg3",
   "env": {

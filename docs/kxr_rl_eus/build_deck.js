@@ -202,7 +202,7 @@ section("はじめに");
     { t: "これまで使っていた Python の build_mjcf.py（scikit-robot）・高さ合わせのスクリプト・sed による後処理が要らなくなった", lv: 1 },
     { t: "学習を回す（kxr-rl.l）", b: true },
     { t: "マシンの空き → 学習開始（gpu-ledger に記録）→ 途中経過 → 途中のチェックポイントの評価 → irtviewer で再生 → 追加学習", lv: 1 },
-    { t: "使ってみた例：背中に M5StickC（ベースつき）を載せた kxrl4t-c を hatori で 1500 回学習し、500 回追加学習", lv: 1 },
+    { t: "使ってみた例：背中に M5StickC（ベースつき）を載せた kxrl4t-c を pro0 で 1500 回学習し、500 回追加学習", lv: 1 },
   ], 0.6, 1.25, 7.4, 5.5, 15);
   fit(s, "model_kxrl4t-c.png", 8.3, 1.3, 4.5, 3.6);
   txt(s, "kxrl4t-c：背中のバックパックの 4 つの留め穴に m5stickc-base、その上に M5StickC", 8.3, 5.0, 4.5, 0.7, { fontSize: 12, color: HEX.accent6, align: "center" });
@@ -218,7 +218,7 @@ sectionSlide("システム構成", "開発用 PC（U2004）の irteusgl から s
   [["irteusgl", "kxreus のモデル・irtviewer"], ["kxr-rl.l / kxr-train-model.l", "学習の指定・モデル生成"], ["rl/<ジョブ>/", "評価の JSON・動画・関節軌道・学習曲線"], ["docs/kxr_rl_eus/build.sh", "スライド（pptx）"]].forEach(([t, sub], i) => {
     box(s, 0.75, 1.9 + i * 1.05, 3.6, 0.9, t, sub, HEX.dk2, { tfs: 12.5, sfs: 10.5 });
   });
-  const H = [["hatori", "RTX 4080 SUPER ×1\ngpu-ledger あり", HEX.accent1, 1.35], ["ina-24（hatori 経由）", "RTX PRO 6000 ×2\nGPU0 だけ使う（GPU1 は他の人）", HEX.accent1, 2.65], ["spark1 / spark2", "DGX Spark ×2\ngpu-ledger なし", HEX.accent4, 3.95]];
+  const H = [["pro0", "RTX 4080 SUPER ×1\ngpu-ledger あり", HEX.accent1, 1.35], ["pro3（pro0 経由）", "RTX PRO 6000 ×2\nGPU0 だけ使う（GPU1 は他の人）", HEX.accent1, 2.65], ["spark1 / spark2", "DGX Spark ×2\ngpu-ledger なし", HEX.accent4, 3.95]];
   H.forEach(([t, sub, c, y]) => box(s, 7.0, y, 3.0, 1.1, t, sub, c, { tfs: 13, sfs: 10.5 }));
   arrow(s, 4.6, 2.6, 7.0, 1.9, "ssh・rsync", HEX.accent6, { both: true, labw: 1.6 });
   arrow(s, 4.6, 3.2, 7.0, 3.2, "学習・評価の指示", HEX.accent6, { both: true, labw: 1.8 });
@@ -302,16 +302,16 @@ sectionSlide("使い方", "irteusgl で (load \"kxr-rl.l\") してから関数�
   const s = content("マシンの指定");
   code(s, [
     "(defparameter *kxr-rl-hosts*",
-    "  '((:hatori :ssh \"hatori\" :base \"kxr_wireless_sim\" :gpus (0) :ledger t)",
-    "    ;; ina-24 の GPU1 は他の人の学習に使っているので使わない",
-    "    (:ina24 :ssh \"inaba@10.50.244.119\" :jump \"hatori\"",
+    "  '((:pro0 :ssh \"pro0\" :base \"kxr_wireless_sim\" :gpus (0) :ledger t)",
+    "    ;; pro3 の GPU1 は他の人の学習に使っているので使わない",
+    "    (:pro3 :ssh \"inaba@10.50.244.119\" :jump \"pro0\"",
     "            :base \"kxr_wireless_sim\" :gpus (0) :ledger t)",
     "    (:spark1 :ssh \"mi@spark1\" :base \"kxr_alt_sim\" :gpus (0)",
     "             :ledger nil :env \"LC_ALL=C.UTF-8\")",
     "    (:spark2 :ssh \"mi@spark2\" :base \"kxr_alt_sim\" :gpus (0)",
     "             :ledger nil :env \"LC_ALL=C.UTF-8\")))",
     "",
-    "(kxr-rl-train \"l4t-a\" \"kxrl4t\" :host :ina24 :gpu 0)",
+    "(kxr-rl-train \"l4t-a\" \"kxrl4t\" :host :pro3 :gpu 0)",
   ].join("\n"), 0.55, 1.25, 6.6, 4.3, 11.5);
   bullets(s, [
     { t: ":ssh・:jump", b: true }, { t: "接続先と踏み台（ssh -J）。鍵で入れること（BatchMode）", lv: 1 },
@@ -329,7 +329,7 @@ sectionSlide("使い方", "irteusgl で (load \"kxr-rl.l\") してから関数�
 // ======================================================================
 // 3. 使ってみた結果
 // ======================================================================
-sectionSlide("使ってみた結果", "背中に M5StickC を載せた kxrl4t-c を hatori で学習し、途中で spark で評価、irtviewer で再生、追加学習", "03");
+sectionSlide("使ってみた結果", "背中に M5StickC を載せた kxrl4t-c を pro0 で学習し、途中で spark で評価、irtviewer で再生、追加学習", "03");
 {
   const s = content("学習曲線（kxr-rl-curve）");
   if (CUR.length) {
@@ -354,7 +354,7 @@ sectionSlide("使ってみた結果", "背中に M5StickC を載せた kxrl4t-c 
   const s = content("学習の途中（700 回目）を別のマシンで評価して再生");
   vid(s, "mj_mid", 0.55, 1.25, 6.0, 4.6, "MuJoCo（spark1 で omni_eval.py）");
   vid(s, "irt_mid", 6.75, 1.25, 6.0, 4.6, "EusLisp の kxrl4t-c モデルで再生（kxr-rl-play）");
-  code(s, "(kxr-rl-eval \"l4t-demo1\" :eval-host :spark1)   ; hatori は学習中（使用中）\n(kxr-rl-play \"l4t-demo1\" :record \"rl/l4t-demo1/irt_mid\")", 0.55, 6.05, 12.2, 0.8, 11);
+  code(s, "(kxr-rl-eval \"l4t-demo1\" :eval-host :spark1)   ; pro0 は学習中（使用中）\n(kxr-rl-play \"l4t-demo1\" :record \"rl/l4t-demo1/irt_mid\")", 0.55, 6.05, 12.2, 0.8, 11);
 }
 {
   const s = content("学習後（1500 回）と追加学習（＋500 回）");

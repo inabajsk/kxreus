@@ -1,7 +1,7 @@
 #!/bin/bash
-# ina-24 の学習結果 (評価 JSON・MuJoCo 動画・関節軌道・学習ログ) を取ってきて、irtviewer 動画と学習曲線を作る
+# pro3 の学習結果 (評価 JSON・MuJoCo 動画・関節軌道・学習ログ) を取ってきて、irtviewer 動画と学習曲線を作る
 set -e
-H=$(cd $(dirname $0)/..; pwd); R=inaba@10.50.244.119; SSH="ssh -o BatchMode=yes -J hatori"
+H=$(cd $(dirname $0)/..; pwd); R=inaba@10.50.244.119; SSH="ssh -o BatchMode=yes -J pro0"
 W=kxr_wireless_sim/walking-kxr-rl
 mkdir -p $H/data $H/media $H/data/raw
 rsync -a -e "$SSH" "$R:$W/out/cmp/sc_kxrl2s-*.json" "$R:$W/out/cmp/sc_kxrl2s_ft7.json" $H/data/

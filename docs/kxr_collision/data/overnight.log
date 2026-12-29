@@ -1,42 +1,42 @@
 12-27 19:03 :spark1 waiting for the link-collision jobs to finish
-12-27 19:03 :hatori waiting for the link-collision jobs to finish
+12-27 19:03 :pro0 waiting for the link-collision jobs to finish
 12-27 19:03 :spark2 waiting for the link-collision jobs to finish
-12-27 19:03 :ina24 waiting for the link-collision jobs to finish
-12-27 21:01 :ina24 waiting for the link-collision jobs to finish
-12-27 21:01 :hatori waiting for the link-collision jobs to finish
+12-27 19:03 :pro3 waiting for the link-collision jobs to finish
+12-27 21:01 :pro3 waiting for the link-collision jobs to finish
+12-27 21:01 :pro0 waiting for the link-collision jobs to finish
 12-27 21:08 :spark1 waiting for the link-collision jobs to finish
 12-27 21:08 :spark2 waiting for the link-collision jobs to finish
-12-27 21:08 :hatori waiting for the link-collision jobs to finish
-12-27 21:08 :ina24 waiting for the link-collision jobs to finish
+12-27 21:08 :pro0 waiting for the link-collision jobs to finish
+12-27 21:08 :pro3 waiting for the link-collision jobs to finish
 12-27 21:08 queues restarted with KXR_SELFCOL=chain (parts with >=2 joints between them collide too)
 12-27 21:20 queues restarted: all part pairs collide, >1 mm penetration (beyond home/joint nesting) is a collision
 12-27 21:20 :spark2 waiting for the link-collision jobs to finish
-12-27 21:20 :hatori waiting for the link-collision jobs to finish
-12-27 21:20 :ina24 waiting for the link-collision jobs to finish
+12-27 21:20 :pro0 waiting for the link-collision jobs to finish
+12-27 21:20 :pro3 waiting for the link-collision jobs to finish
 12-27 21:21 :spark1 waiting for the link-collision jobs to finish
-12-27 21:25 :ina24 waiting for the link-collision jobs to finish
-12-27 21:25 :hatori waiting for the link-collision jobs to finish
+12-27 21:25 :pro3 waiting for the link-collision jobs to finish
+12-27 21:25 :pro0 waiting for the link-collision jobs to finish
 12-27 21:25 :spark2 waiting for the link-collision jobs to finish
-12-27 21:25 :hatori start
+12-27 21:25 :pro0 start
 12-27 21:25 :spark1 waiting for the link-collision jobs to finish
-12-27 21:25 :hatori pb-l2s-50x60 started
-12-27 21:28 :hatori pb-l2s-50x60 evaluated
-12-27 21:28 :hatori pb-l2s-50x80 started
-12-27 21:32 queues restarted: hatori 2048 envs (16 GB), terrain jobs for all 12 robots added
-12-27 21:32 :hatori waiting for the link-collision jobs to finish
+12-27 21:25 :pro0 pb-l2s-50x60 started
+12-27 21:28 :pro0 pb-l2s-50x60 evaluated
+12-27 21:28 :pro0 pb-l2s-50x80 started
+12-27 21:32 queues restarted: pro0 2048 envs (16 GB), terrain jobs for all 12 robots added
+12-27 21:32 :pro0 waiting for the link-collision jobs to finish
 12-27 21:32 :spark1 waiting for the link-collision jobs to finish
 12-27 21:32 :spark2 waiting for the link-collision jobs to finish
-12-27 21:32 :ina24 waiting for the link-collision jobs to finish
-12-27 21:32 :hatori start
-12-27 21:32 :hatori pb-l2s-50x60 started
+12-27 21:32 :pro3 waiting for the link-collision jobs to finish
+12-27 21:32 :pro0 start
+12-27 21:32 :pro0 pb-l2s-50x60 started
 12-27 21:50 :spark1 start
 12-27 21:50 :spark1 pb-l6 started
-12-27 22:28 :hatori pb-l2s-50x60 evaluated
-12-27 22:28 :hatori pb-l2s-50x80 started
-12-27 22:45 :ina24 start
-12-27 22:45 :ina24 pb-l2s started
-12-27 23:23 :hatori pb-l2s-50x80 evaluated
-12-27 23:23 :hatori pb-l4d started
+12-27 22:28 :pro0 pb-l2s-50x60 evaluated
+12-27 22:28 :pro0 pb-l2s-50x80 started
+12-27 22:45 :pro3 start
+12-27 22:45 :pro3 pb-l2s started
+12-27 23:23 :pro0 pb-l2s-50x80 evaluated
+12-27 23:23 :pro0 pb-l4d started
 12-27 23:34 :spark1 pb-l6 evaluated
 12-27 23:34 :spark1 pb-l2s-40x80 started
 12-27 23:48 :spark2 start

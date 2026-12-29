@@ -1,7 +1,7 @@
 #!/bin/bash
 # kxrl2s sole variants: zero-shot eval of the kxrl2s omni policy (ft7 model_19994) on each variant,
 # then fine-tune from it (omni, KXR_OMNI_STD=0.1, entropy 0.003, $ITERS it), eval + front/side videos.
-# Both variants run in parallel on GPU1 (ina-24 ~/kxr_wireless_sim).  usage: ./run_soles.sh [ITERS] [variant ...]
+# Both variants run in parallel on GPU1 (pro3 ~/kxr_wireless_sim).  usage: ./run_soles.sh [ITERS] [variant ...]
 # Variant home.json = kxrl2s's stance (joint_pos copied) and kxrl2s's foot sites (same x,y from the ankle),
 # only base_height / site z re-fitted for the sole. History (2026-12-25): with each variant's own measured
 # stance the kxrl2s policy fell 19-38 %; with sole-centre foot sites the inherited gait was punished by

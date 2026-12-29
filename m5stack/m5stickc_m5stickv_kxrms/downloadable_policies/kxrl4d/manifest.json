@@ -8,7 +8,7 @@
   {
     "name": "omni-v3",
     "file": "kxrl4d_walk_omni_v3.bin",
-    "note": "Collision-free omni, 2026-12-24 (ina-24). Fine-tuned from omni-v2 for 2000 it with self-collision ON and a limb-contact penalty (self_collisions, 0.05 N / weight 2). omni_eval with self-collision ON (flat, 16 envs, this quantized .bin reloaded): forward/back 0.19/-0.19, left/right 0.20/-0.19 m/s of 0.23, turn 0.21/-0.21 rad/s, no falls, limb contact in 0% of steps (omni-v2: 9% of steps, hip/shoulder brushing the torso up to 0.9 mm). Simulation only, not yet run on the real robot."
+    "note": "Collision-free omni, 2026-12-24 (pro3). Fine-tuned from omni-v2 for 2000 it with self-collision ON and a limb-contact penalty (self_collisions, 0.05 N / weight 2). omni_eval with self-collision ON (flat, 16 envs, this quantized .bin reloaded): forward/back 0.19/-0.19, left/right 0.20/-0.19 m/s of 0.23, turn 0.21/-0.21 rad/s, no falls, limb contact in 0% of steps (omni-v2: 9% of steps, hip/shoulder brushing the torso up to 0.9 mm). Simulation only, not yet run on the real robot."
   },
   {
     "name": "omni-v2",

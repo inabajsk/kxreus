@@ -1,24 +1,24 @@
 ;;; docs/kxr_retrain/tools/retrain.l : EusLisp の body から作った部品ごとの凸包のモデルで、全 12 機種の
 ;;;   平地の全方向歩行と地形の歩行をやり直す（2026-12-28）
 ;;;   irteusgl kxr-rl.l docs/kxr_retrain/tools/retrain.l '(ovn-push-all)'      13 モデルを 4 台へ送る
-;;;   irteusgl kxr-rl.l docs/kxr_retrain/tools/retrain.l '(ovn-host :hatori)'  ホストごとに 1 つずつ動かす
+;;;   irteusgl kxr-rl.l docs/kxr_retrain/tools/retrain.l '(ovn-host :pro0)'  ホストごとに 1 つずつ動かす
 ;;;   ジョブ名: bb- = body-based 平地、bbr- = その続きを地形 (rough) で、TAG=bbAB = kxrl2s の A+B 地形
 (defvar *ovn-chain* (cons "KXR_SELFCOL_DEPTH" "0.001")) ;; 全部の部品の組で当たり判定、1 mm より深いめり込みだけが衝突 (robot_cfg.self_collision_plan)
 (defvar *ovn-l2s-env* (list *ovn-chain* (cons "KXR_OMNI_RANGE" "0.3") (cons "KXR_FOOT_SITE" "centre") (cons "KXR_FEET_GAP_W" "0")
                             (cons "KXR_STRIDE_W" "2.0") (cons "KXR_STRIDE_SIGMA" "0.03") (cons "KXR_NJMAX" "3000")))
-;; hatori (RTX 4080 16 GB) は全部の部品の組の当たり判定だと 4096 環境が載らない (21:30 に確かめた): 2048 環境にする
-(nconc (assoc :hatori *kxr-rl-hosts*) (list :max-envs 2048))
+;; pro0 (RTX 4080 16 GB) は全部の部品の組の当たり判定だと 4096 環境が載らない (21:30 に確かめた): 2048 環境にする
+(nconc (assoc :pro0 *kxr-rl-hosts*) (list :max-envs 2048))
 (defvar *ovn-omni-env* (list *ovn-chain* (cons "KXR_OMNI_RANGE" "0.3") (cons "KXR_NJMAX" "3000")))
 ;; (job-id  archived-policy  iterations  env)   job-id: bb- = body-based part hulls
 (defvar *ovn-queue*
-  (list (list :hatori
+  (list (list :pro0
               (list "bb-l2s-50x60" "kxrl2s-50x60/alt-bp1" 2000 *ovn-l2s-env*)
               (list "bb-l2s-50x80" "kxrl2s-50x80/alt-bp1" 2000 *ovn-l2s-env*)
               (list "bb-l4d" "kxrl4d/omni-bp1" 1500 *ovn-omni-env*)
               (list "bb-l2s-40x50" "kxrl2s-40x50/alt-bp1" 2000 *ovn-l2s-env*)
               (list :terrain "kxrl2s-50x60") (list :terrain "kxrl2s-40x50")
               (list :rough "bb-l4d" "bbr-l4d" 1500))
-        (list :ina24
+        (list :pro3
               (list "bb-l2s" "kxrl2s/alt-bp1" 2000 *ovn-l2s-env*)
               (list "bb-l2s-70x100" "kxrl2s-70x100/alt-bp1" 2000 *ovn-l2s-env*)
               (list "bb-l2s-60x80" "kxrl2s-60x80/alt-bp1" 2000 *ovn-l2s-env*)
@@ -45,7 +45,7 @@
 
 (defun ovn-push-all ()
   "13 モデル (urdfs, mjcf) と robot_cfg.py を 4 台へ送る"
-  (dolist (h '(:hatori :ina24 :spark1 :spark2))
+  (dolist (h '(:pro0 :pro3 :spark1 :spark2))
     (kxr-rl-push-code h :files (list "kxr_rl/robot_cfg.py"))
     (dolist (m *ovn-models*) (kxr-rl-push m h))
     (ovn-log "~A models pushed (body-based part hulls)" h)))
@@ -53,9 +53,9 @@
 (defun ovn-done-p (host)
   "その host のリンクごとの当たり判定の仕事が全部終わったか"
   (case host
-    (:hatori (and (kxr-rl-ssh host "grep -q PREDONE alt/pre_eval.log 2>/dev/null && echo y")
+    (:pro0 (and (kxr-rl-ssh host "grep -q PREDONE alt/pre_eval.log 2>/dev/null && echo y")
                   (null (kxr-rl-ssh host "pgrep -f '[c]hain_ab.sh|[c]hain_pre.sh' >/dev/null && echo busy"))))
-    (:ina24 (null (kxr-rl-ssh host "pgrep -f '[c]hain_ab.sh|[t]s_sweep.sh' >/dev/null && echo busy")))
+    (:pro3 (null (kxr-rl-ssh host "pgrep -f '[c]hain_ab.sh|[t]s_sweep.sh' >/dev/null && echo busy")))
     (:spark1 (kxr-rl-ssh host "grep -q SWEEPDONE alt/kxrl2s-70x100_tsAB.log 2>/dev/null && echo y"))
     (:spark2 (and (kxr-rl-ssh host "grep -q SWEEPDONE alt/kxrl2s-40x80_tsAB.log 2>/dev/null && echo y")
                   (probe-file (format nil "~A/rl/l2g-col1" *kxr-train-kxreus-dir*))

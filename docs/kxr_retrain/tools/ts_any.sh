@@ -39,7 +39,7 @@ if [ "$NOWIDEN" = 1 ]; then  # already a terrain-aware (A+B) checkpoint of a rob
 else
   uv run tools/widen_ckpt.py $SRC logs/rsl_rl/$E/$W/$CK --actor-dim $AD --critic-dim $CD >> $L 2>&1
 fi
-uv run train.py $R rough --num-envs ${NENV:-4096} --iterations $IT --run-name $R-$ST --agent.resume True --agent.load-run $W --agent.load-checkpoint $CK 2>&1 | grep -av -e "height field collision overflow" -e "decrease the number of hfield rows" -e "contact match overflow" >> $L  # MuJoCo の hfield 接触あふれの警告は捨てる (ina-24 で 335 GB になった)
+uv run train.py $R rough --num-envs ${NENV:-4096} --iterations $IT --run-name $R-$ST --agent.resume True --agent.load-run $W --agent.load-checkpoint $CK 2>&1 | grep -av -e "height field collision overflow" -e "decrease the number of hfield rows" -e "contact match overflow" >> $L  # MuJoCo の hfield 接触あふれの警告は捨てる (pro3 で 335 GB になった)
 echo "train exit=${PIPESTATUS[0]} $(date)" >> $L
 D=$(ls -d logs/rsl_rl/$E/*$R-$ST | tail -1); C=$(ls $D/model_*.pt | sort -t_ -k2 -n | tail -1); echo "FINAL $C" >> $L
 uv run tools/omni_eval_selfcol.py --robot $R --checkpoint $C --num-envs 16 --json $A/${R}_T_selfcol.json > $A/${R}_T_selfcol.log 2>&1

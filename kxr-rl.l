@@ -15,8 +15,8 @@
 ;;; 使い方の例 (docs/kxr_rl_eus/README.md も参照):
 ;;;   (load "kxr-rl.l")
 ;;;   (kxr-rl-status)                                       ;; 全マシンの GPU の空き
-;;;   (kxr-rl-prepare "kxrl4t" :from "kxrl4t-c" :host :hatori)
-;;;   (kxr-rl-train "l4t-a" "kxrl4t" :host :hatori :iterations 1500)
+;;;   (kxr-rl-prepare "kxrl4t" :from "kxrl4t-c" :host :pro0)
+;;;   (kxr-rl-train "l4t-a" "kxrl4t" :host :pro0 :iterations 1500)
 ;;;   (kxr-rl-progress "l4t-a")
 ;;;   (kxr-rl-eval "l4t-a")                                 ;; 最新のチェックポイントで
 ;;;   (kxr-rl-play "l4t-a")                                 ;; irtviewer で再生
@@ -30,9 +30,9 @@
 ;;   :gpus 使ってよい GPU  :ledger gpu-ledger があるか  :env ssh 先で先に設定する環境変数
 ;; ---------------------------------------------------------------------
 (defparameter *kxr-rl-hosts*
-  '((:hatori :ssh "hatori" :base "kxr_wireless_sim" :gpus (0) :ledger t)
-    ;; ina-24 の GPU1 は他の人の学習に使っているので使わない
-    (:ina24 :ssh "inaba@10.50.244.119" :jump "hatori" :base "kxr_wireless_sim" :gpus (0) :ledger t)
+  '((:pro0 :ssh "pro0" :base "kxr_wireless_sim" :gpus (0) :ledger t)
+    ;; pro3 の GPU1 は他の人の学習に使っているので使わない
+    (:pro3 :ssh "inaba@10.50.244.119" :jump "pro0" :base "kxr_wireless_sim" :gpus (0) :ledger t)
     (:spark1 :ssh "mi@spark1" :base "kxr_alt_sim" :gpus (0) :ledger nil :env "LC_ALL=C.UTF-8")
     (:spark2 :ssh "mi@spark2" :base "kxr_alt_sim" :gpus (0) :ledger nil :env "LC_ALL=C.UTF-8")))
 
@@ -227,7 +227,7 @@ host を与えればそこへ送る"
     (format f "#!/bin/bash~%# kxr-rl.l job ~A~%" id)
     (dolist (l lines) (format f "~A~%" l))))
 
-(defun kxr-rl-train (id robot &key (host :hatori) (gpu (car (kxr-rl-hget host :gpus))) (preset "walk")
+(defun kxr-rl-train (id robot &key (host :pro0) (gpu (car (kxr-rl-hget host :gpus))) (preset "walk")
                         (iterations 1500) (num-envs 4096) env resume-run resume-ckpt resume-from
                         (note "") force)
   "ジョブ id として robot の学習を host で始める。host に :max-envs があれば num-envs をそこまでに抑える。
@@ -345,7 +345,7 @@ host を与えればそこへ送る"
               (format nil "ls walking-kxr-rl/logs/rsl_rl/~A_~A/*_~A/model_*.pt | sort -V"
                       (kxr-rl-jget id :robot) (kxr-rl-jget id :preset) id))))
 
-(defun kxr-rl-adopt (id robot checkpoint &key (host :ina24) (preset "walk") env (note ""))
+(defun kxr-rl-adopt (id robot checkpoint &key (host :pro3) (preset "walk") env (note ""))
   "kxr-rl.l の外で学習したチェックポイント (host の ~/<base> からのパス) をジョブ id として登録する。
 そのあとは kxr-rl-eval・kxr-rl-play・kxr-rl-finetune がほかのジョブと同じように使える"
   (setq *kxr-rl-jobs* (remove id *kxr-rl-jobs* :key #'car :test #'string=))

@@ -185,8 +185,8 @@ const LOG = fs.existsSync(D("retrain.log")) ? fs.readFileSync(D("retrain.log"), 
 {
   const s = content("システムの構成: 手元の EusLisp が 4 台の GPU に学習を割り振る");
   box(s, 0.5, 1.3, 3.6, 2.3, "手元 (U2004)", "EusLisp\nkxr-train-model.l: URDF・MJCF を書き出す\nkxr-rl.l: 送る・学習・評価・取ってくる\nretrain2.l: 機械ごとのキュー\n（retrain.log に時刻を書く）", HEX.accent3, { sfs: 11 });
-  const hosts = [["hatori", "RTX 4080 SUPER 16 GB\n2048 環境（メモリの都合）", HEX.accent2], ["ina-24 GPU0", "RTX PRO 6000 96 GB\n4096 環境（GPU1 は khi の仕事）", HEX.accent2],
-    ["spark1", "GB10（hatori の半分ほどの速さ）\n4096 環境", HEX.accent4], ["spark2", "GB10\n4096 環境", HEX.accent4]];
+  const hosts = [["pro0", "RTX 4080 SUPER 16 GB\n2048 環境（メモリの都合）", HEX.accent2], ["pro3 GPU0", "RTX PRO 6000 96 GB\n4096 環境（GPU1 は khi の仕事）", HEX.accent2],
+    ["spark1", "GB10（pro0 の半分ほどの速さ）\n4096 環境", HEX.accent4], ["spark2", "GB10\n4096 環境", HEX.accent4]];
   hosts.forEach(([t, sub, c], i) => {
     const y = 1.15 + i * 1.07;
     box(s, 5.3, y, 3.4, 0.95, t, sub, c, { sfs: 10 });
@@ -195,8 +195,8 @@ const LOG = fs.existsSync(D("retrain.log")) ? fs.readFileSync(D("retrain.log"), 
   box(s, 9.3, 1.3, 3.6, 3.1, "各機械の中", "walking-kxr-rl\nmjlab + MuJoCo Warp（GPU で 4096 体を同時に）\nrsl_rl の PPO\ntrain.py → model_*.pt\nomni_eval.py: 全方向の 8 区間 24 秒を評価・動画・qpos\nts_any.sh: 地形 A+B\neval_any.sh: 平地の評価", HEX.accent1, { sfs: 10.5 });
   arrow(s, 8.75, 2.8, 9.25, 2.8, "", HEX.accent6, { lw: 1.5 });
   bullets(s, [
-    "モデル（urdfs・mjcf）と学習のコード（env_cfgs.py・rewards.py）は手元から rsync で送る。ジョブは gpu-ledger の台帳に書いて起動（hatori・ina-24）",
-    "06:36 から hatori が落ちてつながらない（ina-24 も hatori を通る）。08:30 から、hatori・ina-24 の残りも spark1・spark2 で回す（vLLM と dreamzero は了承を得て止めた）",
+    "モデル（urdfs・mjcf）と学習のコード（env_cfgs.py・rewards.py）は手元から rsync で送る。ジョブは gpu-ledger の台帳に書いて起動（pro0・pro3）",
+    "06:36 から pro0 が落ちてつながらない（pro3 も pro0 を通る）。08:30 から、pro0・pro3 の残りも spark1・spark2 で回す（vLLM と dreamzero は了承を得て止めた）",
   ], 0.5, 5.65, 12.3, 1.3, 12.5);
 }
 // 機械の割り振りと時間の流れ（retrain.log から）
@@ -206,7 +206,7 @@ const LOG = fs.existsSync(D("retrain.log")) ? fs.readFileSync(D("retrain.log"), 
   const t0h = 0.25, t1h = Math.ceil(nowH0 + 0.25);
   const X0 = 1.7, X1 = 12.9, Y0 = 1.35, RH = 1.25;
   const tx = (h) => X0 + ((h - t0h) / (t1h - t0h)) * (X1 - X0);
-  const hostsL = [":hatori", ":ina24", ":spark1", ":spark2"];
+  const hostsL = [":pro0", ":pro3", ":spark1", ":spark2"];
   for (let h = Math.ceil(t0h); h <= t1h; h++) {
     s.addShape(pres.shapes.LINE, { x: tx(h), y: Y0 - 0.05, w: 0, h: RH * 4 + 0.05, line: { color: "D5DBE3", width: 0.75 }, objectName: nm("grid") });
     txt(s, `${h}:00`, tx(h) - 0.3, Y0 + RH * 4 + 0.02, 0.6, 0.25, { fontSize: 9, color: HEX.accent6, align: "center" });
@@ -244,7 +244,7 @@ const LOG = fs.existsSync(D("retrain.log")) ? fs.readFileSync(D("retrain.log"), 
     if (w > 0.55) txt(s, b.job.replace("kxrl2s", "l2s"), x + 0.03, Y0 + i * RH + lane + 0.08, w - 0.05, 0.3, { fontSize: 8.5, color: "FFFFFF", bold: true });
   });
   s.addShape(pres.shapes.LINE, { x: tx(6.6), y: Y0, w: 0, h: RH * 2, line: { color: HEX.accent5, width: 2, dashType: "dash" }, objectName: nm("down") });
-  txt(s, "06:36 hatori が落ちる", tx(6.6) + 0.05, Y0 + 0.02, 2.0, 0.25, { fontSize: 9, color: HEX.accent5, bold: true });
+  txt(s, "06:36 pro0 が落ちる", tx(6.6) + 0.05, Y0 + 0.02, 2.0, 0.25, { fontSize: 9, color: HEX.accent5, bold: true });
   pill(s, "平地", 1.7, 6.75, 0.8, HEX.accent2, { h: 0.26, fs: 9.5 }); pill(s, "地形 A+B", 2.6, 6.75, 1.0, HEX.accent4, { h: 0.26, fs: 9.5 });
   pill(s, "今動いている", 3.7, 6.75, 1.2, HEX.accent1, { h: 0.26, fs: 9.5 }); pill(s, "崩れて止めた", 5.0, 6.75, 1.2, "B8BEC6", { h: 0.26, fs: 9.5 });
   pill(s, "つながらず失敗", 6.3, 6.75, 1.4, "E3B4AE", { h: 0.26, fs: 9.5 });
@@ -380,7 +380,7 @@ function curveChart(s, keys, field, x, y, w, h, title, colors) {
   bullets(s, (J("notes.json") || {}).status || [
     "spark1: kxrl6 を平地の後で評価 → kxrl6 の地形 A+B → kxrl2s-40x80 の平地をやり直し → kxrl2s・-60x80・-50x80・-70x100 の地形 A+B → kxrl2s 系 4 機種の平地",
     "spark2: kxrl2g の平地をやり直し中（直した後、986 歩まで歩き切る）→ kxrl2g・kxrl4t の地形 → kxrl4t の評価 → kxrl2s-50x60・-40x50 の平地 → kxrl2s 系 3 機種の地形 → kxrl4d・kxra6g-leg の平地と地形",
-    "hatori が戻ったら、hatori・ina-24 に残っている結果（平地 bf- 6 機種、地形 3 機種）を取り出し、残りを 4 台で分け直す",
+    "pro0 が戻ったら、pro0・pro3 に残っている結果（平地 bf- 6 機種、地形 3 機種）を取り出し、残りを 4 台で分け直す",
     "全部が終わったら、前と後の動画（見た目 ｜ 学習で使う当たり判定）、学習曲線、速さ・上れた高さ・エネルギー・腕の動き・膝の曲げを比べるスライドに作り直す",
     "地形は irtviewer でも見られる: (load \"kxr-terrain.l\") (kxr-terrain-objects :stairs-up :difficulty 0.8 :preset :l2s)",
   ], 0.6, 1.3, 12.1, 5.6, 14);

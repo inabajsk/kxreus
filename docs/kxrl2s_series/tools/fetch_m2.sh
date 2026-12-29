@@ -3,9 +3,9 @@
 #   [TS=m2rough2] tools/fetch_m2.sh [robot ...]   （TS: 地形の段の名前。既定 m2rough）
 #   背中の M5（AtomS3＋ベース）つきモデルでの評価: TS=m2r2bp（平地は m2altbp があればそれを使う）
 H=$(cd $(dirname $0)/..; pwd); D=$H/data/m2; M=$H/media; mkdir -p $D/logs $M
-host(){ case $1 in kxrl2s-50x80|kxrl2s-50x60) echo "hatori kxr_wireless_sim";; kxrl2s|kxrl2s-60x80|kxrl2s-70x100) echo "ina kxr_wireless_sim";;
+host(){ case $1 in kxrl2s-50x80|kxrl2s-50x60) echo "pro0 kxr_wireless_sim";; kxrl2s|kxrl2s-60x80|kxrl2s-70x100) echo "ina kxr_wireless_sim";;
   kxrl2s-40x80) echo "mi@spark1 kxr_alt_sim";; kxrl2s-40x50) echo "mi@spark2 kxr_alt_sim";; esac; }
-RS(){ local h=$1; shift; if [ $h = ina ]; then rsync -a -e "ssh -o BatchMode=yes -J hatori" "${@/#ina:/inaba@10.50.244.119:}"; else rsync -a -e "ssh -o BatchMode=yes" "$@"; fi; }
+RS(){ local h=$1; shift; if [ $h = ina ]; then rsync -a -e "ssh -o BatchMode=yes -J pro0" "${@/#ina:/inaba@10.50.244.119:}"; else rsync -a -e "ssh -o BatchMode=yes" "$@"; fi; }
 TS=${TS:-m2rough}
 ROB=${@:-kxrl2s kxrl2s-70x100 kxrl2s-60x80 kxrl2s-50x80 kxrl2s-40x80 kxrl2s-50x60 kxrl2s-40x50}
 for R in $ROB; do
